@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Backs up this server into its local restic repository, from which the course
+# server copies the snapshots into its central repository. The snapshots are
+# for the teacher to restore a student's data if their server fails, not for the
+# student. Run by the archidep-backup timer, as root.
+#
+# It dumps the PostgreSQL databases, if there are any, takes a snapshot of the
+# directories students work in, then forgets the oldest snapshots: the central
+# repository keeps the history, so the server keeps only the last two days or
+# so of it.
+set -euo pipefail
+
+readonly repository=/var/lib/archidep/backup
+readonly password_file=/etc/archidep/restic-password
+readonly server_id_file=/etc/archidep/server-id
+readonly tags_file=/etc/archidep/backup-tags
+readonly dumps_dir=/var/lib/archidep/dumps
+readonly lock_file=/run/archidep-backup.lock
+
+# The local repository shares the student's disk, so no backup is taken when
+# the disk is almost full: a student must never run out of space because of a
+# backup.
+readonly min_free_bytes=$((3 * 1000 * 1000 * 1000))
+
+# Four snapshots are taken a day, so this is about two days of them. The older
+# ones are in the central repository already.
+readonly keep_last=8
+
+# What is backed up: the system configuration, the home directories, the usual
+# places for deployed applications and Git repositories, and the database dumps.
+# A path that does not exist is left out, since restic would otherwise mark the
+# whole snapshot as incomplete.
+readonly candidate_paths=(/etc /home /opt /srv /var/www /var/repo "$dumps_dir")
+
+export RESTIC_REPOSITORY="$repository"
+export RESTIC_PASSWORD_FILE="$password_file"
+
+log() {
+  echo "$@"
+}
+
+warn() {
+  echo "Warning: $*" >&2
+}
+
+# One backup at a time: a backup started while another is running waits for it
+# to end, rather than dumping and backing up at the same time.
+exec 9>"$lock_file"
+flock 9
+
+free_bytes="$(df --output=avail --block-size=1 / | tail -n 1 | tr -d ' ')"
+if ((free_bytes < min_free_bytes)); then
+  warn "only ${free_bytes} bytes are free on /, less than the ${min_free_bytes} required; not backing up"
+  exit 1
+fi
+
+tags=()
+while IFS= read -r tag || [[ -n "$tag" ]]; do
+  if [[ -n "$tag" ]]; then
+    tags+=(--tag "$tag")
+  fi
+done <"$tags_file"
+
+# Uncompressed, since restic compresses and deduplicates an uncompressed dump
+# far better than a compressed one. A failed dump leaves the previous one in
+# place, and is recorded on the snapshot rather than stopping the backup.
+if command -v pg_dumpall >/dev/null && systemctl is-active --quiet postgresql; then
+  log "Dumping the PostgreSQL databases..."
+  dump_file="${dumps_dir}/postgresql.sql"
+  if (cd / && runuser -u postgres -- pg_dumpall) >"${dump_file}.tmp"; then
+    mv "${dump_file}.tmp" "$dump_file"
+  else
+    warn "the PostgreSQL dump failed; backing up the previous one, if any"
+    rm -f "${dump_file}.tmp"
+    tags+=(--tag dump-failed)
+  fi
+fi
+
+paths=()
+for path in "${candidate_paths[@]}"; do
+  if [[ -e "$path" ]]; then
+    paths+=("$path")
+  fi
+done
+
+# The course server's copy gives the snapshot a new ID in its central
+# repository; this tag is what identifies it in both.
+backup_id="$(cat /proc/sys/kernel/random/uuid)"
+
+log "Backing up ${paths[*]} (backup ID ${backup_id})..."
+backup_status=0
+restic backup \
+  --no-cache \
+  --host "$(head -n 1 "$server_id_file")" \
+  "${tags[@]}" \
+  --tag ttl-rolling \
+  --tag "backup-id:${backup_id}" \
+  "${paths[@]}" || backup_status=$?
+
+# Exit code 3 means that some files could not be read, but the snapshot was
+# taken with the others.
+case "$backup_status" in
+  0) ;;
+  3) warn "some files could not be read and are missing from the snapshot" ;;
+  *)
+    warn "the backup failed with exit code ${backup_status}"
+    exit "$backup_status"
+    ;;
+esac
+
+# The course server may be copying from the repository, in which case it holds
+# a lock and these fail; the next backup forgets and prunes instead.
+log "Forgetting old snapshots..."
+restic forget --no-cache --tag ttl-rolling --group-by host --keep-last "$keep_last" ||
+  warn "could not forget old snapshots; the next backup will"
+
+log "Pruning the repository..."
+restic prune --no-cache || warn "could not prune the repository; the next backup will"

@@ -550,6 +550,11 @@ defmodule ArchiDep.Support.ServersFactory do
     {id, attrs!} = pop_entity_id(attrs!)
     {name, attrs!} = Map.pop_lazy(attrs!, :name, &Faker.Person.name/0)
 
+    {email, attrs!} =
+      Map.pop_lazy(attrs!, :email, fn ->
+        sequence(:server_group_member_email, &"student#{&1}@archidep.ch")
+      end)
+
     {username, attrs!} =
       Map.pop_lazy(attrs!, :username, fn ->
         sequence(:server_group_member_username, &"user#{&1}")
@@ -594,6 +599,7 @@ defmodule ArchiDep.Support.ServersFactory do
     %ServerGroupMember{
       id: id,
       name: name,
+      email: email,
       username: username,
       username_confirmed: username_confirmed,
       domain: domain,

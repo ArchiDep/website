@@ -27,6 +27,7 @@ and tooling that also apply here. Read that document first.
 - [Authorization](#authorization)
 - [Server Tracking](#server-tracking)
 - [Ansible Pipeline](#ansible-pipeline)
+- [Backups](#backups)
 - [References](#references)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -94,6 +95,8 @@ The context follows the standard [bounded context anatomy][bounded-contexts]:
   the [`ansible/`](./ansible) pipeline (with the [`ansible.ex`](./ansible.ex)
   facade). See [Server Tracking](#server-tracking) and [Ansible
   Pipeline](#ansible-pipeline).
+- **Backups** — [`backups.ex`](./backups.ex) and the
+  [`backups/`](./backups) writer. See [Backups](#backups).
 
 ---
 
@@ -586,6 +589,19 @@ Failures — a missing bearer header, an invalid or expired token, or an unknown
 server — are all reported as `401`, and an unknown server is still verified
 against a dummy key to keep the response time constant (mitigating timing
 attacks).
+
+---
+
+## Backups
+
+The students' servers are backed up for the teacher to restore a student's data
+if their server fails. The application's part is small, and optional: given the
+backups' configuration (`ArchiDep.Config.servers/2`), the [setup
+playbook](#ansible-pipeline) installs a local backup on each server, and a
+[`ServerListWriter`](./backups/server_list_writer.ex) writes the list of servers
+to back up, which the course server reads to pull the backups into a central
+repository. [`Backups`](./backups.ex) builds both the playbook's variables and
+the list; the course server's side is not in this repository.
 
 ---
 

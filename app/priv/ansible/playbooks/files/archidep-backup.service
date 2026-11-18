@@ -1,0 +1,13 @@
+[Unit]
+Description=Back up this server for the ArchiDep course
+# Ordering only: a backup started while PostgreSQL is starting, such as a
+# missed one run at boot, waits for it so that the dump is taken. Without
+# PostgreSQL installed, systemd ignores it.
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/archidep-backup
+# A backup must not slow down what the student is doing on the server.
+Nice=19
+IOSchedulingClass=idle

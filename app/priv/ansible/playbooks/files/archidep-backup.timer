@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up this server for the ArchiDep course four times a day
+
+[Timer]
+OnCalendar=*-*-* 00/6:00:00
+# Spread over an hour, so that the servers do not all back up at once.
+RandomizedDelaySec=1h
+# A server that was off when a backup was due backs up when it boots.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

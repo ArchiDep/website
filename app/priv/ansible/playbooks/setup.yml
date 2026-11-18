@@ -5,6 +5,15 @@
     app_user_name: 'archidep'
     # app_user_authorized_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC3..."
     # server_id: b7e8c2d1-4a3a-4c9b-9f2e-1e6b7a5d2c3f
+    # The variables of the backups, all passed by the application or none:
+    # backup_restic_password: "..."
+    # backup_tags: ["username:jdoe", "email:jane.doe@example.ch"]
+    # backup_template_repository: /var/lib/archidep/student-backups/template
+    restic_version: '0.19.1'
+    restic_checksums:
+      amd64: f415415624dcc452f2a02b8c33641791a8c6d6d3b65bbb3543fcf9a25151585c
+      arm64: a5f64aaab53d51e311fa3829124c5b703f2d14cf187d8640b6be3b2b49376465
+    restic_architecture: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
   tasks:
     - name: Create the application user
       ansible.builtin.user:
@@ -108,3 +117,240 @@
         group: root
         mode: '0755'
       become: true
+
+    # The backups of the server, installed only when the application passes
+    # their variables. The course server pulls the snapshots taken here into its
+    # central repository over SFTP, with a key that can do nothing else.
+    - name: Install the backups
+      when: backup_restic_password is defined
+      block:
+        - name: Install the packages the backups need
+          ansible.builtin.apt:
+            name: [acl, bzip2]
+            state: present
+            update_cache: true
+            cache_valid_time: 86400
+          become: true
+
+        - name: Check the installed restic version
+          ansible.builtin.command: /usr/local/bin/restic version
+          register: restic_installed_version
+          changed_when: false
+          failed_when: false
+          become: true
+
+        - name: Install restic
+          when: >-
+            restic_installed_version.rc != 0
+            or not restic_installed_version.stdout.startswith('restic ' + restic_version + ' ')
+          become: true
+          block:
+            - name: Create a temporary directory to download restic into
+              ansible.builtin.tempfile:
+                state: directory
+              register: restic_download_dir
+
+            - name: Download restic
+              ansible.builtin.get_url:
+                url: 'https://github.com/restic/restic/releases/download/v{{ restic_version }}/restic_{{ restic_version }}_linux_{{ restic_architecture }}.bz2'
+                dest: '{{ restic_download_dir.path }}/restic.bz2'
+                checksum: 'sha256:{{ restic_checksums[restic_architecture] }}'
+                mode: '0600'
+
+            - name: Decompress restic
+              ansible.builtin.shell:
+                cmd: bzip2 -dc restic.bz2 > restic
+                chdir: '{{ restic_download_dir.path }}'
+                creates: '{{ restic_download_dir.path }}/restic'
+
+            - name: Move restic into place
+              ansible.builtin.copy:
+                src: '{{ restic_download_dir.path }}/restic'
+                dest: /usr/local/bin/restic
+                remote_src: true
+                owner: root
+                group: root
+                mode: '0755'
+          always:
+            - name: Remove the temporary restic download directory
+              ansible.builtin.file:
+                path: '{{ restic_download_dir.path }}'
+                state: absent
+              when: restic_download_dir.path is defined
+
+        - name: Create the backup password file
+          ansible.builtin.copy:
+            content: '{{ backup_restic_password }}'
+            dest: /etc/archidep/restic-password
+            owner: root
+            group: '{{ app_user_name }}'
+            mode: '0640'
+          become: true
+          no_log: true
+
+        - name: Create the backup tags file
+          ansible.builtin.copy:
+            content: "{% for tag in backup_tags %}{{ tag }}\n{% endfor %}"
+            dest: /etc/archidep/backup-tags
+            owner: root
+            group: root
+            mode: '0644'
+          become: true
+
+        - name: Create the ArchiDep data directory
+          ansible.builtin.file:
+            path: /var/lib/archidep
+            owner: root
+            group: '{{ app_user_name }}'
+            mode: '0750'
+            state: directory
+          become: true
+
+        - name: Create the database dumps directory
+          ansible.builtin.file:
+            path: /var/lib/archidep/dumps
+            owner: root
+            group: root
+            mode: '0700'
+            state: directory
+          become: true
+
+        - name: Check whether the backup repository exists
+          ansible.builtin.stat:
+            path: /var/lib/archidep/backup/config
+          register: backup_repository_config
+          become: true
+
+        # Initialized from the template repository rather than with a plain
+        # `restic init`, so that it shares the chunker parameters of the central
+        # repository, and files larger than a chunk deduplicate across servers.
+        # The template is copied from the controller, since restic can only
+        # initialize from a repository it can open.
+        - name: Initialize the backup repository
+          when: not backup_repository_config.stat.exists
+          become: true
+          block:
+            - name: Create a temporary directory for the template repository
+              ansible.builtin.tempfile:
+                state: directory
+              register: backup_template_dir
+
+            - name: Copy the template repository
+              ansible.builtin.copy:
+                src: '{{ backup_template_repository }}/'
+                dest: '{{ backup_template_dir.path }}/'
+                owner: root
+                group: root
+                mode: '0600'
+                directory_mode: '0700'
+
+            - name: Initialize the backup repository from the template repository
+              ansible.builtin.command:
+                argv:
+                  - /usr/local/bin/restic
+                  - init
+                  - --repo
+                  - /var/lib/archidep/backup
+                  - --password-file
+                  - /etc/archidep/restic-password
+                  - --from-repo
+                  - '{{ backup_template_dir.path }}'
+                  - --from-password-file
+                  - /etc/archidep/restic-password
+                  - --copy-chunker-params
+                creates: /var/lib/archidep/backup/config
+          always:
+            - name: Remove the temporary template repository
+              ansible.builtin.file:
+                path: '{{ backup_template_dir.path }}'
+                state: absent
+              when: backup_template_dir.path is defined
+
+        # A group-readable configuration file makes restic create every file of
+        # the repository group-readable too. Without that, the files it creates
+        # would be readable by root alone, whatever their ACLs say, since the ACL
+        # mask follows the group permissions.
+        - name: Make the backup repository configuration group-readable
+          ansible.builtin.file:
+            path: /var/lib/archidep/backup/config
+            owner: root
+            group: root
+            mode: '0440'
+          become: true
+
+        # The application user, as which the course server connects, reads the
+        # whole repository and writes nothing but its locks. The default ACLs
+        # give the same access to whatever restic creates later.
+        - name: Check the access of the application user to the backup repository
+          ansible.builtin.shell:
+            cmd: >-
+              getfacl --absolute-names /var/lib/archidep/backup
+              | grep -qx 'default:user:{{ app_user_name }}:r-x'
+              && getfacl --absolute-names /var/lib/archidep/backup/locks
+              | grep -qx 'default:user:{{ app_user_name }}:rwx'
+          register: backup_repository_acl
+          changed_when: false
+          failed_when: false
+          become: true
+
+        - name: Allow the application user to read the backup repository
+          ansible.builtin.command:
+            argv:
+              - setfacl
+              - -R
+              - -m
+              - 'u:{{ app_user_name }}:rX,d:u:{{ app_user_name }}:rX'
+              - /var/lib/archidep/backup
+          when: backup_repository_acl.rc != 0
+          become: true
+
+        - name: Allow the application user to write the backup repository locks
+          ansible.builtin.command:
+            argv:
+              - setfacl
+              - -R
+              - -m
+              - 'u:{{ app_user_name }}:rwX,d:u:{{ app_user_name }}:rwX'
+              - /var/lib/archidep/backup/locks
+          when: backup_repository_acl.rc != 0
+          become: true
+
+        - name: Install the backup script
+          ansible.builtin.copy:
+            src: archidep-backup
+            dest: /usr/local/sbin/archidep-backup
+            owner: root
+            group: root
+            mode: '0755'
+          become: true
+
+        - name: Install the backup service and timer
+          ansible.builtin.copy:
+            src: '{{ item }}'
+            dest: '/etc/systemd/system/{{ item }}'
+            owner: root
+            group: root
+            mode: '0644'
+          loop:
+            - archidep-backup.service
+            - archidep-backup.timer
+          become: true
+
+        - name: Enable the backup timer
+          ansible.builtin.systemd:
+            name: archidep-backup.timer
+            enabled: true
+            state: started
+            daemon_reload: true
+          become: true
+
+        # Last, so that the course server only finds it on a server whose backups
+        # are entirely in place.
+        - name: Mark the backups as installed
+          ansible.builtin.copy:
+            content: ''
+            dest: /var/lib/archidep/backup-enabled
+            owner: root
+            group: '{{ app_user_name }}'
+            mode: '0640'
+          become: true
