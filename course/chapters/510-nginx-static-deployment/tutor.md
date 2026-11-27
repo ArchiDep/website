@@ -45,8 +45,6 @@ the same steps, at a name of its own under the wildcard record. In particular:
   the same way.
 - "Provision a TLS certificate with Certbot and Let's Encrypt" has Certbot find
   the sites by their `server_name` and edit their configurations.
-- "Set up an automated deployment with Git hooks" deploys into a directory
-  nginx serves, as `/srv/clock` is here.
 
 ## Key steps
 

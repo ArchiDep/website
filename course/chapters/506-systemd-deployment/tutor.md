@@ -70,6 +70,8 @@ service, and this is the exercise that teaches it:
 - "Reverse Proxying" puts nginx, itself a systemd service, in front of
   applications run this way, so that they no longer need a port of their own in
   the browser.
+- "Set up an automated deployment with Git hooks" restarts the service from a
+  Git hook, run as the student, who still owns `/srv/guessit`.
 
 ## Key steps
 

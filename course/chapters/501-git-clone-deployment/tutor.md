@@ -54,8 +54,9 @@ Every later exercise on Guess It works on this clone in `/srv/guessit`:
   `/srv/guessit` to the `guessit` group and closes it to other users, which is
   why it is in `/srv` and owned by the student, and runs the application from it
   with `WorkingDirectory`.
-- "Set up an automated deployment with Git hooks" deploys with `git push` to a
-  repository on the server instead of cloning and pulling by hand.
+- "Set up an automated deployment with Git hooks" adds this clone as a remote
+  of the student's repository on their computer, and deploys with `git push` to
+  it instead of pulling by hand.
 
 ## Key steps
 

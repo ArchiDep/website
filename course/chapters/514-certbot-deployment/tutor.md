@@ -46,6 +46,9 @@ go through nginx.
 Little of the course relies on this exercise directly, beyond the sites staying
 on HTTPS. In particular:
 
+- "Set up an automated deployment with Git hooks" deploys new versions of Guess
+  It behind this configuration, and reuses this exercise's architecture
+  diagram, since its processes are the same.
 - "Deploy a multi-component web application with nginx" serves Revprod over
   HTTP only; its troubleshooting explains the certificate warning a browser
   shows for Revprod's name over HTTPS.

@@ -4,188 +4,67 @@ cloud_server: details
 excerpt_separator: <!-- more -->
 ---
 
-This guide describes how to automatically deploy a PHP application when pushing
-commits to a server.
+The goal of this exercise is to deploy a new version of Guess It with a single
+`git push` from your computer to your server, and a [Git hook][git-hooks] that
+installs and restarts the new version for you.
 
 <!-- more -->
 
-It assumes that you have performed the previous [nginx & PHP-FPM exercise]({%
-link chapters/511-nginx-reverse-proxy-deployment/exercise.md %}).
+## :exclamation: Requirements
 
-## :exclamation: Set up directories
+Make sure you have completed the [TLS exercise][certbot-exercise] first:
 
-{% callout type: exercise %}
+- Guess It is deployed in `/srv/guessit`, a clone of your fork, as in the [Git
+  clone exercise][git-clone-exercise].
+- Its configuration is in the environment, not in the code, and `git status` in
+  `/srv/guessit` shows no changes, as at the end of [the configuration
+  exercise][config-pull].
+- systemd runs it as the `guessit` user, as in the [systemd
+  exercise][systemd-exercise].
+- nginx serves it at a name of its own over HTTPS, such as
+  `https://guessit.jde.archidepN.ch`.
 
-Connect to your cloud server with SSH for this part of the exercise.
+Visit Guess It in your browser and check that it works.
 
-{% endcallout %}
-
-Create two directories, `todolist-automated` and `todolist-automated-repo`, in your home directory:
-
-```bash
-$> cd
-$> mkdir todolist-automated
-$> mkdir todolist-automated-repo
-```
-
-The `todolist-automated-repo` directory will be the Git repository. Later you
-will add it as a remote in your local Git repository, so that you can push
-commits to it.
-
-The `todolist-automated` directory will contain the currently deployed version
-of the code. The goal is that every time you push commits to the repository,
-this directory is automatically updated.
-
-## :exclamation: Update the todolist nginx configuration
-
-In previous exercises you configured nginx to serve the PHP application from the
-`todolist-repo` directory. Edit that configuration:
-
-```bash
-$> sudo nano /etc/nginx/sites-available/todolist
-```
-
-Change `todolist-repo` to `todolist-automated` so that nginx looks for files in
-the correct directory.
-
-Tell nginx to reload its configuration:
-
-```bash
-$> sudo systemctl reload nginx
-```
-
-The site at http://todolist.jde.archidep.ch may not work anymore. You may get a
-`404 Not Found` error from nginx since there are no files in the
-`todolist-automated` directory yet.
-
-## :exclamation: Create a bare Git repository on the server
-
-Git will not let you push commits to a normal repository with a working tree,
-so you need to use a bare repository instead, with only its Git directory:
-
-```bash
-$> cd ~/todolist-automated-repo
-$> git init --bare
-Initialized empty Git repository in /home/jde/todolist-automated-repo/
-```
-
-{% callout type: more, id: git-bare-repository %}
-
-Remember that a Git repository has several parts: [the Git directory where the
-project's history is stored, and the working tree which contains the current
-version of the files you are working on]({% link
-chapters/201-git/slides/slides.md %}#/11).
-
-A bare repository is a repository with only a Git directory and no working tree.
-The project's files are not checked out. It's used mostly on servers for sharing
-or automation. Read [What is a bare repository?][git-bare] for more information.
-
-{% endcallout %}
-
-### :exclamation: Add a `post-receive` hook to the Git repository
-
-Copy this script:
-
-```bash
-#!/usr/bin/env bash
-set -e
-
-echo Checking out latest version...
-export GIT_DIR=/home/jde/todolist-automated-repo
-export GIT_WORK_TREE=/home/jde/todolist-automated
-git checkout -f main
-cd "$GIT_WORK_TREE"
-
-echo Deployment successful
-```
-
-This script will take the latest version of the code in the
-`todolist-automated-repo` repository and checkout a working tree in the
-`todolist-automated` directory (the one nginx is serving files out of).
-
-{% note type: warning %}
-
-If your repo has a `master` branch instead of a `main` branch, replace `main` by
-`master` in the `git checkout -f main` command in your hook.
-
-{% endnote %}
-
-{% callout type: more, id: git-hook-checkout %}
-
-Normally, when you use the `git checkout` command in a Git repository, it will
-use the `.git` directory of the repository as the Git directory, and the
-repository itself as the working tree.
-
-By setting the `GIT_DIR` environment variable, you are instructing Git to use a
-different Git directory which could be anywhere (in this case, it is the bare
-repository you created earlier).
-
-By setting the `GIT_WORK_TREE` environment variable, you are instructing Git to
-use a different directory as the working tree. The files will be checked out
-there.
-
-{% endcallout %}
-
-Open the `post-receive` file in the repository's `hooks` directory:
-
-```bash
-$> nano hooks/post-receive
-```
-
-Paste the contents of the script your copied above.
-
-{% note type: tip %}
-
-Replace `jde` with your username in the `GIT_DIR` and `GIT_WORK_TREE` variables.
-
-{% endnote %}
-
-Exit with `Ctrl-X` and save when prompted.
-
-Make the hook executable:
-
-```bash
-$> chmod +x hooks/post-receive
-```
-
-Make sure the permissions of the hook are correct:
-
-```bash
-$> ls -l hooks/post-receive
--rwxrwxr-x 1 jde jde 239 Jan 10 20:55 hooks/post-receive
-```
-
-{% note type: tip %}
-
-It should have the `x` (e**x**ecute) permission for owner, group and others.
-
-{% endnote %}
-
-## :exclamation: Add the server's Git repository as a remote
+## :exclamation: Make a change to deploy
 
 {% callout type: exercise %}
 
-Disconnect from your cloud server or open another terminal. The following steps
-happen on your local machine.
+Do this part of the exercise on your computer, not on your server.
 
 {% endcallout %}
 
-Go to the PHP todolist repository on your local machine:
+Open the `guessit-ex` directory of your fork, on your computer, in your editor.
+Find the navigation bar near the end of `server.js`, and change the name it
+shows, so that you can tell which version your server runs:
 
-```bash
-$> cd /path/to/projects/php-todo-ex
+```js highlight_lines="4"
+  <body>
+    <nav class="navbar navbar-dark mb-4" style="background-color: var(--accent);">
+      <div class="container">
+        <a class="navbar-brand" href="/">🎯 Guess It, deployed with Git</a>
+      </div>
+    </nav>
 ```
 
-As you have already seen with GitHub, Git can communicate over SSH. This is not
-limited to GitHub: you can define a remote using an SSH URL that points to your
-own server.
-
-Add an [SSH remote][git-ssh-protocol] to the bare repository you created earlier
-(replace `jde` with your username and `W.X.Y.Z` with your server's IP
-address):
+Commit **only** `server.js`. Your copy may have other changes that you have not
+committed, such as the password you put in `schema.sql` during the [SFTP
+deployment][sftp-exercise]:
 
 ```bash
-$> git remote add archidep jde@W.X.Y.Z:todolist-automated-repo
+$> git add server.js
+$> git commit -m "Change the title"
+```
+
+Do not push it to GitHub yet.
+
+## :exclamation: Add your server as a remote
+
+Still in `guessit-ex` on your computer, add the deployment on your server as a
+new remote, named `archidep`:
+
+```bash
+$> git remote add archidep jde@W.X.Y.Z:/srv/guessit
 ```
 
 {% note type: tip %}
@@ -195,136 +74,522 @@ address.
 
 {% endnote %}
 
-{% note type: more %}
+The URL has the shape `<user>@<host>:<path>`. Git connects to your server over
+SSH, as the `ssh` command does, and authenticates you with your SSH key. It then
+looks for a repository at the path after the colon. This one starts with `/`, so
+it is an absolute path. A path without a leading `/` is relative to your home
+directory on the server.
 
-The format of the remote URL is `<user>@<ip-address>:<relative-path>`.
-Git can connect to your server over SSH using public key authentication just
-like when you use the `ssh` command. It will then look for a repository at the
-path you have specified, relative to your home directory.
-
-{% endnote %}
-
-## :exclamation: Trigger an automated deployment
-
-From your local machine, push the latest version of the `main` branch to the remote on your server:
+Your repository now has two remotes: `origin`, your fork on GitHub, and
+`archidep`, your server.
 
 ```bash
-$> git push archidep main
-Enumerating objects: 36, done.
-Counting objects: 100% (36/36), done.
-Delta compression using up to 8 threads
-Compressing objects: 100% (19/19), done.
-Writing objects: 100% (36/36), 15.09 KiB | 15.09 MiB/s, done.
-Total 36 (delta 16), reused 36 (delta 16)
-
-remote: Checking out latest version...
-remote: Deployment successful
-
-To W.X.Y.Z:todolist-automated-repo
- * [new branch]      main -> main
+$> git remote -v
+archidep  jde@W.X.Y.Z:/srv/guessit (fetch)
+archidep  jde@W.X.Y.Z:/srv/guessit (push)
+origin    git@github.com:YOUR_GITHUB_USERNAME/guessit-ex.git (fetch)
+origin    git@github.com:YOUR_GITHUB_USERNAME/guessit-ex.git (push)
 ```
 
-{% note type: warning %}
+## :exclamation: Push to your server
 
-If your repo has a `master` branch instead of a `main` branch, replace `main` by
-`master` in the `git push archidep main` command in your hook.
-
-{% endnote %}
-
-{% note type: tip %}
-
-If you have set up your `post-receive` hook correctly, you will see the output
-of its `echo` commands displayed when you run `git push`. In the above example,
-they are the two lines starting with `remote:`.
-
-{% endnote %}
-
-The site at http://todolist.jde.archidep.ch should work again.
-
-### :exclamation: Check that the automated deployment worked on the server
-
-{% callout type: exercise %}
-
-Reconnect to your cloud server or switch to a terminal where you are still
-connected.
-
-{% endcallout %}
-
-Additionally, the `todolist-automated` directory should contain the latest
-version of the project's files, as checked out by the `post-receive` hook:
+Push your `main` branch to your server:
 
 ```bash
-$> ls ~/todolist-automated
-LICENSE.txt  README.md  index.php  todolist.sql
-```
-
-## :exclamation: Commit a change to the project and deploy it
-
-{% callout type: exercise %}
-
-Back to your local machine again.
-
-{% endcallout %}
-
-Using your favorite editor, make a visible change to the project's `index.php`
-file.
-
-{% note type: tip %}
-
-For example, look for the `<strong>TodoList</strong>` tag in the `<header>` and
-change the title.
-
-{% endnote %}
-
-Commit and push your changes to the `archidep` remote (i.e. your server):
-
-```bash
-$> git add .
-
-$> git commit -m "Change title"
-
 $> git push archidep main
 ...
-remote: Checking out latest version...
-remote: Deployment successful
-To W.X.Y.Z:todolist-automated-repo
+remote: error: refusing to update checked out branch: refs/heads/main
+remote: error: By default, updating the current branch in a non-bare repository
+remote: is denied, because it will make the index and work tree inconsistent
+remote: with what you pushed, and will require 'git reset --hard' to match
+remote: the work tree to HEAD.
+...
+To W.X.Y.Z:/srv/guessit
+ ! [remote rejected] main -> main (branch is currently checked out)
+error: failed to push some refs to 'W.X.Y.Z:/srv/guessit'
+```
+
+Your server refused the push. The lines starting with `remote:` were printed by
+Git on your server, and sent back to your terminal.
+
+`main` is the branch checked out in `/srv/guessit`, the one its files come
+from. By default, a push only moves the branch to the commit you pushed, and
+leaves the files as they are. Your deployment's files would then no longer match
+its branch, so Git refuses the push instead. You will tell it to update the
+files as well.
+
+{% callout type: more, id: git-push-checked-out-branch %}
+
+In Git's message, the **work tree** is the working directory, and the **index**
+is the staging area. After such a push, `main` would point to your new commit,
+while the working directory and the staging area would still hold the previous
+version. `git status` on your server would then show the difference as changes
+made by hand, undoing your commit.
+
+A repository that only receives pushes, such as your fork on GitHub, is usually
+a **bare** repository: a Git directory with no working directory at all, created
+with `git init --bare`. Nothing is checked out in it, so a push never has files
+to update. Your server's repository cannot be bare, since its working directory
+is your deployment.
+
+{% endcallout %}
+
+## :exclamation: Let a push update your deployment
+
+{% callout type: exercise %}
+
+Connect to your server with SSH for this part of the exercise.
+
+{% endcallout %}
+
+Go into your deployment, and check that it has no changes:
+
+```bash
+$> cd /srv/guessit
+
+$> git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+Configure the repository so that Git updates the files of the working directory
+when a push updates the branch checked out there:
+
+```bash
+$> git config receive.denyCurrentBranch updateInstead
+```
+
+Check the new setting:
+
+```bash
+$> git config receive.denyCurrentBranch
+updateInstead
+```
+
+With `updateInstead`, Git updates the files only if the working directory has no
+uncommitted changes. Otherwise it refuses the push, since updating the files
+would lose those changes. Your deployment has none, because its configuration
+is in the environment, and no longer a change to `server.js`.
+
+## :exclamation: Push again
+
+{% callout type: exercise %}
+
+Go back to your terminal on your computer, not on your server, for this part.
+
+{% endcallout %}
+
+Push again:
+
+```bash
+$> git push archidep main
+...
+To W.X.Y.Z:/srv/guessit
    4ea6994..2faf028  main -> main
 ```
 
-Visit http://todolist.jde.archidep.ch again. Your changes should have
-been deployed automatically!
+The push went through. Visit Guess It in your browser. Do you think it shows
+your new title? Why?
+
+{% solution title: "Check your prediction", emoji: thinking, reveal: always %}
+
+No: Guess It still shows the previous title, although `server.js` has changed on
+your server. Node.js read `server.js` when the application started. Guess It
+runs in production mode, without `--watch`, so it keeps running the code it read
+until it is restarted, and nothing has restarted it.
+
+{% endsolution %}
+
+## :exclamation: Add a `post-receive` hook
+
+{% callout type: exercise %}
+
+Go back to your terminal that is still connected to your server over SSH for
+this part.
+
+{% endcallout %}
+
+Check that the push updated your deployment:
+
+```bash
+$> cd /srv/guessit
+
+$> git log --oneline -1
+2faf028 (HEAD -> main) Change the title
+
+$> git status
+On branch main
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+```
+
+`main` points to your new commit, and the files match it. What is left to do
+after each push is what you did by hand in previous exercises: install the
+dependencies, and restart the service.
+
+A Git hook can do it for you. Git runs a `post-receive` hook on the repository
+that receives a push, after the push has updated its branches. Create it in the
+`hooks` directory of your deployment's Git directory:
+
+```bash
+$> nano /srv/guessit/.git/hooks/post-receive
+```
+
+Write this script in it, then exit with `Ctrl-X` and save when prompted:
+
+```bash
+#!/usr/bin/env bash
+set -e
+
+# Git runs this hook in the .git directory: go to the deployment first.
+cd /srv/guessit
+
+echo Installing dependencies...
+npm ci
+
+echo Restarting Guess It...
+sudo systemctl restart guessit
+
+echo Deployment successful
+```
+
+The script does the same as you would by hand. `set -e` stops it at the first
+command that fails, so that a version whose dependencies could not be installed
+is not restarted.
+
+The hook runs as the user who pushed: you. Restarting a service is for `root`,
+so it uses `sudo`, which [does not ask you for a password][sudo-no-password].
+Guess It itself still runs as the `guessit` user, which cannot use `sudo`.
+
+Git only runs a hook that is executable. Make it executable, and check its
+permissions:
+
+```bash
+$> chmod +x /srv/guessit/.git/hooks/post-receive
+
+$> ls -l /srv/guessit/.git/hooks/post-receive
+-rwxr-xr-x 1 jde jde 244 Dec  3 09:41 /srv/guessit/.git/hooks/post-receive
+```
+
+It must have the `x` (e**x**ecute) permission for its owner, you.
+
+## :exclamation: Deploy with a push
+
+{% callout type: exercise %}
+
+Go back to your terminal on your computer, not on your server, for this part.
+
+{% endcallout %}
+
+Change the title in `server.js` again:
+
+```js highlight_lines="4"
+  <body>
+    <nav class="navbar navbar-dark mb-4" style="background-color: var(--accent);">
+      <div class="container">
+        <a class="navbar-brand" href="/">🎯 Guess It, deployed by a hook</a>
+      </div>
+    </nav>
+```
+
+Commit it, and push it to your server:
+
+```bash
+$> git add server.js
+
+$> git commit -m "Change the title again"
+
+$> git push archidep main
+...
+remote: Installing dependencies...
+remote:
+remote: added 83 packages, and audited 84 packages in 2s
+remote: ...
+remote: Restarting Guess It...
+remote: Deployment successful
+To W.X.Y.Z:/srv/guessit
+   2faf028..7c3e1d4  main -> main
+```
+
+The lines starting with `remote:` are what your hook printed, on your server.
+
+Visit Guess It in your browser. It shows your new title: the push has deployed
+it.
+
+{% callout type: more, id: git-hook-deployment-limits %}
+
+This deployment is simple, and has limits:
+
+- The hook is in your server's Git directory, not in the repository, so it is
+  not under version control, and nobody gets it with a clone.
+- Every push restarts Guess It, which is down for a short time while it starts
+  again.
+- A version that does not work stays deployed until you push one that does.
+
+{% endcallout %}
+
+## :exclamation: Look at what the push changed
+
+{% callout type: exercise %}
+
+Go back to your terminal that is still connected to your server over SSH for
+this part.
+
+{% endcallout %}
+
+Check that systemd has just restarted Guess It:
+
+```bash
+$> sudo systemctl status guessit
+● guessit.service - Guess It
+     Loaded: loaded (/etc/systemd/system/guessit.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-03 09:44:12 UTC; 1min ago
+...
+```
+
+Look at the files of your deployment:
+
+```bash
+$> ls -l /srv/guessit
+total 72
+-rw-r--r--  1 jde jde  2247 Nov 12 09:31 README.md
+drwxr-xr-x 83 jde jde  4096 Dec  3 09:44 node_modules
+-rw-r--r--  1 jde jde 36900 Nov  5 09:15 package-lock.json
+-rw-r--r--  1 jde jde   484 Nov  5 09:15 package.json
+-rw-r--r--  1 jde jde  1336 Nov  5 09:15 schema.sql
+-rw-r--r--  1 jde jde 14270 Dec  3 09:44 server.js
+```
+
+The push brought a new `server.js`. Can the `guessit` user modify it?
+
+{% solution title: "Check your answer", emoji: thinking, reveal: always %}
+
+No. Git wrote the new `server.js` on your server as you, the user who pushed, so
+the file is yours, as it was when you updated it with `git pull`. The `guessit`
+user reaches it as "other", which may read it (`r--`) but not modify it, as in
+the [systemd exercise][systemd-read-only].
+
+{% endsolution %}
+
+## :exclamation: Keep GitHub up to date
+
+{% callout type: exercise %}
+
+Go back to your terminal on your computer, not on your server, for this part.
+
+{% endcallout %}
+
+Open your fork on GitHub. Does it have your new title?
+
+{% solution title: "Check your answer", emoji: thinking, reveal: always %}
+
+No. You pushed your two commits to your server, not to GitHub. Two remotes of
+the same repository know nothing about each other: each has only what you pushed
+to it. `git status` shows it:
+
+```bash
+$> git status
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+...
+```
+
+{% endsolution %}
+
+Push your commits to GitHub as well:
+
+```bash
+$> git push origin main
+```
 
 ## :checkered_flag: What have I done?
 
-You have created a bare Git repository on your server and pushed the PHP
-todolist to that repository. You have set up a Git hook: a shell script that is
-automatically executed every time a new commit is pushed. This script deploys
-the new version of the todolist by copying the new version to the correct
-directory.
+You have made `git push` deploy Guess It. A commit you push to your server runs
+there a few seconds later, with nothing typed on the server: the last manual
+step of the deployment is gone. You can now deploy a new version of Guess It
+from your machine without logging in to your server.
 
-This allows you to deploy new versions by simply pushing to the repository
-on your server. You could add any command you wanted to your deployment script.
+A remote is only a URL. Your deployment is a remote of your repository, as your
+fork on GitHub is, reached over SSH with the same key you use to log in. The
+path after the colon is on the server: absolute with a leading `/`, relative to
+your home directory without one.
+
+A push changes files, not processes. Guess It read its code when it started, and
+runs in production mode, so it kept running the old version until something
+restarted it.
+
+A **hook** is a program Git runs at a given moment. `post-receive` runs on the
+server, after a push, as the user who pushed. Your hook does what you did by
+hand: it installs the dependencies, then restarts the service. What it prints
+comes back to your terminal, as the lines starting with `remote:`.
+
+The files a push brings are yours, as they were with `git pull`. Guess It runs
+as `guessit`, so it can still read its code but not change it. Restarting the
+service needs `sudo`, which you have and the application does not.
+
+Your server runs only what you have committed and pushed to it. Pushing to your
+server does not push to GitHub: each remote is only as up to date as your last
+push to it.
 
 ### :classical_building: Architecture
 
 This is a simplified architecture of the main running processes and
-communication flow at the end of this exercise. Note that it has not changed
-compared to [the previous exercises]({% link
-chapters/511-nginx-reverse-proxy-deployment/exercise.md
-%}#architecture) since we have neither created any new
-processes nor changed how they communicate:
+communication flow at the end of this exercise. It has not changed since the
+[TLS exercise][certbot-architecture]: a push replaces Guess It's process with a
+new one, but the processes and how they communicate are the same.
 
-![Diagram](./images/architecture.png)
+{% include diagrams/514-certbot.html %}
 
-<div class="flex items-center gap-2">
-  <a href="./images/architecture.pdf" download="Git Automated Deployment Architecture" class="tooltip" data-tip="Download PDF">
-    {%- include icons/document-arrow-down.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-  <a href="./images/architecture.png" download="Git Automated Deployment Architecture" class="tooltip" data-tip="Download PNG">
-    {%- include icons/photo.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
+## :file_folder: Where is everything?
+
+These are the files and directories of your server that matter for this
+deployment.
+
+<div class="file-map">
+
+| Path                                                                                 | What it is                                                                         | What you did                                                              | Who uses it                                 |
+| :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------ | :------------------------------------------ |
+| :file_folder: `/srv/guessit` <span class="changed">changed</span>                    | Your deployment: a clone of your repository, which now also receives your pushes   | Pushed to it from your computer, with `git push archidep main`            | You, to deploy. The `guessit` user reads it |
+| :page_facing_up: `/srv/guessit/.git/config` <span class="changed">changed</span>     | The configuration of your deployment's repository, which now lets a push update it | Set `receive.denyCurrentBranch` to `updateInstead` with `git config`      | Git, when it receives a push                |
+| :page_facing_up: `/srv/guessit/.git/hooks/post-receive` <span class="new">new</span> | The hook: what to do after each push                                               | Wrote it with `nano`, and made it executable with `chmod +x`              | Git, which runs it as you after each push   |
+| :file_folder: `/srv/guessit/node_modules` <span class="changed">changed</span>       | The dependencies of the application                                                | Nothing directly: the hook installs them again with `npm ci` on each push | `node`, when the code loads a dependency    |
+
 </div>
 
-[git-bare]: https://www.saintsjd.com/2011/01/what-is-a-bare-git-repository/
-[git-ssh-protocol]: https://git-scm.com/book/en/v2/Git-on-the-Server-The-Protocols#_the_ssh_protocol
-[php-fpm-ex]: nginx-php-fpm-deployment.md
+You can explore all of this yourself: `ls -l` shows what a directory contains,
+with its permissions, and `cat`, `head` and `tail` what a file contains, as in
+the [command line cheatsheet][command-line-cheatsheet]. For example:
+
+```bash
+# The configuration of your deployment's repository,
+# with the setting you added.
+$> cat /srv/guessit/.git/config
+
+# The hooks of the repository: Git only runs the
+# executable ones without the .sample extension.
+$> ls -l /srv/guessit/.git/hooks
+```
+
+## :boom: Troubleshooting
+
+Here's a few tips about some problems you may encounter during this exercise.
+
+### :boom: `! [remote rejected] main -> main (branch is currently checked out)`
+
+Git on your server still refuses to update the branch checked out in
+`/srv/guessit`. Check the setting on your server:
+
+```bash
+$> cd /srv/guessit
+$> git config receive.denyCurrentBranch
+updateInstead
+```
+
+If it prints nothing, or something else, set it again as in [Let a push update
+your deployment](#let-a-push-update-your-deployment), from inside
+`/srv/guessit`. Run elsewhere, `git config` changes another repository, or fails
+with `fatal: not in a git directory`.
+
+### :boom: `! [remote rejected] main -> main (Working directory has unstaged changes)`
+
+A file of `/srv/guessit` has a change that is not committed, which the push
+would have lost. On your server, see which one:
+
+```bash
+$> cd /srv/guessit
+$> git status
+```
+
+If it is a change you do not need, such as the database password you once put in
+`server.js`, discard it with `git restore`, as in [the configuration
+exercise][config-pull], then push again. Do not commit on your server: your
+code changes are made on your computer.
+
+### :boom: `does not appear to be a git repository`
+
+```bash
+$> git push archidep main
+fatal: 'srv/guessit' does not appear to be a git repository
+fatal: Could not read from remote repository.
+```
+
+There is no repository at the path of your remote's URL, on your server. Check
+the URL with `git remote -v`. The path must be `/srv/guessit`, with the leading
+`/`: without it, Git looks for `srv/guessit` in your home directory. Fix the
+URL, replacing `jde` and `W.X.Y.Z` with your username and your server's IP
+address:
+
+```bash
+$> git remote set-url archidep jde@W.X.Y.Z:/srv/guessit
+```
+
+### :boom: `Everything up-to-date`
+
+```bash
+$> git push archidep main
+Everything up-to-date
+```
+
+Your server already has every commit of your `main` branch, so there is nothing
+to push, and the hook does not run. Commit your change, or make a new change and
+commit it, before pushing. `git status` shows whether you have changes that are
+not committed yet.
+
+### :boom: `hint: The 'hooks/post-receive' hook was ignored because it's not set as executable.`
+
+Git found your hook but did not run it. Make it executable on your server, as in
+[Add a `post-receive` hook](#add-a-post-receive-hook):
+
+```bash
+$> chmod +x /srv/guessit/.git/hooks/post-receive
+```
+
+The push itself went through, so pushing again prints `Everything up-to-date`
+and still does not run the hook. Commit another change to deploy it.
+
+### :boom: My push works, but no line starts with `remote:`
+
+Git did not find your hook. It must be named exactly `post-receive`, with no
+extension, in `/srv/guessit/.git/hooks`. Check with `ls -l
+/srv/guessit/.git/hooks`.
+
+### :boom: The hook stops before `Deployment successful`
+
+A command of the hook failed, and `set -e` stopped the hook there, without
+restarting Guess It. The `remote:` lines just above the end show which command
+failed, and why: a misspelled path after `cd`, for example. Fix the hook on your
+server, then commit another change and push it to run the hook again.
+
+### :boom: The site still shows the old version
+
+Check that the push printed `remote: Deployment successful`. If it did, check
+that systemd restarted Guess It, with `sudo systemctl status guessit`: the time
+after `since` must be the time of your push. Then reload the page in your
+browser.
+
+### :boom: 502 Bad Gateway after a push
+
+nginx could not reach Guess It: the version you pushed does not start. See why
+in its logs:
+
+```bash
+$> sudo journalctl -u guessit
+```
+
+Fix the problem on your computer, then commit and push again.
+
+[certbot-architecture]: {% link chapters/514-certbot-deployment/exercise.md %}#architecture
+[certbot-exercise]: {% link chapters/514-certbot-deployment/exercise.md %}
+[command-line-cheatsheet]: {% link cheatsheets/command-line/cheatsheet.md %}#whats-in-this-file-cat-head-tail-less
+[config-pull]: {% link chapters/504-config-through-environment/exercise.md %}#pull-the-latest-version-on-the-server
+[git-clone-exercise]: {% link chapters/501-git-clone-deployment/exercise.md %}
+[git-hooks]: {% link chapters/601-git-hooks/subject.md %}
+[sftp-exercise]: {% link chapters/410-sftp-deployment/exercise.md %}
+[sudo-no-password]: {% link chapters/405-meet-your-server/exercise.md %}#ask-sudo-what-you-may-do
+[systemd-exercise]: {% link chapters/506-systemd-deployment/exercise.md %}
+[systemd-read-only]: {% link chapters/506-systemd-deployment/exercise.md %}#let-the-application-read-its-code

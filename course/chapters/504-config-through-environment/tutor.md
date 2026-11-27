@@ -54,6 +54,9 @@ In particular:
   `DATABASE_URL` from the command line into `/etc/guessit/guessit.env`, a file
   only `root` can read, which systemd reads with `EnvironmentFile`. It fixes the
   password left in the shell's history.
+- "Set up an automated deployment with Git hooks" pushes into `/srv/guessit`,
+  which Git accepts only because its working directory has no uncommitted
+  change, as this exercise left it.
 - "Platform-as-a-Service (PaaS)" and the deployments to hosting platforms set
   the variables in a web interface instead of on a server.
 

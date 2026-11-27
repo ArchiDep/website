@@ -168,9 +168,11 @@ between copies of a repository. Parts that later chapters lean on in particular:
   directory.
 - "Git Hooks" puts scripts in the Git directory (`.git/hooks`), which is why
   hooks are not versioned.
-- "Set up an automated deployment with Git hooks" uses a bare repository, a Git
-  directory with no working directory, and checks the pushed snapshot out into
-  another directory, the way switching rewrites the working directory.
+- "Set up an automated deployment with Git hooks" pushes into a repository with
+  a working directory, which Git refuses by default because the branch would
+  move but not the files and the staging area. It explains bare repositories, a
+  Git directory with no working directory, as the usual answer, then has Git
+  update the working directory on a push instead.
 - "Deploy web applications with a database to Render" creates and switches to a
   branch.
 - The Docker chapters compare `.dockerignore` to `.gitignore`.

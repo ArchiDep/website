@@ -105,5 +105,3 @@ variables from here on. Exercises that lean on particular parts:
 - "Deploy a multi-component web application with nginx" and "Horizontally scale
   a web application with nginx as a load balancer" configure their applications
   through environment variables in systemd unit files.
-- "Set up an automated deployment with Git hooks" sets `GIT_DIR` and
-  `GIT_WORK_TREE` for Git.
