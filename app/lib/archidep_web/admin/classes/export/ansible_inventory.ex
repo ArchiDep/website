@@ -6,6 +6,13 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventory do
   Ansible connects to it with. The user is the application user of a server that
   has been set up, and the student's own user of one that has not, since the
   application user only exists once setup has created it.
+
+  Each host also has the student's username and email, and whether the server
+  has been set up, as `archidep_student_username`, `archidep_student_email` and
+  `archidep_server_set_up`, for playbooks that act on the set-up servers only or
+  label what they do with the student's identity. The strings are written as
+  JSON strings, which YAML reads as quoted strings, so that no value can break
+  the file.
   """
 
   @behaviour ArchiDepWeb.Admin.Classes.Export.Format
@@ -52,7 +59,13 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventory do
             "        archidep-st-#{student.username}:",
             "          ansible_host: #{Export.ip_address(server)}",
             "          ansible_user: #{user(server)}"
-          ] ++ port(server.ssh_port)
+          ] ++
+            port(server.ssh_port) ++
+            [
+              "          archidep_student_username: #{Jason.encode!(student.username)}",
+              "          archidep_student_email: #{Jason.encode!(student.email)}",
+              "          archidep_server_set_up: #{ServerView.set_up?(server)}"
+            ]
         end)
     ]
 

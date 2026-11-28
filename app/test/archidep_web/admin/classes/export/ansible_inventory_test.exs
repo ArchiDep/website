@@ -28,7 +28,7 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventoryTest do
     export = %Export{
       class: ClassView.from(CourseFactory.build(:class, name: "ArchiDep 2026")),
       entries: [
-        {CourseFactory.build(:student_view, username: "alice"),
+        {CourseFactory.build(:student_view, username: "alice", email: "alice@example.com"),
          ServersFactory.build(:server_view,
            ip_address: %Postgrex.INET{address: {10, 0, 0, 1}, netmask: 32},
            username: "alice-admin",
@@ -36,7 +36,7 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventoryTest do
            ssh_port: nil,
            set_up_at: ~U[2026-11-02 10:00:00.000000Z]
          )},
-        {CourseFactory.build(:student_view, username: "bob"),
+        {CourseFactory.build(:student_view, username: "bob", email: "bob@example.com"),
          ServersFactory.build(:server_view,
            ip_address: %Postgrex.INET{address: {10, 0, 0, 2}, netmask: 32},
            username: "bob",
@@ -44,7 +44,7 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventoryTest do
            ssh_port: 22,
            set_up_at: nil
          )},
-        {CourseFactory.build(:student_view, username: "carol"),
+        {CourseFactory.build(:student_view, username: "carol", email: "carol.o'hara@example.com"),
          ServersFactory.build(:server_view,
            ip_address: %Postgrex.INET{address: {10, 0, 0, 3}, netmask: 32},
            username: "ubuntu",
@@ -65,13 +65,22 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventoryTest do
             archidep-st-alice:
               ansible_host: 10.0.0.1
               ansible_user: archidep
+              archidep_student_username: "alice"
+              archidep_student_email: "alice@example.com"
+              archidep_server_set_up: true
             archidep-st-bob:
               ansible_host: 10.0.0.2
               ansible_user: bob
+              archidep_student_username: "bob"
+              archidep_student_email: "bob@example.com"
+              archidep_server_set_up: false
             archidep-st-carol:
               ansible_host: 10.0.0.3
               ansible_user: archidep-carol
               ansible_port: 2222
+              archidep_student_username: "carol"
+              archidep_student_email: "carol.o'hara@example.com"
+              archidep_server_set_up: true
     """
 
     assert {AnsibleInventory.render(export, false), AnsibleInventory.render(export, true)} ==

@@ -21,7 +21,6 @@ defmodule ArchiDep.Servers.Schemas.ServerGroupMember do
   @type t :: %__MODULE__{
           id: UUID.t(),
           name: String.t(),
-          email: String.t(),
           username: String.t() | nil,
           username_confirmed: boolean(),
           domain: String.t(),
@@ -38,7 +37,6 @@ defmodule ArchiDep.Servers.Schemas.ServerGroupMember do
 
   schema "students" do
     field(:name, :string)
-    field(:email, :string)
     field(:username, :string)
     field(:username_confirmed, :boolean, default: false)
     field(:domain, :string)
@@ -114,7 +112,6 @@ defmodule ArchiDep.Servers.Schemas.ServerGroupMember do
          %StudentUpdated{
            id: id,
            name: name,
-           email: email,
            username: username,
            domain: domain,
            active: active,
@@ -126,7 +123,6 @@ defmodule ArchiDep.Servers.Schemas.ServerGroupMember do
     %__MODULE__{
       member
       | name: name,
-        email: email,
         username: username,
         domain: domain,
         active: active,

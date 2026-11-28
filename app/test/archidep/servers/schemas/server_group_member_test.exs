@@ -111,7 +111,6 @@ defmodule ArchiDep.Servers.Schemas.ServerGroupMemberTest do
                %{
                  member
                  | name: "Renamed member",
-                   email: "renamed@example.ch",
                    username: "renamedusername",
                    domain: "renamed.archidep.ch",
                    active: event.active,

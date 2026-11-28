@@ -60,10 +60,6 @@ defmodule ArchiDep.Config do
     |   \\-> Switch edu-ID root users: #{inspect(auth_config[:root_users][:switch_edu_id])}
     |-> Sentry: #{sentry_dsn}
     |-> Servers
-    |   |-> Backups
-    |   |   |-> SSH public key: #{inspect(servers_config[:backups][:ssh_public_key])}
-    |   |   |-> Template repository: #{inspect(servers_config[:backups][:template_repository])}
-    |   |   \\-> Server list file: #{inspect(servers_config[:backups][:server_list_file])}
     |   |-> SSH connection timeout: #{inspect(servers_config[:connection_timeout])}
     |   |-> SSH private key file: #{inspect(ssh_private_key_file)}
     |   |-> SSH public key: #{inspect(servers_config[:ssh_public_key])}
@@ -131,89 +127,10 @@ defmodule ArchiDep.Config do
       ) do
     [
       api_base_url: api_base_url(env, default_config),
-      backups: backups(env, default_config),
       ssh_private_key_file: ssh_private_key_file(env, default_config),
       ssh_public_key: ssh_public_key(env, default_config)
     ]
   end
-
-  # The backups of the students' servers are optional, so that development and
-  # test environments work without them. The key, the password and the template
-  # repository are what the setup playbook installs the backups with, and one of
-  # them is useless without the others, so they are given all together or not
-  # at all. The server list is written independently of them.
-  defp backups(env, default_config) do
-    backups =
-      [
-        ssh_public_key: backups_ssh_public_key(env, default_config),
-        restic_password: backups_restic_password(env, default_config),
-        template_repository: backups_template_repository(env, default_config),
-        server_list_file: backups_server_list_file(env, default_config)
-      ]
-
-    installation_keys = [:ssh_public_key, :restic_password, :template_repository]
-    unset = Enum.filter(installation_keys, &is_nil(backups[&1]))
-
-    if unset != [] and unset != installation_keys do
-      raise ConfigError,
-            "Backups are partially configured: #{Enum.join(unset, ", ")} must also be set.\n" <>
-              "The SSH public key, the restic password and the template repository of the backups must be set together, or not at all."
-    end
-
-    backups
-  end
-
-  defp backups_ssh_public_key(env, default_config),
-    do:
-      "Backups SSH public key"
-      |> ConfigValue.new()
-      |> ConfigValue.format("It must be an SSH public key.")
-      |> ConfigValue.env_var(env, "ARCHIDEP_SERVERS_BACKUPS_SSH_PUBLIC_KEY")
-      |> ConfigValue.default_to(default_config, [:backups, :ssh_public_key])
-      |> ConfigValue.validate(&validate_single_line!/1)
-      |> ConfigValue.optional_value()
-
-  # Validated apart from the other values, whose error messages include the
-  # invalid value: this one is a secret.
-  defp backups_restic_password(env, default_config) do
-    password =
-      "Backups restic password"
-      |> ConfigValue.new()
-      |> ConfigValue.env_var(env, "ARCHIDEP_SERVERS_BACKUPS_RESTIC_PASSWORD")
-      |> ConfigValue.default_to(default_config, [:backups, :restic_password])
-      |> ConfigValue.optional_value()
-
-    if is_binary(password) and not validate_single_line!(password) do
-      raise ConfigError,
-            "Backups restic password is invalid.\nIt must be a non-blank string on a single line."
-    end
-
-    password
-  end
-
-  defp backups_template_repository(env, default_config),
-    do:
-      "Backups template repository"
-      |> ConfigValue.new()
-      |> ConfigValue.format(
-        "It must be the absolute path to the directory of the restic repository the students' repositories are initialized from."
-      )
-      |> ConfigValue.env_var(env, "ARCHIDEP_SERVERS_BACKUPS_TEMPLATE_REPOSITORY")
-      |> ConfigValue.default_to(default_config, [:backups, :template_repository])
-      |> ConfigValue.validate(&validate_absolute_path!/1)
-      |> ConfigValue.optional_value()
-
-  defp backups_server_list_file(env, default_config),
-    do:
-      "Backups server list file"
-      |> ConfigValue.new()
-      |> ConfigValue.format(
-        "It must be the absolute path to the file the list of servers to back up is written to."
-      )
-      |> ConfigValue.env_var(env, "ARCHIDEP_SERVERS_BACKUPS_SERVER_LIST_FILE")
-      |> ConfigValue.default_to(default_config, [:backups, :server_list_file])
-      |> ConfigValue.validate(&validate_absolute_path!/1)
-      |> ConfigValue.optional_value()
 
   defp api_base_url(env, default_config),
     do:
@@ -392,12 +309,6 @@ defmodule ArchiDep.Config do
         {:error, "the file could not be read (#{List.to_string(:file.format_error(reason))})"}
     end
   end
-
-  defp validate_single_line!(value) when is_binary(value),
-    do: String.trim(value) != "" and not String.contains?(value, ["\n", "\r"])
-
-  defp validate_absolute_path!(value) when is_binary(value),
-    do: Path.type(value) == :absolute
 
   defp validate_string_list!(list) when is_list(list),
     do: Enum.all?(list, fn part -> is_binary(part) and String.trim(part) != "" end)

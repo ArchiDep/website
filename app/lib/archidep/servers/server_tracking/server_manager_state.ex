@@ -18,7 +18,6 @@ defmodule ArchiDep.Servers.ServerTracking.ServerManagerState do
   alias ArchiDep.Servers.Ansible
   alias ArchiDep.Servers.Ansible.Pipeline
   alias ArchiDep.Servers.Ansible.Tracker
-  alias ArchiDep.Servers.Backups
   alias ArchiDep.Servers.Events.ServerConnected
   alias ArchiDep.Servers.Events.ServerDisconnected
   alias ArchiDep.Servers.Events.ServerReconnecting
@@ -1810,22 +1809,16 @@ defmodule ArchiDep.Servers.ServerTracking.ServerManagerState do
   end
 
   defp build_setup_playbook_vars(server) do
-    {backup_authorized_keys, backup_vars} =
-      Backups.setup_playbook_vars(Backups.installation(), server)
-
-    ssh_public_keys =
-      [SSH.ssh_public_key() | server.group.ssh_public_keys_to_install] ++ backup_authorized_keys
-
+    ssh_public_keys = [SSH.ssh_public_key() | server.group.ssh_public_keys_to_install]
     token = Token.sign(server.secret_key, "server auth", server.id)
 
-    vars =
-      Map.merge(backup_vars, %{
-        "api_base_url" => api_base_url(),
-        "app_user_name" => server.app_username,
-        "app_user_authorized_key" => Enum.join(ssh_public_keys, "\n"),
-        "server_id" => server.id,
-        "server_token" => token
-      })
+    vars = %{
+      "api_base_url" => api_base_url(),
+      "app_user_name" => server.app_username,
+      "app_user_authorized_key" => Enum.join(ssh_public_keys, "\n"),
+      "server_id" => server.id,
+      "server_token" => token
+    }
 
     # Compute the digest of the variables, using the server's secret key instead
     # of the token, so that the digest remains the same even if the token

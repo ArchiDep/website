@@ -104,22 +104,12 @@ defmodule ArchiDep.ConfigTest do
 
       env = %{
         "ARCHIDEP_SERVERS_API_BASE_URL" => "https://other.example.com/api",
-        "ARCHIDEP_SERVERS_BACKUPS_RESTIC_PASSWORD" => "env-secret",
-        "ARCHIDEP_SERVERS_BACKUPS_SERVER_LIST_FILE" => "/env/servers.json",
-        "ARCHIDEP_SERVERS_BACKUPS_SSH_PUBLIC_KEY" => "ssh-ed25519 CCCCC",
-        "ARCHIDEP_SERVERS_BACKUPS_TEMPLATE_REPOSITORY" => "/env/template",
         "ARCHIDEP_SERVERS_SSH_PRIVATE_KEY_FILE" => env_key_file,
         "ARCHIDEP_SERVERS_SSH_PUBLIC_KEY" => "ssh-rsa BBBBB"
       }
 
       assert Config.servers(env, default_config) == [
                api_base_url: "https://other.example.com/api",
-               backups: [
-                 ssh_public_key: "ssh-ed25519 CCCCC",
-                 restic_password: "env-secret",
-                 template_repository: "/env/template",
-                 server_list_file: "/env/servers.json"
-               ],
                ssh_private_key_file: env_key_file,
                ssh_public_key: "ssh-rsa BBBBB"
              ]
@@ -131,12 +121,6 @@ defmodule ArchiDep.ConfigTest do
     } do
       assert Config.servers(%{}, default_config) == [
                api_base_url: "https://archidep.ch/api",
-               backups: [
-                 ssh_public_key: nil,
-                 restic_password: nil,
-                 template_repository: nil,
-                 server_list_file: nil
-               ],
                ssh_private_key_file: ssh_private_key_file,
                ssh_public_key: "ssh-ed25519 AAAAC3Nz"
              ]
@@ -149,12 +133,6 @@ defmodule ArchiDep.ConfigTest do
       for url <- ["https://archidep.ch/api", "http://localhost:4000/api"] do
         assert Config.servers(%{}, Keyword.put(default_config, :api_base_url, url)) == [
                  api_base_url: url,
-                 backups: [
-                   ssh_public_key: nil,
-                   restic_password: nil,
-                   template_repository: nil,
-                   server_list_file: nil
-                 ],
                  ssh_private_key_file: ssh_private_key_file,
                  ssh_public_key: "ssh-ed25519 AAAAC3Nz"
                ]
@@ -184,98 +162,6 @@ defmodule ArchiDep.ConfigTest do
                    fn ->
                      Config.servers(%{}, Keyword.put(default_config, :ssh_public_key, nil))
                    end
-    end
-
-    test "reads the backups from the application configuration when the environment is unset",
-         %{default_config: default_config, ssh_private_key_file: ssh_private_key_file} do
-      backups = [
-        ssh_public_key: "ssh-ed25519 DDDDD",
-        restic_password: "config-secret",
-        template_repository: "/config/template",
-        server_list_file: "/config/servers.json"
-      ]
-
-      assert Config.servers(%{}, Keyword.put(default_config, :backups, backups)) == [
-               api_base_url: "https://archidep.ch/api",
-               backups: backups,
-               ssh_private_key_file: ssh_private_key_file,
-               ssh_public_key: "ssh-ed25519 AAAAC3Nz"
-             ]
-    end
-
-    test "writes the server list of the backups without installing them", %{
-      default_config: default_config,
-      ssh_private_key_file: ssh_private_key_file
-    } do
-      env = %{"ARCHIDEP_SERVERS_BACKUPS_SERVER_LIST_FILE" => "/env/servers.json"}
-
-      assert Config.servers(env, default_config) == [
-               api_base_url: "https://archidep.ch/api",
-               backups: [
-                 ssh_public_key: nil,
-                 restic_password: nil,
-                 template_repository: nil,
-                 server_list_file: "/env/servers.json"
-               ],
-               ssh_private_key_file: ssh_private_key_file,
-               ssh_public_key: "ssh-ed25519 AAAAC3Nz"
-             ]
-    end
-
-    test "raises when the installation of the backups is partially configured", %{
-      default_config: default_config
-    } do
-      cases = [
-        {%{"ARCHIDEP_SERVERS_BACKUPS_SSH_PUBLIC_KEY" => "ssh-ed25519 CCCCC"},
-         "restic_password, template_repository"},
-        {%{
-           "ARCHIDEP_SERVERS_BACKUPS_SSH_PUBLIC_KEY" => "ssh-ed25519 CCCCC",
-           "ARCHIDEP_SERVERS_BACKUPS_RESTIC_PASSWORD" => "env-secret"
-         }, "template_repository"},
-        {%{"ARCHIDEP_SERVERS_BACKUPS_TEMPLATE_REPOSITORY" => "/env/template"},
-         "ssh_public_key, restic_password"}
-      ]
-
-      for {env, unset} <- cases do
-        assert_raise ConfigError,
-                     "Backups are partially configured: #{unset} must also be set.\n" <>
-                       "The SSH public key, the restic password and the template repository of the backups must be set together, or not at all.",
-                     fn -> Config.servers(env, default_config) end
-      end
-    end
-
-    test "rejects a backups restic password that is blank or spans several lines", %{
-      default_config: default_config
-    } do
-      for bad_password <- ["  ", "first\nsecond"] do
-        # The message does not include the password, which is a secret.
-        assert_raise ConfigError,
-                     "Backups restic password is invalid.\n" <>
-                       "It must be a non-blank string on a single line.",
-                     fn ->
-                       Config.servers(
-                         %{"ARCHIDEP_SERVERS_BACKUPS_RESTIC_PASSWORD" => bad_password},
-                         default_config
-                       )
-                     end
-      end
-    end
-
-    test "rejects backup paths that are not absolute", %{default_config: default_config} do
-      cases = [
-        {"ARCHIDEP_SERVERS_BACKUPS_TEMPLATE_REPOSITORY", "Backups template repository",
-         "It must be the absolute path to the directory of the restic repository the students' repositories are initialized from."},
-        {"ARCHIDEP_SERVERS_BACKUPS_SERVER_LIST_FILE", "Backups server list file",
-         "It must be the absolute path to the file the list of servers to back up is written to."}
-      ]
-
-      for {var, description, format} <- cases do
-        assert_raise ConfigError,
-                     "#{description} \"relative/path\" is invalid.\n" <>
-                       "#{format}\n" <>
-                       "This value was set in environment variable $#{var}.",
-                     fn -> Config.servers(%{var => "relative/path"}, default_config) end
-      end
     end
 
     test "rejects an SSH private key file that is invalid, explaining why", %{
