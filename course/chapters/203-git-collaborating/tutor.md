@@ -53,8 +53,9 @@ Taught later, so do not explain them here beyond what the page does:
   subject names forks only in its appendix.
 - Cloning on a server over HTTPS, and pulling there: "Deploy a PHP application
   with Git".
-- Bare repositories, and pushing to a remote on the student's own server: "Git
-  Hooks" and "Set up an automated deployment with Git hooks".
+- Pushing to a remote on the student's own server: "Git Hooks" and "Set up an
+  automated deployment with Git hooks". Bare repositories are only an optional
+  note of the latter.
 - A remote named `upstream` for the original repository of a fork, and a remote
   branch other than `main`: "Deploy web applications with a database to Render".
 

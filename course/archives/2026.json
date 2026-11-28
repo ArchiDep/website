@@ -331,6 +331,12 @@
       "slug": "git-hooks"
     },
     {
+      "path": "/course/601-git-hooks/slides/",
+      "kind": "chapter_slides",
+      "num": 601,
+      "slug": "git-hooks"
+    },
+    {
       "path": "/course/602-git-automated-deployment/",
       "kind": "chapter",
       "num": 602,

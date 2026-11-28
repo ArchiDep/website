@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="1000" height="340">
+  <title>Where a hook runs: Git on your computer runs the pre-commit and pre-push hooks; Git on the server, which receives the push, runs the pre-receive and post-receive hooks</title>
+  <style>
+    svg { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
+    .card { fill: #fff; }
+    .process rect { fill: #f9505a; stroke: #c93a43; stroke-width: 1; }
+    .process text { fill: #fff; text-anchor: middle; }
+    .process .label { font-size: 20px; font-weight: 700; }
+    .process .sub { font-size: 15px; font-style: italic; }
+    .edge path { fill: none; stroke: #000; stroke-width: 1.5; }
+    .edge.control path { stroke-dasharray: 4 5; }
+    .edge text { font-size: 16px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+    .marker-comm { fill: #000; }
+    .marker-control { fill: #fff; stroke: #000; stroke-width: 1.5; }
+    .region rect { fill: none; stroke: #2b2b3a; stroke-width: 2; stroke-dasharray: 10 8; }
+    .region text { font-size: 18px; font-style: italic; fill: #2b2b3a; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="arrow-comm" viewBox="0 0 14 10" refX="14" refY="5" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-comm" d="M0,0 L14,5 L0,10 z"/>
+    </marker>
+    <marker id="arrow-control" viewBox="-1 -1 16 12" refX="14" refY="5" markerWidth="16" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-control" d="M0,0 L14,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="card" width="1000" height="340" rx="12"/>
+
+  <g class="region">
+    <rect x="16" y="20" width="440" height="300" rx="16"/>
+    <text x="236" y="308">Your computer: client-side hooks</text>
+  </g>
+
+  <g class="region">
+    <rect x="544" y="20" width="440" height="300" rx="16"/>
+    <text x="764" y="308">Server: server-side hooks</text>
+  </g>
+
+  <g class="process">
+    <rect x="56" y="56" width="220" height="56" rx="8"/>
+    <text class="label" x="166" y="80">Git</text>
+    <text class="sub" x="166" y="101">git commit, git push</text>
+  </g>
+
+  <g class="process">
+    <rect x="56" y="208" width="170" height="56" rx="8"/>
+    <text class="label" x="141" y="232">pre-commit</text>
+    <text class="sub" x="141" y="253">hook</text>
+  </g>
+
+  <g class="process">
+    <rect x="256" y="208" width="170" height="56" rx="8"/>
+    <text class="label" x="341" y="232">pre-push</text>
+    <text class="sub" x="341" y="253">hook</text>
+  </g>
+
+  <g class="process">
+    <rect x="584" y="56" width="220" height="56" rx="8"/>
+    <text class="label" x="694" y="80">Git</text>
+    <text class="sub" x="694" y="101">receives the push</text>
+  </g>
+
+  <g class="process">
+    <rect x="584" y="208" width="170" height="56" rx="8"/>
+    <text class="label" x="669" y="232">pre-receive</text>
+    <text class="sub" x="669" y="253">hook</text>
+  </g>
+
+  <g class="process">
+    <rect x="784" y="208" width="170" height="56" rx="8"/>
+    <text class="label" x="869" y="232">post-receive</text>
+    <text class="sub" x="869" y="253">hook</text>
+  </g>
+
+  <g class="edge comm">
+    <path d="M276,84 H580" marker-end="url(#arrow-comm)"/>
+    <text x="500" y="72">push</text>
+  </g>
+
+  <g class="edge control">
+    <path d="M141,112 V204" marker-end="url(#arrow-control)"/>
+  </g>
+  <g class="edge control">
+    <path d="M230,112 C230,160 341,160 341,204" marker-end="url(#arrow-control)"/>
+  </g>
+  <g class="edge control">
+    <path d="M669,112 V204" marker-end="url(#arrow-control)"/>
+  </g>
+  <g class="edge control">
+    <path d="M758,112 C758,160 869,160 869,204" marker-end="url(#arrow-control)"/>
+  </g>
+</svg>

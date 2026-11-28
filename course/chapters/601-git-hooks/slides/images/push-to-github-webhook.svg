@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="1000" height="340">
+  <title>Pushing to GitHub, with a webhook: git push on your computer goes to GitHub; GitHub sends a webhook, an HTTP request, to the hosting platform; the platform fetches the code from GitHub and starts the application</title>
+  <style>
+    svg { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
+    .card { fill: #fff; }
+    .process rect { fill: #f9505a; stroke: #c93a43; stroke-width: 1; }
+    .process text { fill: #fff; text-anchor: middle; }
+    .process .label { font-size: 20px; font-weight: 700; }
+    .process .sub { font-size: 15px; font-style: italic; }
+    .edge path { fill: none; stroke: #000; stroke-width: 1.5; }
+    .edge.control path { stroke-dasharray: 4 5; }
+    .edge text { font-size: 16px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+    .marker-comm { fill: #000; }
+    .marker-control { fill: #fff; stroke: #000; stroke-width: 1.5; }
+    .region rect { fill: none; stroke: #2b2b3a; stroke-width: 2; stroke-dasharray: 10 8; }
+    .region text { font-size: 18px; font-style: italic; fill: #2b2b3a; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="arrow-comm" viewBox="0 0 14 10" refX="14" refY="5" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-comm" d="M0,0 L14,5 L0,10 z"/>
+    </marker>
+    <marker id="arrow-control" viewBox="-1 -1 16 12" refX="14" refY="5" markerWidth="16" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-control" d="M0,0 L14,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="card" width="1000" height="340" rx="12"/>
+
+  <g class="region">
+    <rect x="16" y="20" width="200" height="300" rx="16"/>
+    <text x="116" y="308">Your computer</text>
+  </g>
+
+  <g class="region">
+    <rect x="300" y="20" width="240" height="300" rx="16"/>
+    <text x="420" y="308">GitHub</text>
+  </g>
+
+  <g class="region">
+    <rect x="680" y="20" width="304" height="300" rx="16"/>
+    <text x="832" y="308">Hosting platform</text>
+  </g>
+
+  <g class="process">
+    <rect x="36" y="142" width="160" height="56" rx="8"/>
+    <text class="label" x="116" y="177">git push</text>
+  </g>
+
+  <g class="process">
+    <rect x="330" y="142" width="180" height="56" rx="8"/>
+    <text class="label" x="420" y="166">Git</text>
+    <text class="sub" x="420" y="187">your repository</text>
+  </g>
+
+  <g class="process">
+    <rect x="720" y="56" width="224" height="56" rx="8"/>
+    <text class="label" x="832" y="80">Platform</text>
+    <text class="sub" x="832" y="101">builds and deploys</text>
+  </g>
+
+  <g class="process">
+    <rect x="720" y="228" width="224" height="56" rx="8"/>
+    <text class="label" x="832" y="263">Application</text>
+  </g>
+
+  <g class="edge comm">
+    <path d="M196,170 H326" marker-end="url(#arrow-comm)"/>
+    <text x="258" y="158">1. push</text>
+  </g>
+
+  <g class="edge comm">
+    <path d="M510,156 C600,156 620,76 716,76" marker-end="url(#arrow-comm)"/>
+    <text x="610" y="62">2. webhook</text>
+  </g>
+
+  <g class="edge comm">
+    <path d="M720,100 C630,100 610,184 514,184" marker-end="url(#arrow-comm)"/>
+    <text x="610" y="216">3. fetches the code</text>
+  </g>
+
+  <g class="edge control">
+    <path d="M832,112 V224" marker-end="url(#arrow-control)"/>
+    <text x="890" y="172">4. starts</text>
+  </g>
+</svg>

@@ -61,10 +61,14 @@ sections:
       chain of trust rather than as cryptography.
   - title: Automated Deployment
     description: >-
-      Deploying with `git push`: Git hooks, and a bare repository on the server
-      whose `post-receive` hook checks out the pushed code into the directory
-      nginx serves. It adds no new process to the architecture of the previous
-      section. The section closes with a graded deployment exercise that reuses
+      Deploying with `git push`: Git hooks, where they run and when they can
+      refuse an action, and a push from the student's computer straight into the
+      deployment's repository on the server, which Git is configured to update,
+      and whose `post-receive` hook installs the dependencies and restarts the
+      systemd service. Pushing to GitHub and letting a webhook notify a hosting
+      platform is compared with it, as another strategy, without how platforms
+      work. It adds no new process to the architecture of the previous section.
+      The section closes with a graded deployment exercise that reuses
       everything from Basic, Advanced and Automated Deployment.
   - title: Managed Deployment
     description: >-

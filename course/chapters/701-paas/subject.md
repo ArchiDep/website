@@ -99,9 +99,11 @@ install`.
 Similar conventions exist for each language supported by Heroku (e.g. using
 Maven for Java, Composer for PHP, Bundler for Ruby).
 
-As for automation, it is usually achieved through [Git hooks][git-hooks]. New
-versions of your application will be **automatically deployed every time you
-push your latest commits**.
+As for automation, new versions of your application will be **automatically
+deployed every time you push your latest commits**: either to a Git remote on
+the platform itself, or to GitHub, which notifies the platform with a webhook.
+These are the [two ways of deploying with a push][deploying-with-a-push] that
+you have already seen.
 
 ### How do I use a PaaS platform?
 
@@ -122,12 +124,12 @@ Some PaaS platforms provide **command line tools** to help make and manage your
 deployments. For example, there is the [Heroku CLI][heroku-cli] and the [Netlify
 CLI][netlify-cli].
 
+[deploying-with-a-push]: {% link chapters/601-git-hooks/subject.md %}#deploying-with-a-push
 [devops]: https://en.wikipedia.org/wiki/DevOps
 [env-vars]: https://en.wikipedia.org/wiki/Environment_variable
 [faas]: https://en.wikipedia.org/wiki/Function_as_a_Service
 [fly]: https://fly.io
 [git]: https://git-scm.com
-[git-hooks]: https://git-scm.com/book/gr/v2/Customizing-Git-Git-Hooks
 [github]: https://github.com
 [github-pages]: https://pages.github.com
 [heroku]: https://www.heroku.com/home

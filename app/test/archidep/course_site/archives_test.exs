@@ -67,6 +67,7 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
   @collaborating_subject "/course/203-git-collaborating/"
   @tls_subject "/course/513-tls/"
   @process_management_slides "/course/505-linux-process-management/slides/"
+  @git_hooks_slides "/course/601-git-hooks/slides/"
 
   describe "mapping/0" do
     test "answers for every page every edition published, with the page that succeeded it" do
@@ -175,7 +176,7 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
   # among them, right after the command line pages, rather than among the
   # cheatsheets where the course holds it now. "Collaborating with Git" and "TLS"
   # were only decks in 2025, so their subjects are not among them, and "Process
-  # Management on Linux" had no deck, so neither is that.
+  # Management on Linux" and "Git Hooks" had no deck, so neither are those.
   defp pages_of_2025 do
     {command_line, rest} =
       current_pages()
@@ -184,7 +185,8 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
             PageRef.output_path(&1) in [
               @collaborating_subject,
               @tls_subject,
-              @process_management_slides
+              @process_management_slides,
+              @git_hooks_slides
             ])
       )
       |> Enum.split_while(&command_line_page?/1)

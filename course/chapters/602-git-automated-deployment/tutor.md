@@ -16,7 +16,9 @@
 - 203 Collaborating with Git and 204 Hello GitHub: remotes, `git push`, and two
   remotes not syncing.
 - 601 Git Hooks: what a hook is, the `hooks` directory, the execute permission,
-  hooks not versioned.
+  hooks not cloned, server-side hooks running on the repository that receives
+  the push with their output on `remote:` lines, and pushing to the server as
+  one of two ways of deploying on a push.
 
 The student's fork is cloned on their computer as `guessit-ex`, and their SSH
 key lets them log in to their server. The page's examples use the user `jde`,
@@ -38,9 +40,11 @@ deployed).
 Not in the exercise: creating a bare repository, `GIT_DIR` and `GIT_WORK_TREE`,
 the hook's standard input (the refs pushed), other server-side hooks
 (`pre-receive`, `update`, `push-to-checkout`), rolling back a deployment,
-deploying without downtime, and restricting `sudo` to the restart command. The
-hook runs after a push of any branch, but only a push to `main`, the branch
-checked out in `/srv/guessit`, changes the files there.
+deploying without downtime, restricting `sudo` to the restart command, and
+deploying from GitHub with a webhook, which 601 compares with this exercise's
+push to the server as another strategy. The hook runs after a push of any
+branch, but only a push to `main`, the branch checked out in `/srv/guessit`,
+changes the files there.
 
 Git runs a hook triggered by a push in the `.git` directory, with `GIT_DIR` set
 to `.`, which is why the hook starts with `cd /srv/guessit`. A Git command added
@@ -53,7 +57,8 @@ before the graded exercise, which deploys a new application from scratch. In
 particular:
 
 - "Platform-as-a-Service (PaaS)" and the deployments to hosting platforms deploy
-  on a push too, with the build and the restart done by the platform.
+  on a push too, but on a push to GitHub, which notifies the platform with a
+  webhook, and with the build and the restart done by the platform.
 
 ## Key steps
 

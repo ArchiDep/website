@@ -57,8 +57,9 @@ Taught later, so do not explain them here beyond what the page does:
   Git". A detached `HEAD` is only an optional step there.
 - Keeping secrets out of the code: "Unix Environment Variables" and the
   deployment exercises that follow it.
-- Hooks and bare repositories: "Git Hooks", "Set up an automated deployment with
-  Git hooks".
+- Hooks, and pushing into a repository that has a working directory: "Git
+  Hooks", "Set up an automated deployment with Git hooks". Bare repositories
+  are only an optional note of the latter.
 
 Not in the course: rebase, interactive rebase, `reset`, `stash`, tags,
 interactive staging, revision syntax such as `HEAD~2`, `blame`, `bisect` (the
