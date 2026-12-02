@@ -118,6 +118,12 @@ export interface SpawnOptions {
    * The control edge from the shell, drawn on Enter before the process.
    */
   readonly edge?: string;
+  /**
+   * The processes it starts as it starts, drawn as a stack behind it, as the
+   * processes a single box stands for are. They appear with it, without a
+   * line typed or an edge of their own.
+   */
+  readonly stack?: readonly string[];
 }
 
 /**
@@ -126,7 +132,7 @@ export interface SpawnOptions {
  */
 export function spawned(
   node: string,
-  { shell, edge }: SpawnOptions = {}
+  { shell, edge, stack = [] }: SpawnOptions = {}
 ): Action {
   return (builder, index) => {
     const command = commandOf(builder.drawing, node);
@@ -155,12 +161,18 @@ export function spawned(
     }
 
     const element = builder.element(node);
+    const extra = edge !== undefined ? DRAW : START;
     reveal(element, index, 'spawn');
-    setVariables(
-      element,
-      typingVariables(command, edge !== undefined ? DRAW : START)
-    );
+    setVariables(element, typingVariables(command, extra));
     prepend(element, typedLine(builder.doc, x, y, command, true));
+
+    for (const id of stack) {
+      const behind = builder.element(id);
+      reveal(behind, index, 'child');
+      setVariables(behind, {
+        launch: seconds(typing(command).enter + extra)
+      });
+    }
 
     if (edge !== undefined) {
       const edgeElement = builder.element(edge);
