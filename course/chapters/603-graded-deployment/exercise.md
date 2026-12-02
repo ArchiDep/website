@@ -8,7 +8,8 @@ graded: true
 The goal of this exercise is to put in practice the knowledge acquired during
 previous exercises to deploy a new application from scratch on your server. The
 application you must deploy is a small web game, a [minesweeper][minesweeper].
-Its code is [available on GitHub][repo].
+Its code is [available on GitHub][repo], and you can play it at
+<https://minesweeper.archidep.ch> to see what you will deploy.
 
 It has two parts:
 

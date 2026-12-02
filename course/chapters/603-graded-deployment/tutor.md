@@ -39,6 +39,10 @@ and states what differs, and the project's README gives the application's own
 commands. The README is generic, not written for the course; the page warns that
 some of its commands must be adapted and some are not needed.
 
+The course's reference deployment runs at `https://minesweeper.archidep.ch`.
+The page's introduction links it, for students to play the game before they
+deploy their own.
+
 ## Learning objectives
 
 Deploying, without step-by-step instructions, an application in a language the
