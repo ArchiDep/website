@@ -570,9 +570,12 @@ your server, then commit and push a change to test the automated deployment.
 Here's some visible changes you could easily make:
 
 - Change the title in the page's header, in the
-  `lib/minesweeper_web/layout/app.html.eex` file.
+  [`lib/minesweeper_web/layout/app.html.eex`](https://github.com/ArchiDep/minesweeper/blob/ecc0782751f4a011dc6d24780ea27046b4794d1c/lib/minesweeper_web/layout/app.html.eex#L12)
+  file.
 - Change the names of the difficulty levels, such as "Beginner", in the
-  frontend's `assets/elm/Main.elm` file.
+  frontend's
+  [`assets/elm/Main.elm`](https://github.com/ArchiDep/minesweeper/blob/ecc0782751f4a011dc6d24780ea27046b4794d1c/assets/elm/Main.elm#L696-L699)
+  file.
 
 ## :exclamation: Delivery instructions
 
