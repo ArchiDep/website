@@ -161,14 +161,14 @@ $> cd ~
 
 $> curl -fsSO https://elixir-lang.org/install.sh
 
-$> sh install.sh elixir@1.20.5 otp@29.1.2
+$> sh install.sh elixir@1.20.5 otp@29.1.3
 ...
 checking OTP... 29 ok
 checking Elixir... 1.20.5 ok
 
 Run this (or add to your ~/.bashrc or similar file):
 
-    export PATH=$HOME/.elixir-install/installs/otp/29.1.2/bin:$PATH
+    export PATH=$HOME/.elixir-install/installs/otp/29.1.3/bin:$PATH
     export PATH=$HOME/.elixir-install/installs/elixir/1.20.5-otp-29/bin:$PATH
 ```
 
@@ -187,7 +187,7 @@ commands, and does not include theirs. Add the two lines the script printed to
 the end of your `~/.bashrc` file, which your shell reads when it starts:
 
 ```bash
-$> echo 'export PATH=$HOME/.elixir-install/installs/otp/29.1.2/bin:$PATH' >> ~/.bashrc
+$> echo 'export PATH=$HOME/.elixir-install/installs/otp/29.1.3/bin:$PATH' >> ~/.bashrc
 
 $> echo 'export PATH=$HOME/.elixir-install/installs/elixir/1.20.5-otp-29/bin:$PATH' >> ~/.bashrc
 ```
