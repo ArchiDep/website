@@ -536,25 +536,25 @@ configure the repository in `/srv/minesweeper` to accept pushes, and write a
 Compared to Guess It, the hook must perform additional steps for the automated
 deployment to work correctly:
 
-- The backend and frontend dependencies must be updated, in case there are new
+- The hook must add Erlang and Elixir to the `PATH` before it runs `mix`, with
+  the same lines you added to your `~/.bashrc`, since it does not read that
+  file:
+
+  ```bash
+  export PATH=$HOME/.elixir-install/installs/otp/29.1.3/bin:$PATH
+  export PATH=$HOME/.elixir-install/installs/elixir/1.20.5-otp-29/bin:$PATH
+  ```
+
+- Both backend and frontend dependencies must be updated, in case there are new
   or upgraded ones.
 - The frontend must be rebuilt, in case its source files have changed.
-- A new release must be assembled, in case the backend's source files have
+- A new Mix release must be assembled, in case the backend's source files have
   changed.
 - The systemd service must be restarted, so that the new release runs.
 
 The [project's README][readme-updating] explains how to do all of this except
 restarting the systemd service, which you can do with `sudo systemctl restart
 minesweeper`, as for Guess It.
-
-{% note type: tip %}
-
-Your hook runs as you, but not in a shell you are logged into. Ubuntu's
-`~/.bashrc` stops early when the shell is not interactive, so the lines you
-added there to find `mix` do not apply to your hook. Your hook must set the
-`PATH` variable itself, with the same `export` lines, before it runs `mix`.
-
-{% endnote %}
 
 ### :exclamation: Test the automated deployment
 
