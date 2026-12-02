@@ -395,7 +395,7 @@ next runs them by itself each time it starts.
 This is a simplified architecture of the running processes and communication
 flow when you are running Minesweeper in development mode:
 
-![Placeholder for the development architecture diagram](images/development-architecture-placeholder.svg)
+{% include diagrams/603-minesweeper-development.html %}
 
 {% note type: warning %}
 

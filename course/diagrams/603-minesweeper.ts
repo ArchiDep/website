@@ -1,7 +1,7 @@
 // Minesweeper deployed in the graded exercise: the processes are those of
 // "Provision a TLS certificate with Certbot and Let's Encrypt", with
 // Minesweeper in the place of Guess It. The browser first loads the home page,
-// then the JavaScript of the page plays a move through the JSON API, over the
+// then the JavaScript of the page asks the API for the previous games, over the
 // same path.
 import {
   ARRIVED,
@@ -32,9 +32,9 @@ export default diagram({
       'loopback address, over plain HTTP. systemd, the init process, started ' +
       'all three when the server booted.',
     start:
-      'systemd, the init process, started PostgreSQL, Minesweeper and nginx ' +
-      'when the server booted. nginx listens on port 443 for HTTPS, and on ' +
-      'port 80 to redirect to HTTPS. Minesweeper listens on port 4000.'
+      'systemd started PostgreSQL, Minesweeper and nginx at boot. ' +
+      'Minesweeper connected to PostgreSQL, and listens on port 4000. nginx ' +
+      'listens on port 443, and on port 80 to redirect to HTTPS.'
   },
   steps: [
     step('Someone opens a browser on their computer.', show('node-browser')),
@@ -77,17 +77,43 @@ export default diagram({
     ),
     step(
       'Minesweeper works: the Erlang virtual machine runs its compiled Elixir ' +
-        'code, which needs the list of previous games from the database.',
+        'code, which builds the home page, an almost empty HTML page that ' +
+        'loads the frontend.',
       pulse('node-minesweeper')
     ),
     step(
-      'Minesweeper connects to PostgreSQL on port 5432, with the database URL ' +
-        'systemd gave it from its configuration file.',
-      connect(DATABASE)
+      'The page travels back to nginx, in plain HTTP, over the connection ' +
+        'nginx opened, with its stylesheet and the JavaScript compiled from ' +
+        'the frontend’s Elm code.',
+      data(PROXY, 'HTML/CSS/JS', { reverse: true }).whole(),
+      nginxWaits.stop({ after: ARRIVED })
     ),
     step(
-      'Minesweeper sends its query over the connection, and waits for the ' +
-        'answer.',
+      'nginx encrypts the page and sends it on to the browser, over the ' +
+        'browser’s connection.',
+      data(HTTPS, 'HTML/CSS/JS', { reverse: true }).whole(),
+      browserWaits.stop({ after: ARRIVED })
+    ),
+    step(
+      'The browser works, displaying the page and starting the JavaScript ' +
+        'code, which needs the list of previous games.',
+      pulse('node-browser')
+    ),
+    step(
+      'The JavaScript code of the page asks Minesweeper’s API for the ' +
+        'previous games, without loading a new page, and waits for the answer.',
+      data(HTTPS, 'GET /api/games').whole(),
+      browserWaits.start()
+    ),
+    step(
+      'nginx forwards the request to Minesweeper, as it did for the page, and ' +
+        'waits for the answer.',
+      data(PROXY, 'GET /api/games').whole(),
+      nginxWaits.start()
+    ),
+    step(
+      'Minesweeper sends a query for the previous games to PostgreSQL, over ' +
+        'the connection it opened when it started, and waits for the answer.',
       data(DATABASE, 'SELECT …').whole(),
       minesweeperWaits.start()
     ),
@@ -98,58 +124,8 @@ export default diagram({
       minesweeperWaits.stop({ after: ARRIVED })
     ),
     step(
-      'Minesweeper works again, building the HTML page from the rows.',
-      pulse('node-minesweeper')
-    ),
-    step(
-      'The page travels back to nginx, in plain HTTP, over the connection ' +
-        'nginx opened.',
-      data(PROXY, 'HTML', { reverse: true }).whole(),
-      nginxWaits.stop({ after: ARRIVED })
-    ),
-    step(
-      'nginx encrypts the page and sends it on to the browser, over the ' +
-        'browser’s connection.',
-      data(HTTPS, 'HTML', { reverse: true }).whole(),
-      browserWaits.stop({ after: ARRIVED })
-    ),
-    step(
-      'The browser works, displaying the page and starting the JavaScript ' +
-        'code that came with it.',
-      pulse('node-browser')
-    ),
-    step(
-      'The player clicks a square of the board. The JavaScript code of the ' +
-        'page sends the move to Minesweeper’s API, without loading a new ' +
-        'page, and waits for the answer.',
-      data(HTTPS, 'POST /api/…/moves').whole(),
-      browserWaits.start()
-    ),
-    step(
-      'nginx forwards the request to Minesweeper, as it did for the page, and ' +
-        'waits for the answer.',
-      data(PROXY, 'POST /api/…/moves').whole(),
-      nginxWaits.start()
-    ),
-    step(
-      'Minesweeper works: it plays the move on the board of the game, and ' +
-        'computes which squares are now revealed.',
-      pulse('node-minesweeper')
-    ),
-    step(
-      'Minesweeper saves the move in the database, and waits for the answer.',
-      data(DATABASE, 'INSERT …').whole(),
-      minesweeperWaits.start()
-    ),
-    step('PostgreSQL works, saving the move.', pulse('node-postgresql')),
-    step(
-      'PostgreSQL tells Minesweeper that the move is saved.',
-      data(DATABASE, 'ok', { reverse: true }).whole(),
-      minesweeperWaits.stop({ after: ARRIVED })
-    ),
-    step(
-      'Minesweeper answers with the new state of the game, as JSON, which ' +
-        'travels back to nginx.',
+      'Minesweeper answers with the previous games, as JSON, which travel ' +
+        'back to nginx.',
       data(PROXY, 'JSON', { reverse: true }).whole(),
       nginxWaits.stop({ after: ARRIVED })
     ),
@@ -159,8 +135,8 @@ export default diagram({
       browserWaits.stop({ after: ARRIVED })
     ),
     step(
-      'The browser works: the JavaScript code of the page updates the board ' +
-        'with the revealed squares.',
+      'The browser works: the JavaScript code of the page displays the ' +
+        'previous games.',
       pulse('node-browser')
     )
   ]
