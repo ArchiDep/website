@@ -16,9 +16,9 @@ It has two parts:
   [Phoenix][phoenix] web framework. It renders the home page in HTML, and
   provides a [JSON][json] [API][api] to start games and play moves. It stores
   the games in a [PostgreSQL][postgres] database.
-- The frontend is the JavaScript code of the page, built with the
-  [Alpine.js][alpinejs] framework. It runs in the browser, and makes [AJAX
-  requests][ajax] to the backend's API as you play.
+- The frontend is the code of the page, written in [Elm][elm] and compiled to
+  JavaScript. It runs in the browser, and makes [AJAX requests][ajax] to the
+  backend's API as you play.
 
 You do not need to know the specifics of these technologies. Your goal is only
 to deploy the application as indicated by the instructions. You will not need to
@@ -88,7 +88,7 @@ without understanding what you are doing in the context of the exercise.
 
 {% callout type: more, id: minesweeper-technologies %}
 
-What are Elixir, Erlang, Phoenix and Alpine.js? Minesweeper uses the following
+What are Elixir, Erlang, Phoenix and Elm? Minesweeper uses the following
 technologies:
 
 - The backend is written in [Elixir][elixir], a programming language designed
@@ -100,8 +100,11 @@ technologies:
   - [Phoenix][phoenix] is a web framework written in Elixir, much like
     [Express][express] is a web framework for Node.js, or [Laravel][laravel] for
     PHP.
-- The frontend uses [Alpine.js][alpinejs], a small JavaScript framework that
-  adds behavior to an HTML page directly in its markup.
+- The frontend is written in [Elm][elm], a functional language for web frontends
+  whose compiler catches most mistakes before the code ever runs, and explains
+  them in famously helpful error messages. Browsers do not run Elm: its compiler
+  translates it to JavaScript, which they do run. npm installs that compiler
+  with the frontend's other dependencies.
 - [PostgreSQL][postgres] is a powerful, open source object-relational database
   system, the same one Guess It uses.
 
@@ -210,7 +213,7 @@ displaying the version of the `elixir` command:
 
 ```bash
 $> elixir --version
-Erlang/OTP 29 [erts-17.1.1] [source] [64-bit] ... [jit]
+Erlang/OTP 29 [erts-17.1.2] [source] [64-bit] ... [jit]
 
 Elixir 1.20.5 (compiled with Erlang/OTP 29)
 ```
@@ -276,13 +279,23 @@ them.
 
 {% note type: tip %}
 
-The README's commands that need the configuration, such as `mix ecto.migrate`,
-need the environment variables in front of them, as you did with Guess It in the
-[configuration exercise][config-run]. For example:
+The commands of the following sections that need the configuration, such as
+those that run the tests or the application, need the environment variables in
+front of them, as you did with Guess It in the [configuration
+exercise][config-run]. Minesweeper checks its whole configuration before running
+any of them, so they need both the database connection URL and the secret key
+base, even when they use only one of the two. For example:
 
 ```bash
-$> MINESWEEPER_DATABASE_URL='ecto://minesweeper:********@localhost:5432/minesweeper' mix ecto.migrate
+$> MINESWEEPER_DATABASE_URL='ecto://minesweeper:********@localhost:5432/minesweeper' \
+   MINESWEEPER_SECRET_KEY_BASE='********' \
+   MINESWEEPER_HTTP_PORT=3001 \
+   mix phx.server
 ```
+
+Generate a secret key base by running `mix phx.gen.secret` in
+`/srv/minesweeper`, after compiling the application. Do not reuse the example of
+the README. Keep it: you will put it in the configuration file later.
 
 {% endnote %}
 
@@ -322,9 +335,6 @@ administrative privileges on the entire PostgreSQL server.
   saved in the `deps` directory, as npm saves them in `node_modules`.
 - **`mix compile`** compiles the Elixir source code into bytecode for the Erlang
   virtual machine, in the `_build` directory.
-- **`mix ecto.migrate`** runs the application's [database
-  migrations][migrations]: scripts that create the tables the application needs
-  in its database, and that change them when a new version needs it.
 
 The `deps`, `_build` and `priv/static` directories are listed in the project's
 `.gitignore` file, like `node_modules` for Guess It: they are not committed, and
@@ -342,6 +352,16 @@ them.
 Running these tests is entirely optional, but it will make sure that everything
 is working properly, including that the application can connect to and migrate
 its database.
+
+Run the tests against the separate `minesweeper-test` database the README has
+you create, not the `minesweeper` database: **the database connection URL must
+end with `/minesweeper-test`**. For example:
+
+```bash
+$> MINESWEEPER_DATABASE_URL='ecto://minesweeper:********@localhost:5432/minesweeper-test' \
+   MINESWEEPER_SECRET_KEY_BASE='********' \
+   MIX_ENV=test mix test
+```
 
 {% note type: more %}
 
@@ -361,6 +381,16 @@ Run it on port `3001` for this simple test, as that is one of the ports that are
 open in your server's firewall. Then visit `http://W.X.Y.Z:3001` to check that
 the application works (replacing `W.X.Y.Z` with your server's IP address). Stop
 it by typing `Ctrl-C` twice once you are done.
+
+{% note type: more %}
+
+The README has you run `mix ecto.migrate` first. It runs the application's
+[database migrations][migrations]: scripts that create the tables the
+application needs in its database, and that change them when a new version
+needs it. In development mode, you run them yourself. The release you will build
+next runs them by itself each time it starts.
+
+{% endnote %}
 
 This is a simplified architecture of the running processes and communication
 flow when you are running Minesweeper in development mode:
@@ -397,12 +427,13 @@ each time the application starts, so the code you deploy is the code that runs.
 Minesweeper's code is compiled beforehand: changing a source file changes
 nothing until you build a new release.
 
-The frontend build bundles the frontend's files in production mode, compressing
-and digesting them. To "digest" a web asset is to include a hash of its contents
-in the file name [for the purposes of caching][webpack-caching]. You can list
-the `priv/static/assets` directory to see the digested assets. When a file's
-content changes, its hash changes, and so does its name. Browsers can therefore
-keep an asset in their cache indefinitely: a new version always has a new name.
+The frontend build compiles the frontend's Elm code to JavaScript and bundles
+it in production mode, and `mix phx.digest` then compresses and digests the
+result. To "digest" a web asset is to include a hash of its contents in the file
+name [for the purposes of caching][http-caching]. You can list the
+`priv/static/js` directory to see the digested assets. When a file's content
+changes, its hash changes, and so does its name. Browsers can therefore keep an
+asset in their cache indefinitely: a new version always has a new name.
 
 {% endcallout %}
 
@@ -428,15 +459,16 @@ database, the `/srv/minesweeper` and `/etc/minesweeper` directories, and the
 Create the `/etc/minesweeper/minesweeper.env` file, readable and writable only by
 `root`, as you did for Guess It in the [systemd exercise][systemd-config]. Put
 in it the variables described in the configuration section of the [project's
-README][readme-configuration], with the values of your deployment.
+README][readme-configuration], with the values of your deployment. You may leave
+out the limits on the number and duration of games, whose default values are
+fine.
 
 {% note type: tip %}
 
 The `MINESWEEPER_URL` variable is the address at which the application is
 publicly available: the address of your nginx site, with `https://`.
 
-You can generate a secret key base by running `mix phx.gen.secret` in
-`/srv/minesweeper`. Do not reuse the example of the README.
+Use the secret key base you generated during the initial setup.
 
 {% endnote %}
 
@@ -530,13 +562,6 @@ added there to find `mix` do not apply to your hook. Your hook must set the
 
 {% endnote %}
 
-{% note type: more %}
-
-Minesweeper applies its database migrations itself when it starts, so
-restarting it is enough to bring its database up to date.
-
-{% endnote %}
-
 ### :exclamation: Test the automated deployment
 
 {% callout type: exercise %}
@@ -550,10 +575,10 @@ your server, then commit and push a change to test the automated deployment.
 
 Here's some visible changes you could easily make:
 
-- Change the navigation bar's title in the
+- Change the title in the page's header, in the
   `lib/minesweeper_web/layout/app.html.eex` file.
-- Change the names of the difficulty levels in the
-  `lib/minesweeper_web/controllers/home/index.html.eex` file.
+- Change the names of the difficulty levels, such as "Beginner", in the
+  frontend's `assets/elm/Main.elm` file.
 
 ## :exclamation: Delivery instructions
 
@@ -627,7 +652,7 @@ the [command line cheatsheet][command-line-cheatsheet]. Use `sudo` for what only
 $> ls -l /srv/minesweeper/_build/prod/rel/minesweeper
 
 # The digested assets of the frontend.
-$> ls /srv/minesweeper/priv/static/assets
+$> ls /srv/minesweeper/priv/static/js
 ```
 
 ## :boom: Troubleshooting
@@ -674,8 +699,16 @@ The application or its automated tests cannot connect to the database:
 - Is the database connection URL correct, with the right password? Check the
   `MINESWEEPER_DATABASE_URL` variable, in your configuration file or in front of
   the command you are running.
-- If you are running the automated tests, did you configure the connection to
-  the test database, as described in the README?
+- If you are running the automated tests, does the URL point to the
+  `minesweeper-test` database?
+
+### :boom: `Secret key base is not set`
+
+Minesweeper checks its whole configuration before running any `mix` command that
+needs it, such as `mix ecto.migrate`, `mix phx.server` and the automated tests.
+Put the `MINESWEEPER_SECRET_KEY_BASE` variable in front of the command, as well
+as the database connection URL: see [Perform the initial
+setup](#perform-the-initial-setup).
 
 ### :boom: `eaddrinuse`: port 3001 is already in use
 
@@ -824,7 +857,6 @@ certificates may be issued per domain per week. Notify the teacher immediately
 if you run into this issue, and do not run Certbot again.
 
 [ajax]: https://en.wikipedia.org/wiki/Ajax_(programming)
-[alpinejs]: https://alpinejs.dev
 [api]: https://en.wikipedia.org/wiki/API
 
 [automated-exercise]: {% link chapters/602-git-automated-deployment/exercise.md %}
@@ -836,12 +868,14 @@ if you run into this issue, and do not run Certbot again.
 [config-run]: {% link chapters/504-config-through-environment/exercise.md %}#run-the-application
 [elixir]: https://elixir-lang.org
 [elixir-install]: https://elixir-lang.org/install/#install-scripts
+[elm]: https://elm-lang.org
 [erlang]: https://www.erlang.org
 [express]: https://expressjs.com
 [fork]: https://docs.github.com/en/get-started/quickstart/fork-a-repo
 [git-clone-directory]: {% link chapters/501-git-clone-deployment/exercise.md %}#create-the-deployment-directory
 [git-clone-exercise]: {% link chapters/501-git-clone-deployment/exercise.md %}
 [hex]: https://hex.pm
+[http-caching]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
 [json]: https://en.wikipedia.org/wiki/JSON
 [laravel]: https://laravel.com
 [letsencrypt-rate-limits]: https://letsencrypt.org/docs/rate-limits/
@@ -869,4 +903,3 @@ if you run into this issue, and do not run Certbot again.
 [systemd-troubleshooting]: {% link chapters/506-systemd-deployment/exercise.md %}#troubleshooting
 [systemd-user]: {% link chapters/506-systemd-deployment/exercise.md %}#create-a-dedicated-user
 [tests-source]: https://github.com/ArchiDep/minesweeper/tree/main/test
-[webpack-caching]: https://webpack.js.org/guides/caching/
