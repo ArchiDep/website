@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 60
     env:
       ELIXIR_VERSION: 1.20.5
-      ERLANG_VERSION: 29.1.2
+      ERLANG_VERSION: 29.1.3
       MIX_ENV: prod
       # Outside the public repository, where the minutes are metered, a single
       # chapter is printed and nothing is uploaded or published: enough to prove
