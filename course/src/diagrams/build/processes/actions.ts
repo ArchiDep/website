@@ -446,6 +446,11 @@ export interface DataOptions {
    * Travels at half speed, such as hundreds of files.
    */
   readonly heavy?: boolean;
+  /**
+   * A signal one process sends another, such as systemd's `SIGTERM`, drawn
+   * apart from the data a connection carries.
+   */
+  readonly signal?: boolean;
 }
 
 /**
@@ -511,7 +516,7 @@ function packet(
   index: number,
   edge: string,
   text: string,
-  { reverse = false, heavy = false }: DataOptions,
+  { reverse = false, heavy = false, signal = false }: DataOptions,
   halfway: boolean
 ): { readonly element: Element; readonly leg: Element } {
   const d = pathOf(builder.drawing, edge).getAttribute('d') ?? '';
@@ -547,6 +552,9 @@ function packet(
   }
   if (heavy) {
     classes.push('heavy');
+  }
+  if (signal) {
+    classes.push('signal');
   }
 
   // The path is followed as drawn; travelling against the arrow runs the

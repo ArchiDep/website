@@ -122,7 +122,9 @@ export default diagram({
     step(
       'systemd sends Guess It the <code>SIGTERM</code> signal, which asks it ' +
         'to stop.',
-      data('edge-systemd-guessit-before-push', 'SIGTERM').whole()
+      data('edge-systemd-guessit-before-push', 'SIGTERM', {
+        signal: true
+      }).whole()
     ),
     step(
       'Guess It exits. It was still running the previous version of ' +
