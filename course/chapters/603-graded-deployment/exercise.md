@@ -647,6 +647,44 @@ projects.
 If your Git hook asks this question, it cannot answer it, and fails. Run `mix
 local.hex --force` on your server, as yourself, then push again.
 
+### :boom: Warnings when compiling (xref, unused require)
+
+When Mix compiles the application's dependencies, it may print warnings like
+these:
+
+```
+warning: "xref: [exclude: ...]" in your mix.exs file is deprecated, instead use: "elixirc_options: [no_warn_undefined: ...]"
+```
+
+```
+    warning: unused require EEx
+    │
+  5 │   require EEx
+    │   ~
+    │
+    └─ lib/excoveralls/html/view.ex:5:3
+```
+
+You can ignore them. They are about the source code of some of the libraries in
+the `deps` directory, not about Minesweeper or your deployment, and the
+compilation still succeeds. The "your mix.exs file" of the first warning is the
+`mix.exs` file of one of these libraries, not Minesweeper's.
+
+### :boom: `inotify-tools` is needed to run `file_system`
+
+When you run the application in development mode, it may log these lines:
+
+```
+[error] `inotify-tools` is needed to run `file_system` for your system, ...
+[warning] Not able to start file_system worker, reason: {:error, :fs_inotify_bootstrap_error}
+[warning] Could not start Phoenix live-reload because we cannot listen to the file system.
+```
+
+You can ignore them, despite the `[error]`: the application still runs. Live
+reload refreshes your browser when you change a source file, which is only
+useful when you develop the application. You do not need to install
+`inotify-tools`, and the production release does not use live reload.
+
 ### :boom: Daemons using outdated libraries
 
 APT may open a purple full-screen dialog to prompt you to restart some services.
