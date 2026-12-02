@@ -111,7 +111,7 @@ technologies:
 
 {% endcallout %}
 
-### :exclamation: Fork the repository
+## :exclamation: Fork the repository
 
 You must [fork][fork] the [application's repository][repo] to your own GitHub
 account, because this exercise requires that you make changes to the application
@@ -129,7 +129,7 @@ on your server.
 
 {% endnote %}
 
-### :exclamation: Install the requirements
+## :exclamation: Install the requirements
 
 {% callout type: exercise %}
 
@@ -239,7 +239,7 @@ Elixir being installed at all.
 
 {% endcallout %}
 
-### :exclamation: Create the deployment directory
+## :exclamation: Create the deployment directory
 
 Create the `/srv/minesweeper` directory and give it to yourself, as you did for
 Guess It in the [Git clone exercise][git-clone-directory]. Then clone your fork
@@ -257,7 +257,7 @@ they create would belong to `root`.
 
 {% endnote %}
 
-### :exclamation: Perform the initial setup
+## :exclamation: Perform the initial setup
 
 You must perform the **initial setup** instructions indicated in the [project's
 README][readme], in `/srv/minesweeper`.
@@ -396,7 +396,7 @@ works correctly. At this stage, systemd and nginx do not run it yet.
 
 {% endnote %}
 
-### :exclamation: Run the application in production mode
+## :exclamation: Run the application in production mode
 
 Follow the instructions in the [project's README][readme] to build the
 application in production mode, and assemble a Mix release.
