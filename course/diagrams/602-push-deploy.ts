@@ -170,7 +170,11 @@ export default diagram({
         'edge-local-shell-git-push'
       ])
     ),
-    step('Someone opens a browser on their computer.', show('node-browser')),
+    step(
+      'Someone opens a browser on their computer.',
+      teardown(['node-terminal', 'node-local-shell', 'node-sshd']),
+      show('node-browser')
+    ),
     step(
       'They type Guess It’s address into the browser, starting with ' +
         '<code>https://</code>. The browser looks up ' +

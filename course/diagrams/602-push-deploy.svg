@@ -49,12 +49,12 @@
        diagram shows. -->
 
   <g id="node-systemd" class="process">
-    <rect x="1160" y="96" width="160" height="46" rx="8"/>
-    <text class="label" x="1240" y="116">systemd</text>
-    <text class="subtitle" x="1240" y="132">Init process, PID 1</text>
+    <rect x="1130" y="96" width="160" height="46" rx="8"/>
+    <text class="label" x="1210" y="116">systemd</text>
+    <text class="subtitle" x="1210" y="132">Init process, PID 1</text>
     <g id="socket-systemd-private" class="socket detail">
-      <path d="M1320,112 L1338,96 M1320,126 L1338,142"/>
-      <text x="1390" y="88">/run/systemd/private</text>
+      <path d="M1290,112 L1308,96 M1290,126 L1308,142"/>
+      <text x="1360" y="88">/run/systemd/private</text>
     </g>
   </g>
   <g id="node-browser" class="process">
@@ -91,8 +91,8 @@
     </g>
   </g>
   <g id="node-postgresql" class="process">
-    <rect x="1160" y="390" width="180" height="46" rx="8"/>
-    <text class="label" x="1250" y="418">PostgreSQL</text>
+    <rect x="1160" y="390" width="150" height="46" rx="8"/>
+    <text class="label" x="1235" y="418">PostgreSQL</text>
     <g id="socket-postgresql-5432" class="socket">
       <path d="M1160,406 L1142,390 M1160,420 L1142,436"/>
       <text x="1146" y="384">5432</text>
@@ -156,7 +156,7 @@
   <!-- Edges of what keeps running -->
 
   <g id="edge-systemd-nginx" class="edge control">
-    <path d="M1160,119 H700 Q690,119 690,129 V170" marker-end="url(#arrow-control)"/>
+    <path d="M1130,119 H700 Q690,119 690,129 V170" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemd-guessit-before-push" class="edge control detail">
     <path d="M1200,142 V293 Q1200,303 1190,303 H1060" marker-end="url(#arrow-control)"/>
@@ -165,7 +165,7 @@
     <path d="M1200,142 V293 Q1200,303 1190,303 H1060" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemd-postgresql" class="edge control">
-    <path d="M1290,142 V390" marker-end="url(#arrow-control)"/>
+    <path d="M1260,142 V390" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-browser-nginx" class="edge comm">
     <path d="M340,193 H600" marker-end="url(#arrow-comm)"/>
@@ -210,7 +210,7 @@
     <path d="M1240,566 V620" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemctl-systemd" class="edge comm transient">
-    <path d="M1360,620 V129 Q1360,119 1350,119 H1320" marker-end="url(#arrow-comm)"/>
+    <path d="M1328,620 V129 Q1328,119 1318,119 H1290" marker-end="url(#arrow-comm)"/>
   </g>
 
   <g id="legend" class="legend" transform="translate(0,198)">
