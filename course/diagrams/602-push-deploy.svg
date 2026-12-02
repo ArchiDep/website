@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1400 700" width="1400" height="700">
+  <title>Guess It deployed by a push to the server</title>
+  <style id="diagram-styles">
+    svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
+    svg.diagram .lane-heading { font-size: 24px; font-weight: 700; fill: #000; text-anchor: middle; }
+    svg.diagram .boundary line { stroke: #000; stroke-width: 5; stroke-dasharray: 14 12; }
+    svg.diagram .cloud path { fill: #fff; stroke: #aaa; stroke-width: 2; }
+    svg.diagram .cloud text { font-size: 15px; fill: #666; text-anchor: middle; }
+    svg.diagram .process rect { fill: #f9505a; stroke: #c93a43; stroke-width: 1; }
+    svg.diagram .process text { fill: #fff; text-anchor: middle; }
+    svg.diagram .process .label { font-size: 16px; font-weight: 700; }
+    svg.diagram .process .subtitle { font-size: 12px; font-style: italic; }
+    svg.diagram .process .command { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 12px; font-weight: 700; }
+    svg.diagram .edge path { fill: none; stroke: #000; stroke-width: 1.25; }
+    svg.diagram .edge.control path { stroke-dasharray: 3 4; }
+    svg.diagram .edge text { font-size: 14px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+    svg.diagram .edge text.beside { text-anchor: end; }
+    svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
+    svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
+    svg.diagram .marker-comm { fill: #000; }
+    svg.diagram .marker-control { fill: #fff; stroke: #000; stroke-width: 1.25; }
+    svg.diagram .legend .frame { fill: none; stroke: #999; stroke-dasharray: 2 2; }
+    svg.diagram .legend .title { font-size: 18px; font-style: italic; text-anchor: middle; }
+    svg.diagram .legend .entry { font-size: 12px; text-anchor: end; }
+  </style>
+  <defs id="diagram-defs">
+    <marker id="arrow-comm" viewBox="0 0 12 8" refX="12" refY="4" markerWidth="12" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-comm" d="M0,0 L12,4 L0,8 z"/>
+    </marker>
+    <marker id="arrow-control" viewBox="-1 -1 14 10" refX="12" refY="4" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-control" d="M0,0 L12,4 L0,8 z"/>
+    </marker>
+  </defs>
+
+  <g id="lane-computer" class="lane"><text class="lane-heading" x="200" y="58">Your Computer</text></g>
+  <g id="lane-server" class="lane"><text class="lane-heading" x="970" y="58">Server</text></g>
+
+  <g id="boundary-internet" class="boundary">
+    <line x1="400" y1="48" x2="400" y2="680"/>
+    <line x1="540" y1="48" x2="540" y2="680"/>
+  </g>
+
+  <g id="cloud-internet" class="cloud">
+    <path d="M438,96 a14,14 0 0 1 -2,-28 a20,20 0 0 1 34,-14 a18,18 0 0 1 32,8 a14,14 0 0 1 4,34 z"/>
+    <text x="470" y="80">Internet</text>
+  </g>
+
+  <!-- What keeps running, as in the TLS exercise: what the fully drawn
+       diagram shows. -->
+
+  <g id="node-systemd" class="process">
+    <rect x="1160" y="96" width="160" height="46" rx="8"/>
+    <text class="label" x="1240" y="116">systemd</text>
+    <text class="subtitle" x="1240" y="132">Init process, PID 1</text>
+    <g id="socket-systemd-private" class="socket detail">
+      <path d="M1320,112 L1338,96 M1320,126 L1338,142"/>
+      <text x="1390" y="88">/run/systemd/private</text>
+    </g>
+  </g>
+  <g id="node-browser" class="process">
+    <rect x="160" y="170" width="180" height="46" rx="8"/>
+    <text class="label" x="250" y="198">Browser</text>
+  </g>
+  <g id="node-nginx" class="process">
+    <rect x="600" y="170" width="180" height="46" rx="8"/>
+    <text class="label" x="690" y="190">nginx</text>
+    <text class="subtitle" x="690" y="206">Reverse proxy</text>
+    <g id="socket-nginx-443" class="socket">
+      <path d="M600,186 L582,170 M600,200 L582,216"/>
+      <text x="586" y="164">443</text>
+    </g>
+  </g>
+  <!-- The Guess It the push replaces, shown only while stepping, where the new
+       one is drawn. -->
+  <g id="node-guessit-before-push" class="process detail">
+    <rect x="880" y="280" width="180" height="46" rx="8"/>
+    <text class="label" x="970" y="300">Guess It</text>
+    <text class="command" x="970" y="316">node server.js</text>
+    <g id="socket-guessit-before-push-3000" class="socket">
+      <path d="M880,296 L862,280 M880,310 L862,326"/>
+      <text x="866" y="274">3000</text>
+    </g>
+  </g>
+  <g id="node-guessit" class="process">
+    <rect x="880" y="280" width="180" height="46" rx="8"/>
+    <text class="label" x="970" y="300">Guess It</text>
+    <text class="command" x="970" y="316">node server.js</text>
+    <g id="socket-guessit-3000" class="socket">
+      <path d="M880,296 L862,280 M880,310 L862,326"/>
+      <text x="866" y="274">3000</text>
+    </g>
+  </g>
+  <g id="node-postgresql" class="process">
+    <rect x="1160" y="390" width="180" height="46" rx="8"/>
+    <text class="label" x="1250" y="418">PostgreSQL</text>
+    <g id="socket-postgresql-5432" class="socket">
+      <path d="M1160,406 L1142,390 M1160,420 L1142,436"/>
+      <text x="1146" y="384">5432</text>
+    </g>
+  </g>
+
+  <!-- The push, shown only while stepping: your terminal and the SSH server,
+       already running, then Git and the SSH client on your computer, the SSH
+       session and Git on the server, and the hook with what it runs. -->
+
+  <g id="node-terminal" class="process detail">
+    <rect x="126" y="266" width="220" height="46" rx="8"/>
+  </g>
+  <g id="node-local-shell" class="process detail">
+    <rect x="130" y="270" width="220" height="46" rx="8"/>
+    <text class="label" x="240" y="298">Terminal &amp; Shell</text>
+  </g>
+  <g id="node-git-push" class="process transient">
+    <rect x="130" y="370" width="220" height="46" rx="8"/>
+    <text class="label" x="240" y="390">Git</text>
+    <text class="command" x="240" y="406">git push archidep main</text>
+  </g>
+  <g id="node-ssh-client" class="process transient">
+    <rect x="130" y="470" width="220" height="46" rx="8"/>
+    <text class="label" x="240" y="498">SSH Client</text>
+  </g>
+
+  <g id="node-sshd" class="process detail">
+    <rect x="600" y="400" width="160" height="46" rx="8"/>
+    <text class="label" x="680" y="428">SSH Server</text>
+    <g id="socket-sshd-22" class="socket">
+      <path d="M600,416 L582,400 M600,430 L582,446"/>
+      <text x="586" y="394">22</text>
+    </g>
+  </g>
+  <g id="node-ssh-session" class="process transient">
+    <rect x="600" y="520" width="180" height="46" rx="8"/>
+    <text class="label" x="690" y="548">SSH Session</text>
+  </g>
+  <g id="node-receive-pack" class="process transient">
+    <rect x="840" y="520" width="200" height="46" rx="8"/>
+    <text class="label" x="940" y="540">Git</text>
+    <text class="command" x="940" y="556">git-receive-pack</text>
+  </g>
+  <g id="node-hook" class="process transient">
+    <rect x="1080" y="520" width="180" height="46" rx="8"/>
+    <text class="label" x="1170" y="540">Git Hook</text>
+    <text class="command" x="1170" y="556">post-receive</text>
+  </g>
+  <g id="node-npm" class="process transient">
+    <rect x="1000" y="620" width="120" height="46" rx="8"/>
+    <text class="label" x="1060" y="640">npm</text>
+    <text class="command" x="1060" y="656">npm ci</text>
+  </g>
+  <g id="node-systemctl" class="process transient">
+    <rect x="1150" y="620" width="230" height="46" rx="8"/>
+    <text class="label" x="1265" y="640">systemctl</text>
+    <text class="command" x="1265" y="656">sudo systemctl restart guessit</text>
+  </g>
+
+  <!-- Edges of what keeps running -->
+
+  <g id="edge-systemd-nginx" class="edge control">
+    <path d="M1160,119 H700 Q690,119 690,129 V170" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-systemd-guessit-before-push" class="edge control detail">
+    <path d="M1200,142 V293 Q1200,303 1190,303 H1060" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-systemd-guessit" class="edge control">
+    <path d="M1200,142 V293 Q1200,303 1190,303 H1060" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-systemd-postgresql" class="edge control">
+    <path d="M1290,142 V390" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-browser-nginx" class="edge comm">
+    <path d="M340,193 H600" marker-end="url(#arrow-comm)"/>
+    <text x="464" y="198">https://guessit.jde.archidep2.ch</text>
+  </g>
+  <g id="edge-nginx-guessit" class="edge comm">
+    <path d="M690,216 V293 Q690,303 700,303 H880" marker-end="url(#arrow-comm)"/>
+    <text x="780" y="344">http://127.0.0.1:3000</text>
+  </g>
+  <g id="edge-guessit-postgresql" class="edge comm">
+    <path d="M970,326 V403 Q970,413 980,413 H1160" marker-end="url(#arrow-comm)"/>
+    <text x="1070" y="460">postgresql://guessit:pw@localhost:5432/guessit</text>
+  </g>
+
+  <!-- Edges of the push -->
+
+  <g id="edge-local-shell-git-push" class="edge control transient">
+    <path d="M240,316 V370" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-git-push-ssh-client" class="edge control transient">
+    <path d="M240,416 V470" marker-end="url(#arrow-control)"/>
+  </g>
+  <!-- data-to-listener: the way the connection first takes, into the SSH
+       server's listening port, before it is handed over to the session. -->
+  <g id="edge-ssh-client-ssh-session" class="edge comm transient" data-to-listener="M350,493 H480 C560,493 540,423 600,423">
+    <path d="M350,493 H480 C540,493 540,543 600,543" marker-end="url(#arrow-comm)"/>
+    <text x="470" y="498">jde@W.X.Y.Z</text>
+  </g>
+  <g id="edge-sshd-ssh-session" class="edge control transient">
+    <path d="M680,446 V520" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-ssh-session-receive-pack" class="edge control transient">
+    <path d="M780,543 H840" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-receive-pack-hook" class="edge control transient">
+    <path d="M1040,543 H1080" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-hook-npm" class="edge control transient">
+    <path d="M1100,566 V620" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-hook-systemctl" class="edge control transient">
+    <path d="M1240,566 V620" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-systemctl-systemd" class="edge comm transient">
+    <path d="M1360,620 V129 Q1360,119 1350,119 H1320" marker-end="url(#arrow-comm)"/>
+  </g>
+
+  <g id="legend" class="legend" transform="translate(0,198)">
+    <rect class="frame" x="32" y="292" width="308" height="190"/>
+    <text class="title" x="186" y="318">Legend</text>
+    <g class="process">
+      <rect x="94" y="337" width="182" height="31" rx="6"/>
+      <text class="label" x="185" y="358">Process</text>
+    </g>
+    <text class="entry" x="147" y="397">Communication</text>
+    <g class="edge comm"><path d="M157,393 H320" marker-end="url(#arrow-comm)"/></g>
+    <text class="entry" x="147" y="419">Control</text>
+    <g class="edge control"><path d="M157,415 H320" marker-end="url(#arrow-control)"/></g>
+    <text class="entry" x="147" y="441">Network Boundary</text>
+    <g class="boundary"><line x1="157" y1="437" x2="322" y2="437"/></g>
+    <text class="entry" x="147" y="465">Listening Port</text>
+    <g class="process"><rect x="304" y="452" width="22" height="18" rx="3"/></g>
+    <g class="socket"><path d="M304,457 L291,448 M304,465 L291,474"/></g>
+  </g>
+</svg>

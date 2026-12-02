@@ -1,0 +1,740 @@
+<!-- Generated from diagrams/602-push-deploy.svg and 602-push-deploy.ts by "npm run diagrams": edit those instead. -->
+<div class="diagram-figure" data-diagram="602-push-deploy">
+<div class="diagram-canvas">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1400 700" role="img" aria-labelledby="diagram-602-push-deploy-title" data-diagram="602-push-deploy">
+<title id="diagram-602-push-deploy-title">Guess It deployed by a push to the server</title>
+<style id="diagram-602-push-deploy-diagram-styles">
+svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
+svg.diagram .lane-heading { font-size: 24px; font-weight: 700; fill: #000; text-anchor: middle; }
+svg.diagram .boundary line { stroke: #000; stroke-width: 5; stroke-dasharray: 14 12; }
+svg.diagram .cloud path { fill: #fff; stroke: #aaa; stroke-width: 2; }
+svg.diagram .cloud text { font-size: 15px; fill: #666; text-anchor: middle; }
+svg.diagram .process rect { fill: #f9505a; stroke: #c93a43; stroke-width: 1; }
+svg.diagram .process text { fill: #fff; text-anchor: middle; }
+svg.diagram .process .label { font-size: 16px; font-weight: 700; }
+svg.diagram .process .subtitle { font-size: 12px; font-style: italic; }
+svg.diagram .process .command { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 12px; font-weight: 700; }
+svg.diagram .edge path { fill: none; stroke: #000; stroke-width: 1.25; }
+svg.diagram .edge.control path { stroke-dasharray: 3 4; }
+svg.diagram .edge text { font-size: 14px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+svg.diagram .edge text.beside { text-anchor: end; }
+svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
+svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
+svg.diagram .marker-comm { fill: #000; }
+svg.diagram .marker-control { fill: #fff; stroke: #000; stroke-width: 1.25; }
+svg.diagram .legend .frame { fill: none; stroke: #999; stroke-dasharray: 2 2; }
+svg.diagram .legend .title { font-size: 18px; font-style: italic; text-anchor: middle; }
+svg.diagram .legend .entry { font-size: 12px; text-anchor: end; }
+</style><style class="diagram-motion">/* The steps of a diagram: what they hide, show and move, in a deck and in a
+page alike. The generator copies this file into every diagram it generates,
+after the diagram's own look, so that an included diagram needs no stylesheet
+of the site's. The motion script and the page stepper only change classes.
+A diagram is "fully drawn" when no step is reached: what was drawn in the
+file, without what only a step shows. That is the state a page opens with,
+the one a deck prints, and the one shown without JavaScript. */
+/* --- At rest ------------------------------------------------------------- */
+svg.diagram .prompt,
+svg.diagram .process .cog {
+display: none;
+}
+svg.diagram .process rect.glow {
+fill: #fff;
+stroke: none;
+opacity: 0;
+}
+svg.diagram .process .cog path {
+fill: #fff;
+fill-rule: evenodd;
+stroke: none;
+}
+/* Waiting for an answer: a still clock, where the cog turns while working. */
+svg.diagram .process .clock :is(circle, path) {
+fill: none;
+stroke: #fff;
+stroke-width: 1.5;
+stroke-linecap: round;
+stroke-linejoin: round;
+}
+/* Travelling data exists only while it travels. */
+svg.diagram .overlay:not(.visible) {
+display: none;
+}
+/* Transient: shown from its step until it is torn down, but not when fully
+drawn, such as a command that has finished by the end of the story. */
+svg.diagram .transient:not(.visible) {
+display: none;
+}
+/* A detail: shown while the diagram is explained, in a page stepping through it
+or in a deck, but left out of the fully drawn diagram, at rest and in print,
+since students are not expected to draw it. */
+svg.diagram .detail {
+display: none;
+}
+.diagram-figure:is(.stepping, .in-deck:not(.printed)) svg.diagram .detail {
+display: inline;
+}
+/* The other way round: only in the fully drawn diagram, and hidden while
+stepping through it, such as what no step of the story shows. */
+.diagram-figure:is(.stepping, .in-deck:not(.printed)) svg.diagram .at-rest {
+display: none;
+}
+/* A short-lived process, and the control edge that started it, only while
+their step is the current one. */
+svg.diagram .passing:not(.current-fragment) {
+opacity: 0;
+visibility: hidden;
+}
+/* --- Typing -------------------------------------------------------------- */
+/* The typed text and the cursor are placed after the prompt in characters of
+the monospace font, whichever one shows them. */
+svg.diagram .prompt text,
+svg.diagram .process .prompt text,
+svg.diagram .prompt-line text {
+font-family:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+'Courier New', monospace;
+font-size: 12px;
+font-weight: 700;
+fill: #000;
+text-anchor: start;
+}
+svg.diagram .prompt .typed,
+svg.diagram .prompt .cursor {
+transform: translateX(calc(var(--at, 0) * 1ch));
+}
+svg.diagram .prompt .cursor {
+display: none;
+}
+/* --- Folding ------------------------------------------------------------- */
+/* Until the fold, each folded process shows its own label, and the edges
+between them are drawn; after it, the stack's label. The motion script moves
+the processes and sets `unfolded`. */
+svg.diagram .process .own {
+opacity: 0;
+transition: opacity 0.4s;
+}
+svg.diagram.unfolded .process .own {
+opacity: 1;
+}
+svg.diagram .process .stack-label {
+transition: opacity 0.4s;
+}
+svg.diagram.unfolded .process .stack-label {
+opacity: 0;
+}
+svg.diagram .folds-away path {
+opacity: 0;
+transition: opacity 0.4s;
+}
+svg.diagram.unfolded .folds-away path {
+opacity: 1;
+}
+/* --- Data ---------------------------------------------------------------- */
+/* A trip in two clicks: to the middle, where it waits, then the rest of the
+way. Along the edge from --from to --to, which run backwards when it travels
+against the arrow. */
+svg.diagram .packet path {
+fill: #1f6feb;
+stroke: #1f6feb;
+stroke-width: 3;
+stroke-linejoin: round;
+}
+svg.diagram .packet text {
+fill: #fff;
+font-size: 13px;
+font-weight: 700;
+text-anchor: middle;
+}
+svg.diagram .packet .leg {
+offset-rotate: 0deg;
+offset-distance: 50%;
+}
+/* The second click must not hide the data before it is reached. */
+svg.diagram .packet .leg.fragment {
+opacity: 1;
+visibility: inherit;
+}
+svg.diagram .packet .leg.fragment.visible {
+offset-distance: var(--to);
+opacity: 0;
+}
+/* In one click: gone once the next step is reached. */
+svg.diagram .packet.whole.visible:not(.current-fragment) .leg:not(.visible) {
+animation: none;
+opacity: 0;
+}
+/* Nor does the second half of a trip outlive its step, such as a slow one cut
+short by a click. */
+svg.diagram .packet .leg.fragment.visible:not(.current-fragment) {
+animation: none;
+opacity: 0;
+}
+/* A part of the drawing a diagram becomes, arrived: drawn as that drawing
+draws it, which reveal.js's `will-change` on its steps would not, keeping it
+on a layer of its own. */
+svg.diagram .arrive.visible {
+/* Important: reveal.js's rules for fragments are more specific. */
+will-change: auto !important;
+}
+/* --- Torn down ----------------------------------------------------------- */
+/* Gone from a step on, such as a session closing; the fully drawn diagram still
+shows it. The motion script sets `gone`. */
+svg.diagram .gone {
+/* Important: reveal.js's rules for visible fragments are more specific. */
+opacity: 0 !important;
+visibility: hidden !important;
+transition:
+opacity 0.6s,
+visibility 0s 0.6s !important;
+}
+/* --- Motion -------------------------------------------------------------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+/* A connection draws itself from the side that opened it: the path's length
+is 1 (`pathLength`), whatever its shape. */
+svg.diagram .draw-on.visible path {
+stroke-dasharray: 1 1;
+animation: diagram-draw 0.7s ease-out var(--delay, 0s) both;
+}
+/* Its label arrives with the line, not before. */
+svg.diagram .draw-on.visible text {
+animation: diagram-fade-in 0.3s ease-out calc(var(--delay, 0s) + 0.5s) both;
+}
+/* A control edge appears, then the process it starts. */
+svg.diagram .fade-on.visible {
+animation: diagram-fade-in 0.4s ease-out var(--delay, 0s) both;
+}
+/* A part of the drawing a diagram becomes, once the rest is in place. The
+animation lets go of it once over, so that it is then drawn exactly as in
+that drawing. */
+svg.diagram .arrive.visible {
+animation: diagram-fade-in 0.4s ease-out var(--delay, 0s) backwards;
+}
+/* The cursor types, then disappears on Enter. */
+svg.diagram :is(.spawn, .input).visible .prompt .cursor {
+display: inline;
+animation:
+diagram-cursor-move var(--type) steps(var(--chars), end) var(--t0) both,
+diagram-cursor-blink 0.5s step-end infinite,
+diagram-cursor-off 0.01s var(--enter) both;
+}
+/* Typed at a shell's prompt or into an application, which clears on Enter. */
+svg.diagram :is(.spawn, .input).visible .prompt {
+display: inline;
+animation: diagram-cursor-off 0.01s var(--enter) both;
+}
+svg.diagram :is(.spawn, .input).visible .prompt .typed {
+animation: diagram-type var(--type) steps(var(--chars), end) var(--t0) both;
+}
+/* The process starts: its box, its text, then its listening port. */
+svg.diagram :is(.spawn, .child).visible &gt; rect:not(.glow) {
+transform-box: fill-box;
+transform-origin: center;
+animation: diagram-box-in 0.35s ease-out var(--launch) both;
+}
+svg.diagram :is(.spawn, .child).visible &gt; text {
+animation: diagram-fade-in 0.3s ease-out var(--launch) both;
+}
+svg.diagram :is(.spawn, .child).visible .socket {
+animation: diagram-fade-in 0.3s ease-out calc(var(--launch) + 0.4s) both;
+}
+/* A process working while its step is the current one: its box brightens
+three times while a cog turns in its top right corner, then both settle,
+the cog slowing to a stop as the last pulse ends. A still cog means
+settings, so it fades out as it stops. */
+svg.diagram .process:has(&gt; .pulse.current-fragment) &gt; .glow {
+animation: diagram-glow 0.8s ease-in-out 3;
+}
+svg.diagram .process:has(&gt; .pulse.current-fragment) .cog {
+display: inline;
+animation: diagram-fade-out 0.3s ease-in 2.3s both;
+}
+svg.diagram .process:has(&gt; .pulse.current-fragment) .cog path {
+transform-box: fill-box;
+transform-origin: center;
+animation: diagram-spin 2.4s cubic-bezier(0.3, 0.5, 0.5, 1) both;
+}
+/* In the step that starts it, once it has appeared. */
+svg.diagram .process:has(&gt; .pulse.starting.current-fragment) &gt; .glow,
+svg.diagram .process:has(&gt; .pulse.starting.current-fragment) .cog path {
+animation-delay: var(--launch);
+}
+svg.diagram .process:has(&gt; .pulse.starting.current-fragment) .cog {
+animation:
+diagram-fade-in 0.3s ease-out var(--launch) both,
+diagram-fade-out 0.3s ease-in calc(var(--launch) + 2.3s) forwards;
+}
+svg.diagram .packet.visible .leg:not(.visible) {
+animation: diagram-leg-1 0.9s ease-in-out both;
+}
+svg.diagram .packet.whole.visible .leg:not(.visible) {
+animation: diagram-trip 1.8s ease-in-out both;
+}
+svg.diagram .packet.visible .leg.visible {
+animation: diagram-leg-2 1.6s ease-in-out both;
+}
+/* Heavy data, such as the hundreds of files of node_modules, is slower. */
+svg.diagram .packet.heavy.visible .leg:not(.visible) {
+animation-duration: 2.7s;
+}
+svg.diagram .packet.heavy.visible .leg.visible {
+animation-duration: 4.8s;
+}
+svg.diagram .packet.heavy.whole.visible .leg:not(.visible) {
+animation-duration: 6s;
+}
+/* A short-lived process works once started, then exits after a moment to
+read it: its box and its edge fade out. No transition into its step:
+Firefox would hold the box at the start of the transition, transparent,
+while its exit animation waits to begin. */
+svg.diagram .process.passing.current-fragment,
+svg.diagram .edge.passing.current-fragment {
+transition: none;
+}
+svg.diagram .passing.current-fragment &gt; .glow {
+animation: diagram-glow 0.8s ease-in-out var(--work) 3;
+}
+svg.diagram .passing.current-fragment .cog {
+display: inline;
+animation: diagram-fade-out 0.3s ease-in calc(var(--work) + 2.3s) both;
+}
+svg.diagram .passing.current-fragment .cog path {
+transform-box: fill-box;
+transform-origin: center;
+animation: diagram-spin 2.4s cubic-bezier(0.3, 0.5, 0.5, 1) var(--work) both;
+}
+svg.diagram .process.passing.current-fragment {
+animation: diagram-exit 0.8s ease-in calc(var(--work) + 3.9s) forwards;
+}
+svg.diagram .edge.passing.current-fragment {
+animation:
+diagram-fade-in 0.4s ease-out var(--delay, 0s) both,
+diagram-exit 0.8s ease-in calc(var(--work) + 3.9s) forwards;
+}
+/* A process starts waiting as its request sets off. */
+svg.diagram .clock.visible {
+animation: diagram-fade-in 0.4s ease-out 0.2s both;
+}
+/* Shown once the data that brings it has arrived. */
+svg.diagram .arrives.visible {
+animation: diagram-fade-in 0.2s ease-out 1.1s both;
+}
+}
+@keyframes diagram-draw {
+/* The arrowhead waits for the line to reach it. */
+from {
+stroke-dashoffset: 1;
+marker-end: none;
+}
+99% {
+marker-end: none;
+}
+to {
+stroke-dashoffset: 0;
+}
+}
+@keyframes diagram-leg-1 {
+from {
+offset-distance: var(--from);
+opacity: 0;
+}
+20% {
+opacity: 1;
+}
+to {
+offset-distance: 50%;
+opacity: 1;
+}
+}
+/* Delivered: it sits on the box a moment, then fades. */
+@keyframes diagram-leg-2 {
+from {
+offset-distance: 50%;
+opacity: 1;
+}
+55% {
+offset-distance: var(--to);
+opacity: 1;
+}
+80% {
+opacity: 1;
+}
+to {
+offset-distance: var(--to);
+opacity: 0;
+}
+}
+@keyframes diagram-trip {
+from {
+offset-distance: var(--from);
+opacity: 0;
+}
+10% {
+opacity: 1;
+}
+60% {
+offset-distance: var(--to);
+opacity: 1;
+}
+85% {
+opacity: 1;
+}
+to {
+offset-distance: var(--to);
+opacity: 0;
+}
+}
+@keyframes diagram-cursor-move {
+from {
+transform: translateX(calc(var(--at, 0) * 1ch));
+}
+to {
+transform: translateX(calc((var(--at, 0) + var(--chars)) * 1ch));
+}
+}
+@keyframes diagram-cursor-blink {
+50% {
+opacity: 0;
+}
+}
+@keyframes diagram-cursor-off {
+to {
+visibility: hidden;
+}
+}
+@keyframes diagram-type {
+from {
+clip-path: inset(0 100% 0 0);
+}
+to {
+clip-path: inset(0);
+}
+}
+@keyframes diagram-box-in {
+from {
+opacity: 0;
+transform: scale(0.8, 0.5);
+}
+to {
+opacity: 1;
+transform: none;
+}
+}
+@keyframes diagram-fade-in {
+from {
+opacity: 0;
+}
+}
+@keyframes diagram-glow {
+50% {
+opacity: 0.3;
+}
+}
+@keyframes diagram-spin {
+to {
+transform: rotate(1turn);
+}
+}
+@keyframes diagram-fade-out {
+to {
+opacity: 0;
+}
+}
+@keyframes diagram-exit {
+from {
+opacity: 1;
+}
+to {
+opacity: 0;
+}
+}
+/* --- Around the diagram -------------------------------------------------- */
+/* Drawn for a white background, in a dark page and on a slide alike. */
+.diagram-figure .diagram-canvas {
+background: #fff;
+border-radius: 8px;
+padding: 8px;
+}
+.diagram-figure svg.diagram {
+display: block;
+width: 100%;
+height: auto;
+}
+/* A deck hides the legend, the teacher being there to explain, except in
+print, which shows the diagram fully drawn. */
+.diagram-figure.in-deck:not(.printed) .legend {
+display: none;
+}
+.diagram-figure.in-deck svg.diagram {
+max-height: 520px;
+}
+/* A slide of its own, marked `full-diagram`, makes the figure the whole window
+but for the strip of the logos and controls: the card is as large as the
+drawing's proportions allow in it, which the deck gives as --diagram-aspect,
+since CSS cannot read a view box. The drawing's own margin is the card's
+padding. */
+section.full-diagram .diagram-figure.in-deck {
+container-type: size;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+section.full-diagram .diagram-figure.in-deck .diagram-canvas {
+padding: 0;
+width: min(100cqw, 100cqh * var(--diagram-aspect, 2));
+}
+section.full-diagram .diagram-figure.in-deck svg.diagram {
+max-height: none;
+}
+/* A page stepping through the diagram does what reveal.js does in a deck:
+hides the steps not reached yet. The captions say what the legend would. */
+.diagram-figure.stepping svg.diagram .fragment {
+transition: opacity 0.2s;
+}
+.diagram-figure.stepping svg.diagram .fragment:not(.visible):not(.leg) {
+opacity: 0;
+visibility: hidden;
+}
+.diagram-figure.stepping .legend {
+display: none;
+}
+/* The page's controls, in whatever colours the page is in. */
+.diagram-figure .diagram-caption {
+margin: 0.5em 0.25em 0;
+}
+.diagram-figure .diagram-controls {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.5em;
+margin-top: 0.5em;
+}
+.diagram-figure .diagram-controls button {
+font: inherit;
+font-size: 0.9em;
+color: inherit;
+background: color-mix(in srgb, currentColor 8%, transparent);
+border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+border-radius: 6px;
+padding: 0.2em 0.75em;
+cursor: pointer;
+}
+.diagram-figure .diagram-controls button:hover:not(:disabled) {
+background: color-mix(in srgb, currentColor 16%, transparent);
+border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.diagram-figure .diagram-controls button.primary:hover:not(:disabled) {
+background: #1a5fcc;
+border-color: #1a5fcc;
+}
+.diagram-figure .diagram-controls button:disabled {
+opacity: 0.4;
+cursor: default;
+}
+.diagram-figure .diagram-controls button.primary {
+background: #1f6feb;
+border-color: #1f6feb;
+color: #fff;
+}
+.diagram-figure .diagram-controls .counter {
+min-width: 7em;
+text-align: center;
+font-size: 0.9em;
+opacity: 0.7;
+}
+/* Printed fully drawn, with the caption that goes with it. */
+@media print {
+.diagram-figure .diagram-controls {
+display: none;
+}
+.diagram-figure .diagram-canvas {
+break-inside: avoid;
+}
+}
+</style>
+<defs id="diagram-602-push-deploy-diagram-defs">
+<marker id="diagram-602-push-deploy-arrow-comm" viewBox="0 0 12 8" refX="12" refY="4" markerWidth="12" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+<path class="marker-comm" d="M0,0 L12,4 L0,8 z"/>
+</marker>
+<marker id="diagram-602-push-deploy-arrow-control" viewBox="-1 -1 14 10" refX="12" refY="4" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+<path class="marker-control" d="M0,0 L12,4 L0,8 z"/>
+</marker>
+</defs><g class="fragment teardown" data-fragment-index="33"/><g class="fragment teardown" data-fragment-index="32"/><g class="fragment teardown" data-fragment-index="30"/><g class="fragment teardown" data-fragment-index="18"/><g class="fragment teardown" data-fragment-index="16"/><g class="fragment teardown" data-fragment-index="16"/><g class="fragment teardown" data-fragment-index="14"/><g class="fragment teardown" data-fragment-index="10"/>
+<g id="diagram-602-push-deploy-lane-computer" class="lane"><text class="lane-heading" x="200" y="58">Your Computer</text></g>
+<g id="diagram-602-push-deploy-lane-server" class="lane"><text class="lane-heading" x="970" y="58">Server</text></g>
+<g id="diagram-602-push-deploy-boundary-internet" class="boundary">
+<line x1="400" y1="48" x2="400" y2="680"/>
+<line x1="540" y1="48" x2="540" y2="680"/>
+</g>
+<g id="diagram-602-push-deploy-cloud-internet" class="cloud">
+<path d="M438,96 a14,14 0 0 1 -2,-28 a20,20 0 0 1 34,-14 a18,18 0 0 1 32,8 a14,14 0 0 1 4,34 z"/>
+<text x="470" y="80">Internet</text>
+</g>
+<g id="diagram-602-push-deploy-node-systemd" class="process">
+<rect x="1160" y="96" width="160" height="46" rx="8"/>
+<text class="label" x="1240" y="116">systemd</text>
+<text class="subtitle" x="1240" y="132">Init process, PID 1</text>
+<g id="diagram-602-push-deploy-socket-systemd-private" class="socket detail">
+<path d="M1320,112 L1338,96 M1320,126 L1338,142"/>
+<text x="1390" y="88">/run/systemd/private</text>
+</g>
+</g>
+<g id="diagram-602-push-deploy-node-browser" class="fragment process" data-fragment-index="19">
+<rect x="160" y="170" width="180" height="46" rx="8"/><rect x="160" y="170" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M332.35,181.72 L334.45,182.18 L334.45,183.82 L332.35,184.28 L331.69,185.87 L332.85,187.69 L331.69,188.85 L329.87,187.69 L328.28,188.35 L327.82,190.45 L326.18,190.45 L325.72,188.35 L324.13,187.69 L322.31,188.85 L321.15,187.69 L322.31,185.87 L321.65,184.28 L319.55,183.82 L319.55,182.18 L321.65,181.72 L322.31,180.13 L321.15,178.31 L322.31,177.15 L324.13,178.31 L325.72,177.65 L326.18,175.55 L327.82,175.55 L328.28,177.65 L329.87,178.31 L331.69,177.15 L332.85,178.31 L331.69,180.13 Z M329.3,183 A2.3,2.3 0 1 0 324.7,183 A2.3,2.3 0 1 0 329.3,183 Z"/></g>
+<text class="label" x="250" y="198">Browser</text>
+<g class="fragment input" data-fragment-index="20" style="--chars: 32; --t0: 0.3s; --type: 2s; --enter: 2.7s; --launch: 2.7s"><g class="prompt" style="--at: 0"><text class="typed" x="166" y="234">https://guessit.jde.archidep2.ch</text><text class="cursor" x="166" y="234">█</text></g></g><g class="fragment transient clock" data-fragment-index="22" data-gone-from="33" style="--gone-delay: 1.1s"><circle cx="327" cy="183" r="6.5"/><path d="M327,179 V183 H330"/></g><g class="fragment pulse" data-fragment-index="34"/></g>
+<g id="diagram-602-push-deploy-node-nginx" class="process">
+<rect x="600" y="170" width="180" height="46" rx="8"/><rect x="600" y="170" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M772.35,181.72 L774.45,182.18 L774.45,183.82 L772.35,184.28 L771.69,185.87 L772.85,187.69 L771.69,188.85 L769.87,187.69 L768.28,188.35 L767.82,190.45 L766.18,190.45 L765.72,188.35 L764.13,187.69 L762.31,188.85 L761.15,187.69 L762.31,185.87 L761.65,184.28 L759.55,183.82 L759.55,182.18 L761.65,181.72 L762.31,180.13 L761.15,178.31 L762.31,177.15 L764.13,178.31 L765.72,177.65 L766.18,175.55 L767.82,175.55 L768.28,177.65 L769.87,178.31 L771.69,177.15 L772.85,178.31 L771.69,180.13 Z M769.3,183 A2.3,2.3 0 1 0 764.7,183 A2.3,2.3 0 1 0 769.3,183 Z"/></g>
+<text class="label" x="690" y="190">nginx</text>
+<text class="subtitle" x="690" y="206">Reverse proxy</text>
+<g id="diagram-602-push-deploy-socket-nginx-443" class="socket">
+<path d="M600,186 L582,170 M600,200 L582,216"/>
+<text x="586" y="164">443</text>
+</g>
+<g class="fragment pulse" data-fragment-index="23"/><g class="fragment transient clock" data-fragment-index="25" data-gone-from="32" style="--gone-delay: 1.1s"><circle cx="767" cy="183" r="6.5"/><path d="M767,179 V183 H770"/></g></g>
+<g id="diagram-602-push-deploy-node-guessit-before-push" class="process detail" data-gone-from="14">
+<rect x="880" y="280" width="180" height="46" rx="8"/>
+<text class="label" x="970" y="300">Guess It</text>
+<text class="command" x="970" y="316">node server.js</text>
+<g id="diagram-602-push-deploy-socket-guessit-before-push-3000" class="socket">
+<path d="M880,296 L862,280 M880,310 L862,326"/>
+<text x="866" y="274">3000</text>
+</g>
+</g>
+<g id="diagram-602-push-deploy-node-guessit" class="fragment child process" data-fragment-index="15" style="--launch: 0.6s">
+<rect x="880" y="280" width="180" height="46" rx="8"/><rect x="880" y="280" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M1052.35,291.72 L1054.45,292.18 L1054.45,293.82 L1052.35,294.28 L1051.69,295.87 L1052.85,297.69 L1051.69,298.85 L1049.87,297.69 L1048.28,298.35 L1047.82,300.45 L1046.18,300.45 L1045.72,298.35 L1044.13,297.69 L1042.31,298.85 L1041.15,297.69 L1042.31,295.87 L1041.65,294.28 L1039.55,293.82 L1039.55,292.18 L1041.65,291.72 L1042.31,290.13 L1041.15,288.31 L1042.31,287.15 L1044.13,288.31 L1045.72,287.65 L1046.18,285.55 L1047.82,285.55 L1048.28,287.65 L1049.87,288.31 L1051.69,287.15 L1052.85,288.31 L1051.69,290.13 Z M1049.3,293 A2.3,2.3 0 1 0 1044.7,293 A2.3,2.3 0 1 0 1049.3,293 Z"/></g>
+<text class="label" x="970" y="300">Guess It</text>
+<text class="command" x="970" y="316">node server.js</text>
+<g id="diagram-602-push-deploy-socket-guessit-3000" class="socket">
+<path d="M880,296 L862,280 M880,310 L862,326"/>
+<text x="866" y="274">3000</text>
+</g>
+<g class="fragment pulse" data-fragment-index="26"/><g class="fragment transient clock" data-fragment-index="28" data-gone-from="30" style="--gone-delay: 1.1s"><circle cx="1047" cy="293" r="6.5"/><path d="M1047,289 V293 H1050"/></g><g class="fragment pulse" data-fragment-index="31"/></g>
+<g id="diagram-602-push-deploy-node-postgresql" class="process">
+<rect x="1160" y="390" width="180" height="46" rx="8"/><rect x="1160" y="390" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M1332.35,401.72 L1334.45,402.18 L1334.45,403.82 L1332.35,404.28 L1331.69,405.87 L1332.85,407.69 L1331.69,408.85 L1329.87,407.69 L1328.28,408.35 L1327.82,410.45 L1326.18,410.45 L1325.72,408.35 L1324.13,407.69 L1322.31,408.85 L1321.15,407.69 L1322.31,405.87 L1321.65,404.28 L1319.55,403.82 L1319.55,402.18 L1321.65,401.72 L1322.31,400.13 L1321.15,398.31 L1322.31,397.15 L1324.13,398.31 L1325.72,397.65 L1326.18,395.55 L1327.82,395.55 L1328.28,397.65 L1329.87,398.31 L1331.69,397.15 L1332.85,398.31 L1331.69,400.13 Z M1329.3,403 A2.3,2.3 0 1 0 1324.7,403 A2.3,2.3 0 1 0 1329.3,403 Z"/></g>
+<text class="label" x="1250" y="418">PostgreSQL</text>
+<g id="diagram-602-push-deploy-socket-postgresql-5432" class="socket">
+<path d="M1160,406 L1142,390 M1160,420 L1142,436"/>
+<text x="1146" y="384">5432</text>
+</g>
+<g class="fragment pulse" data-fragment-index="29"/></g>
+<g id="diagram-602-push-deploy-node-terminal" class="process detail">
+<rect x="126" y="266" width="220" height="46" rx="8"/>
+</g>
+<g id="diagram-602-push-deploy-node-local-shell" class="process detail">
+<rect x="130" y="270" width="220" height="46" rx="8"/>
+<text class="label" x="240" y="298">Terminal &amp; Shell</text>
+</g>
+<g id="diagram-602-push-deploy-node-git-push" class="fragment spawn process transient" data-fragment-index="0" style="--chars: 22; --t0: 0.3s; --type: 1.76s; --enter: 2.46s; --launch: 3.06s" data-gone-from="18"><g class="prompt" style="--at: 3"><text class="sign" x="136" y="334">$&gt;</text><text class="typed" x="136" y="334">git push archidep main</text><text class="cursor" x="136" y="334">█</text></g>
+<rect x="130" y="370" width="220" height="46" rx="8"/>
+<text class="label" x="240" y="390">Git</text>
+<text class="command" x="240" y="406">git push archidep main</text>
+</g>
+<g id="diagram-602-push-deploy-node-ssh-client" class="fragment child process transient" data-fragment-index="1" style="--launch: 0.6s" data-gone-from="18">
+<rect x="130" y="470" width="220" height="46" rx="8"/>
+<text class="label" x="240" y="498">SSH Client</text>
+</g>
+<g id="diagram-602-push-deploy-node-sshd" class="process detail">
+<rect x="600" y="400" width="160" height="46" rx="8"/>
+<text class="label" x="680" y="428">SSH Server</text>
+<g id="diagram-602-push-deploy-socket-sshd-22" class="socket">
+<path d="M600,416 L582,400 M600,430 L582,446"/>
+<text x="586" y="394">22</text>
+</g>
+</g>
+<g id="diagram-602-push-deploy-node-ssh-session" class="fragment child process transient" data-fragment-index="3" style="--launch: 0.6s" data-gone-from="18">
+<rect x="600" y="520" width="180" height="46" rx="8"/>
+<text class="label" x="690" y="548">SSH Session</text>
+</g>
+<g id="diagram-602-push-deploy-node-receive-pack" class="fragment child process transient" data-fragment-index="5" style="--launch: 0.6s" data-gone-from="18">
+<rect x="840" y="520" width="200" height="46" rx="8"/><rect x="840" y="520" width="200" height="46" rx="8" class="glow"/><g class="cog"><path d="M1032.35,531.72 L1034.45,532.18 L1034.45,533.82 L1032.35,534.28 L1031.69,535.87 L1032.85,537.69 L1031.69,538.85 L1029.87,537.69 L1028.28,538.35 L1027.82,540.45 L1026.18,540.45 L1025.72,538.35 L1024.13,537.69 L1022.31,538.85 L1021.15,537.69 L1022.31,535.87 L1021.65,534.28 L1019.55,533.82 L1019.55,532.18 L1021.65,531.72 L1022.31,530.13 L1021.15,528.31 L1022.31,527.15 L1024.13,528.31 L1025.72,527.65 L1026.18,525.55 L1027.82,525.55 L1028.28,527.65 L1029.87,528.31 L1031.69,527.15 L1032.85,528.31 L1031.69,530.13 Z M1029.3,533 A2.3,2.3 0 1 0 1024.7,533 A2.3,2.3 0 1 0 1029.3,533 Z"/></g>
+<text class="label" x="940" y="540">Git</text>
+<text class="command" x="940" y="556">git-receive-pack</text>
+<g class="fragment pulse" data-fragment-index="7"/></g>
+<g id="diagram-602-push-deploy-node-hook" class="fragment child process transient" data-fragment-index="8" style="--launch: 0.6s" data-gone-from="18">
+<rect x="1080" y="520" width="180" height="46" rx="8"/>
+<text class="label" x="1170" y="540">Git Hook</text>
+<text class="command" x="1170" y="556">post-receive</text>
+</g>
+<g id="diagram-602-push-deploy-node-npm" class="fragment child process transient" data-fragment-index="9" style="--launch: 0.6s" data-gone-from="10">
+<rect x="1000" y="620" width="120" height="46" rx="8"/><rect x="1000" y="620" width="120" height="46" rx="8" class="glow"/><g class="cog"><path d="M1112.35,631.72 L1114.45,632.18 L1114.45,633.82 L1112.35,634.28 L1111.69,635.87 L1112.85,637.69 L1111.69,638.85 L1109.87,637.69 L1108.28,638.35 L1107.82,640.45 L1106.18,640.45 L1105.72,638.35 L1104.13,637.69 L1102.31,638.85 L1101.15,637.69 L1102.31,635.87 L1101.65,634.28 L1099.55,633.82 L1099.55,632.18 L1101.65,631.72 L1102.31,630.13 L1101.15,628.31 L1102.31,627.15 L1104.13,628.31 L1105.72,627.65 L1106.18,625.55 L1107.82,625.55 L1108.28,627.65 L1109.87,628.31 L1111.69,627.15 L1112.85,628.31 L1111.69,630.13 Z M1109.3,633 A2.3,2.3 0 1 0 1104.7,633 A2.3,2.3 0 1 0 1109.3,633 Z"/></g>
+<text class="label" x="1060" y="640">npm</text>
+<text class="command" x="1060" y="656">npm ci</text>
+<g class="fragment pulse starting" data-fragment-index="9"/></g>
+<g id="diagram-602-push-deploy-node-systemctl" class="fragment child process transient" data-fragment-index="10" style="--gone-delay: 1.1s; --launch: 0.6s" data-gone-from="16">
+<rect x="1150" y="620" width="230" height="46" rx="8"/>
+<text class="label" x="1265" y="640">systemctl</text>
+<text class="command" x="1265" y="656">sudo systemctl restart guessit</text>
+<g class="fragment transient clock" data-fragment-index="12" data-gone-from="16" style="--gone-delay: 1.1s"><circle cx="1367" cy="633" r="6.5"/><path d="M1367,629 V633 H1370"/></g></g>
+<g id="diagram-602-push-deploy-edge-systemd-nginx" class="edge control">
+<path d="M1160,119 H700 Q690,119 690,129 V170" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-systemd-guessit-before-push" class="edge control detail" data-gone-from="14">
+<path d="M1200,142 V293 Q1200,303 1190,303 H1060" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-systemd-guessit" class="fragment fade-on edge control" data-fragment-index="15" style="--delay: 0s">
+<path d="M1200,142 V293 Q1200,303 1190,303 H1060" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-systemd-postgresql" class="edge control">
+<path d="M1290,142 V390" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-browser-nginx" class="fragment draw-on edge comm" data-fragment-index="21" style="--delay: 0s">
+<path d="M340,193 H600" marker-end="url(#diagram-602-push-deploy-arrow-comm)" pathLength="1"/>
+<text x="464" y="198">https://guessit.jde.archidep2.ch</text>
+</g>
+<g id="diagram-602-push-deploy-edge-nginx-guessit" class="fragment draw-on edge comm" data-fragment-index="24" style="--delay: 0s">
+<path d="M690,216 V293 Q690,303 700,303 H880" marker-end="url(#diagram-602-push-deploy-arrow-comm)" pathLength="1"/>
+<text x="780" y="344">http://127.0.0.1:3000</text>
+</g>
+<g id="diagram-602-push-deploy-edge-guessit-postgresql" class="fragment draw-on edge comm" data-fragment-index="27" style="--delay: 0s">
+<path d="M970,326 V403 Q970,413 980,413 H1160" marker-end="url(#diagram-602-push-deploy-arrow-comm)" pathLength="1"/>
+<text x="1070" y="460">postgresql://guessit:pw@localhost:5432/guessit</text>
+</g>
+<g id="diagram-602-push-deploy-edge-local-shell-git-push" class="fragment fade-on edge control transient" data-fragment-index="0" style="--delay: 2.46s" data-gone-from="18">
+<path d="M240,316 V370" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-git-push-ssh-client" class="fragment fade-on edge control transient" data-fragment-index="1" style="--delay: 0s" data-gone-from="18">
+<path d="M240,416 V470" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g class="fragment hand-over" data-fragment-index="4"/><g id="diagram-602-push-deploy-edge-ssh-client-ssh-session" class="fragment draw-on edge comm transient" data-to-listener="M350,493 H480 C560,493 540,423 600,423" data-fragment-index="2" style="--delay: 0s" data-gone-from="18">
+<path d="M350,493 H480 C540,493 540,543 600,543" marker-end="url(#diagram-602-push-deploy-arrow-comm)" pathLength="1"/>
+<text x="470" y="498">jde@W.X.Y.Z</text>
+</g>
+<g id="diagram-602-push-deploy-edge-sshd-ssh-session" class="fragment fade-on edge control transient" data-fragment-index="3" style="--delay: 0s" data-gone-from="18">
+<path d="M680,446 V520" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-ssh-session-receive-pack" class="fragment fade-on edge control transient" data-fragment-index="5" style="--delay: 0s" data-gone-from="18">
+<path d="M780,543 H840" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-receive-pack-hook" class="fragment fade-on edge control transient" data-fragment-index="8" style="--delay: 0s" data-gone-from="18">
+<path d="M1040,543 H1080" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-hook-npm" class="fragment fade-on edge control transient" data-fragment-index="9" style="--delay: 0s" data-gone-from="10">
+<path d="M1100,566 V620" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-hook-systemctl" class="fragment fade-on edge control transient" data-fragment-index="10" style="--gone-delay: 1.1s; --delay: 0s" data-gone-from="16">
+<path d="M1240,566 V620" marker-end="url(#diagram-602-push-deploy-arrow-control)"/>
+</g>
+<g id="diagram-602-push-deploy-edge-systemctl-systemd" class="fragment draw-on edge comm transient" data-fragment-index="11" style="--gone-delay: 1.1s; --delay: 0s" data-gone-from="16">
+<path d="M1360,620 V129 Q1360,119 1350,119 H1320" marker-end="url(#diagram-602-push-deploy-arrow-comm)" pathLength="1"/>
+</g>
+<g id="diagram-602-push-deploy-legend" class="legend" transform="translate(0,198)">
+<rect class="frame" x="32" y="292" width="308" height="190"/>
+<text class="title" x="186" y="318">Legend</text>
+<g class="process">
+<rect x="94" y="337" width="182" height="31" rx="6"/>
+<text class="label" x="185" y="358">Process</text>
+</g>
+<text class="entry" x="147" y="397">Communication</text>
+<g class="edge comm"><path d="M157,393 H320" marker-end="url(#diagram-602-push-deploy-arrow-comm)"/></g>
+<text class="entry" x="147" y="419">Control</text>
+<g class="edge control"><path d="M157,415 H320" marker-end="url(#diagram-602-push-deploy-arrow-control)"/></g>
+<text class="entry" x="147" y="441">Network Boundary</text>
+<g class="boundary"><line x1="157" y1="437" x2="322" y2="437"/></g>
+<text class="entry" x="147" y="465">Listening Port</text>
+<g class="process"><rect x="304" y="452" width="22" height="18" rx="3"/></g>
+<g class="socket"><path d="M304,457 L291,448 M304,465 L291,474"/></g>
+</g>
+<g class="overlay packet fragment whole" data-fragment-index="6"><g class="leg" style="offset-path: path('M350,493 H480 C540,493 540,543 600,543'); --from: 0%; --to: 100%"><path d="M-35,-12 H25 L35,0 L25,12 H-35 Z"/><text x="-5" y="5">commit</text></g></g><g class="overlay packet fragment whole" data-fragment-index="12"><g class="leg" style="offset-path: path('M1360,620 V129 Q1360,119 1350,119 H1320'); --from: 0%; --to: 100%"><path d="M-71,-12 H61 L71,0 L61,12 H-71 Z" transform="scale(-1,1)"/><text x="5" y="5">restart guessit</text></g></g><g class="overlay packet fragment whole" data-fragment-index="13"><g class="leg" style="offset-path: path('M1200,142 V293 Q1200,303 1190,303 H1060'); --from: 0%; --to: 100%"><path d="M-39,-12 H29 L39,0 L29,12 H-39 Z" transform="scale(-1,1)"/><text x="5" y="5">SIGTERM</text></g></g><g class="overlay packet fragment whole" data-fragment-index="16"><g class="leg" style="offset-path: path('M1360,620 V129 Q1360,119 1350,119 H1320'); --from: 100%; --to: 0%"><path d="M-22,-12 H22 V12 H8 L0,20 L-8,12 H-22 Z"/><text x="0" y="5">done</text></g></g><g class="overlay packet fragment whole" data-fragment-index="17"><g class="leg" style="offset-path: path('M350,493 H480 C540,493 540,543 600,543'); --from: 100%; --to: 0%"><path d="M-95,-12 H85 L95,0 L85,12 H-95 Z" transform="scale(-1,1)"/><text x="5" y="5">Deployment successful</text></g></g><g class="overlay packet fragment whole" data-fragment-index="22"><g class="leg" style="offset-path: path('M340,193 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="25"><g class="leg" style="offset-path: path('M690,216 V293 Q690,303 700,303 H880'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="28"><g class="leg" style="offset-path: path('M970,326 V403 Q970,413 980,413 H1160'); --from: 0%; --to: 100%"><path d="M-43,-12 H33 L43,0 L33,12 H-43 Z"/><text x="-5" y="5">SELECT …</text></g></g><g class="overlay packet fragment whole" data-fragment-index="30"><g class="leg" style="offset-path: path('M970,326 V403 Q970,413 980,413 H1160'); --from: 100%; --to: 0%"><path d="M-22,-12 H22 V12 H8 L0,20 L-8,12 H-22 Z" transform="scale(1,-1)"/><text x="0" y="5">rows</text></g></g><g class="overlay packet fragment whole" data-fragment-index="32"><g class="leg" style="offset-path: path('M690,216 V293 Q690,303 700,303 H880'); --from: 100%; --to: 0%"><path d="M-22,-12 H22 V12 H8 L0,20 L-8,12 H-22 Z" transform="scale(1,-1)"/><text x="0" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="33"><g class="leg" style="offset-path: path('M340,193 H600'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g></svg>
+</div>
+<template class="diagram-captions"><p data-caption="rest">In this diagram, a browser reaches Guess It over HTTPS, at <code>https://guessit.jde.archidep2.ch</code>, through nginx, which forwards the request to Guess It on port 3000. systemd, the init process, started all three, and restarts Guess It when a push deploys a new version: step through the diagram to see the push.</p><p data-caption="0">You have committed a new title on your computer. On your server, systemd, the init process, started the SSH server, PostgreSQL, Guess It and nginx when the server booted. Guess It runs the previous version of its code.</p><p data-caption="1">You push your commit to your server with <code>git push archidep main</code>, in the terminal on your computer.</p><p data-caption="2">Git does not connect to your server itself: it starts <code>ssh</code>, the SSH client, with the username and IP address of the <code>archidep</code> remote.</p><p data-caption="3">The SSH client connects to port 22, where the SSH server is listening, and authenticates you with your SSH key, as when you log in.</p><p data-caption="4">The SSH server accepts the connection, and starts a new SSH session for it.</p><p data-caption="5">The SSH server hands the connection over to the new session, and goes back to waiting on port 22.</p><p data-caption="6">The SSH client asked to run <code>git-receive-pack /srv/guessit</code> rather than a shell, so the session starts it: the part of Git that receives a push into the repository at that path.</p><p data-caption="7">Your new commit travels over the SSH connection, from Git on your computer to Git on your server.</p><p data-caption="8"><code>git-receive-pack</code> works: it stores the commit, moves <code>main</code> to it, and updates the files of <code>/srv/guessit</code>, as <code>updateInstead</code> tells it to.</p><p data-caption="9">Once <code>main</code> has moved, <code>git-receive-pack</code> runs the <code>post-receive</code> hook, as you, the user who pushed.</p><p data-caption="10">The hook runs <code>npm ci</code>, which installs Guess It’s dependencies in <code>/srv/guessit</code>.</p><p data-caption="11"><code>npm ci</code> exits, and the hook runs <code>sudo systemctl restart guessit</code>.</p><p data-caption="12"><code>systemctl</code> does not restart Guess It itself: it connects to systemd through a local socket, <code>/run/systemd/private</code>.</p><p data-caption="13"><code>systemctl</code> asks systemd to restart the Guess It service, and waits for the answer.</p><p data-caption="14">systemd sends Guess It the <code>SIGTERM</code> signal, which asks it to stop.</p><p data-caption="15">Guess It exits. It was still running the previous version of <code>server.js</code>, which Node.js read when Guess It started.</p><p data-caption="16">systemd starts Guess It again, as the <code>guessit</code> user. Node.js reads the new <code>server.js</code>, and Guess It listens on port 3000.</p><p data-caption="17">systemd answers <code>systemctl</code> that Guess It has restarted, and <code>systemctl</code> exits.</p><p data-caption="18">The hook prints <code>Deployment successful</code>, which travels back over the SSH connection. Git shows it in your terminal, on a line starting with <code>remote:</code>.</p><p data-caption="19">The hook exits, then <code>git-receive-pack</code>. The SSH connection closes, the session and the SSH client exit, and so does <code>git push</code>: the push is done.</p><p data-caption="20">Someone opens a browser on their computer.</p><p data-caption="21">They type Guess It’s address into the browser, starting with <code>https://</code>. The browser looks up <code>guessit.jde.archidep2.ch</code> in the DNS, which answers with your server’s public IP address.</p><p data-caption="22">The browser connects to port 443, the default port of HTTPS, where nginx listens.</p><p data-caption="23">The browser sends an HTTP request for the home page over the connection, encrypted, and waits for the answer.</p><p data-caption="24">nginx works: it decrypts the request, and picks the configuration that proxies it to <code>http://127.0.0.1:3000</code>.</p><p data-caption="25">nginx connects to Guess It on port 3000, at <code>127.0.0.1</code>, the server’s own loopback address.</p><p data-caption="26">nginx sends the request on to Guess It, in plain HTTP, and waits for the answer.</p><p data-caption="27">Guess It works: Node.js runs the new version of its JavaScript code, which needs the leaderboard from the database.</p><p data-caption="28">Guess It connects to PostgreSQL on port 5432, with the database URL systemd gave it from its configuration file.</p><p data-caption="29">Guess It sends its query over the connection.</p><p data-caption="30">PostgreSQL works, running the query, while Guess It waits for the answer.</p><p data-caption="31">The rows of the leaderboard travel back to Guess It.</p><p data-caption="32">Guess It works again, building the HTML page from the rows, with your new title.</p><p data-caption="33">The page travels back to nginx, in plain HTTP, over the connection nginx opened.</p><p data-caption="34">nginx encrypts the page and sends it on to the browser, over the browser’s connection.</p><p data-caption="35">The browser works, decrypting and displaying the page with your new title.</p></template>
+</div>

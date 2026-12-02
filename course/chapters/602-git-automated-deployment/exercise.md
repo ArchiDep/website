@@ -440,10 +440,11 @@ push to it.
 
 This is a simplified architecture of the main running processes and
 communication flow at the end of this exercise. It has not changed since the
-[TLS exercise][certbot-architecture]: a push replaces Guess It's process with a
-new one, but the processes and how they communicate are the same.
+[TLS exercise][certbot-architecture]: the processes of a push are short-lived,
+and the hook replaces Guess It's process with a new one. Step through the
+diagram to see them.
 
-{% include diagrams/514-certbot.html %}
+{% include diagrams/602-push-deploy.html %}
 
 ## :file_folder: Where is everything?
 
