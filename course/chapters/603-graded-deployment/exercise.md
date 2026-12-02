@@ -52,12 +52,10 @@ Your deployment **MUST** meet the following requirements:
 - The deployment **MUST** be a clone of your fork of the repository in
   `/srv/minesweeper`, owned by your own user. The `minesweeper` user **MUST** be
   able to read it, but **MUST NOT** be able to modify it.
-- The configuration of the application **MUST** be in the
-  `/etc/minesweeper/minesweeper.env` file, which only `root` can read, and which
-  systemd reads to give the application its environment variables. It **MUST
-  NOT** be in the code: `git status` in `/srv/minesweeper` **MUST** show no
-  changes, and you **MUST NOT** use the application's `config/local.exs`
-  configuration file.
+- The configuration of the application **MUST** be in a configuration file that
+  only `root` can read, somewhere under the `/etc` directory. It **MUST NOT** be
+  in the code: `git status` in `/srv/minesweeper` **MUST** show no changes, and
+  you **MUST NOT** use the application's `config/local.exs` configuration file.
 - The application **MUST** be accessible **only through nginx**. It **MUST NOT**
   be exposed directly on a publicly accessible port. In the cloud servers used
   in this course, ports 3000 and 3001 are open for testing. **DO NOT** use these
@@ -82,7 +80,9 @@ you did it for Guess It.
 
 The instructions in the project's README will be useful to you at various
 points, but be careful not to blindly copy-paste and execute commands from it
-without understanding what you are doing in the context of the exercise.
+without understanding what you are doing in the context of the exercise. Some of
+the provided commands are usable as they are, others must be adapted to your
+deployment, and some are not needed at all.
 
 {% endcallout %}
 
@@ -170,9 +170,7 @@ checking OTP... 29 ok
 checking Elixir... 1.20.5 ok
 
 Run this (or add to your ~/.bashrc or similar file):
-
-    export PATH=$HOME/.elixir-install/installs/otp/29.1.3/bin:$PATH
-    export PATH=$HOME/.elixir-install/installs/elixir/1.20.5-otp-29/bin:$PATH
+    ...
 ```
 
 {% note type: tip %}
@@ -191,7 +189,6 @@ the end of your `~/.bashrc` file, which your shell reads when it starts:
 
 ```bash
 $> echo 'export PATH=$HOME/.elixir-install/installs/otp/29.1.3/bin:$PATH' >> ~/.bashrc
-
 $> echo 'export PATH=$HOME/.elixir-install/installs/elixir/1.20.5-otp-29/bin:$PATH' >> ~/.bashrc
 ```
 
@@ -206,7 +203,7 @@ to the end of the file, and not `>`, which would replace the whole file.
 Close your SSH connection and connect again, so that your shell reads
 `~/.bashrc` with the new lines.
 
-#### :question: Optional: check that everything has been correctly installed
+### :question: Optional: check that everything has been correctly installed
 
 You can check that **Erlang and Elixir have been correctly installed** by
 displaying the version of the `elixir` command:
@@ -219,7 +216,8 @@ Elixir 1.20.5 (compiled with Erlang/OTP 29)
 ```
 
 You can also check that Elixir is working correctly by running the following
-command:
+command which executes Elixir code directly from the command line and prints the
+result:
 
 ```bash
 $> elixir -e 'IO.puts(1 + 2)'
@@ -265,37 +263,8 @@ README][readme], in `/srv/minesweeper`.
 
 {% note type: tip %}
 
-When you reach the step where you need to "Configure the application", you will
-see that Minesweeper has two configuration mechanisms: environment variables or
-a local configuration file. **Use environment variables.** The requirements of
-this exercise forbid the local configuration file, `config/local.exs`.
-
-You will write the variables in a configuration file for systemd later, as you
-did for Guess It. The `export` sample commands provided in the README are only
-examples, and only set the variables in the shell and SSH session where you run
-them.
-
-{% endnote %}
-
-{% note type: tip %}
-
-The commands of the following sections that need the configuration, such as
-those that run the tests or the application, need the environment variables in
-front of them, as you did with Guess It in the [configuration
-exercise][config-run]. Minesweeper checks its whole configuration before running
-any of them, so they need both the database connection URL and the secret key
-base, even when they use only one of the two. For example:
-
-```bash
-$> MINESWEEPER_DATABASE_URL='ecto://minesweeper:********@localhost:5432/minesweeper' \
-   MINESWEEPER_SECRET_KEY_BASE='********' \
-   MINESWEEPER_HTTP_PORT=3001 \
-   mix phx.server
-```
-
-Generate a secret key base by running `mix phx.gen.secret` in
-`/srv/minesweeper`, after compiling the application. Do not reuse the example of
-the README. Keep it: you will put it in the configuration file later.
+You can stop when you reach the step where you need to
+"Configure the application", and continue with the next step of the exercise.
 
 {% endnote %}
 
@@ -346,16 +315,21 @@ The `deps`, `_build` and `priv/static` directories are listed in the project's
 
 Minesweeper includes an automated test suite. [Automated tests][automated-tests]
 are programs that check that the application works by simulating input and
-checking output. The [project's README][readme] explains how to set up and run
-them.
+checking output. Running these tests is entirely optional, but it will make sure
+that everything is working properly, including that the application can connect
+to and migrate its database.
 
-Running these tests is entirely optional, but it will make sure that everything
-is working properly, including that the application can connect to and migrate
-its database.
+Follow the instructions in the project's README on [how to set up and run
+them][minesweeper-automated-tests].
 
-Run the tests against the separate `minesweeper-test` database the README has
-you create, not the `minesweeper` database: **the database connection URL must
-end with `/minesweeper-test`**. For example:
+Use the secret secret key base you generated during the initial setup, or
+generate a new one by running `mix phx.gen.secret` in `/srv/minesweeper`. Copy
+it for the next command.
+
+Run the tests against the separate `minesweeper-test` database the README asked
+you to create, not the `minesweeper` database: **the database connection URL
+must end with `/minesweeper-test`**. Provide configuration as environment
+variables. For example:
 
 ```bash
 $> MINESWEEPER_DATABASE_URL='ecto://minesweeper:********@localhost:5432/minesweeper-test' \
@@ -372,23 +346,39 @@ directory][tests-source].
 
 ### :question: Optional: run the application in development mode
 
-Before running the application in production mode and setting up the systemd
-service, nginx configuration and automated deployment, you can run the
+Before setting up the systemd service to run the application in production mode,
+configuring nginx and setting up the automated deployment, you can run the
 application in development mode by hand to make sure it works. The [project's
 README][readme] explains how to do this.
 
-Run it on port `3001` for this simple test, as that is one of the ports that are
-open in your server's firewall. Then visit `http://W.X.Y.Z:3001` to check that
-the application works (replacing `W.X.Y.Z` with your server's IP address). Stop
-it by typing `Ctrl-C` twice once you are done.
+You can run it on port `3001` for this simple test, as that is one of the ports
+that are open in your server's firewall. Then visit `http://W.X.Y.Z:3001` to
+check that the application works (replacing `W.X.Y.Z` with your server's IP
+address). Stop it by typing `Ctrl-C` twice once you are done.
+
+{% note type: tip %}
+
+The commands to run the application in development mode need the application to
+be configured. You can provide the configuration as environment variables in
+front of the command, as you did with Guess It in the [configuration
+exercise][config-run] or to run the tests earlier in this exercise. For example:
+
+```bash
+$> MINESWEEPER_DATABASE_URL='ecto://minesweeper:********@localhost:5432/minesweeper' \
+   MINESWEEPER_SECRET_KEY_BASE='********' \
+   MINESWEEPER_HTTP_PORT=3001 \
+   mix ecto.migrate  # or mix phx.server
+```
+
+{% endnote %}
 
 {% note type: more %}
 
 The README has you run `mix ecto.migrate` first. It runs the application's
 [database migrations][migrations]: scripts that create the tables the
-application needs in its database, and that change them when a new version
-needs it. In development mode, you run them yourself. The release you will build
-next runs them by itself each time it starts.
+application needs in its database, and that change them when a new version needs
+it. In development mode, you run them yourself. The production release you will
+build next runs them by itself each time it starts.
 
 {% endnote %}
 
@@ -410,8 +400,12 @@ works correctly. At this stage, systemd and nginx do not run it yet.
 Follow the instructions in the [project's README][readme] to build the
 application in production mode, and assemble a Mix release.
 
-You can run the release by hand on port `3001` to check that it works, as you
-did in development mode, before you have systemd run it.
+{% note type: tip %}
+
+If you want, you can run the release by hand on port `3001` to check that it
+works, as you did in development mode, before you have systemd run it.
+
+{% endnote %}
 
 {% callout type: more, id: minesweeper-production-mode %}
 
@@ -456,12 +450,12 @@ database, the `/srv/minesweeper` and `/etc/minesweeper` directories, and the
 
 ## :exclamation: Put the configuration in a file
 
-Create the `/etc/minesweeper/minesweeper.env` file, readable and writable only by
-`root`, as you did for Guess It in the [systemd exercise][systemd-config]. Put
-in it the variables described in the configuration section of the [project's
-README][readme-configuration], with the values of your deployment. You may leave
-out the limits on the number and duration of games, whose default values are
-fine.
+Create a configuration file under the `/etc` system directory, readable and
+writable only by `root`, as you did for Guess It in the [systemd
+exercise][systemd-config]. Put in it the variables described in the
+[configuration section of the project's README][readme-configuration], with the
+values of your deployment. You may leave out the limits on the number and
+duration of games, whose default values are fine.
 
 {% note type: tip %}
 
@@ -619,42 +613,6 @@ communication flow at the end of this exercise:
 
 {% include diagrams/603-minesweeper.html %}
 
-## :file_folder: Where is everything?
-
-These are the files and directories of your server that matter for this
-deployment.
-
-<div class="file-map">
-
-| Path                                                                                      | What it is                                                                                        | What you did                                                                         | Who uses it                                                                    |
-| :---------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
-| :file_folder: `~/.elixir-install` <span class="new">new</span>                            | Erlang and Elixir, installed for your user only                                                   | Installed them with the installation script                                          | You and your hook, to build Minesweeper                                        |
-| :page_facing_up: `~/.bashrc` <span class="changed">changed</span>                         | The commands your shell runs when it starts                                                       | Added the directories of Erlang and Elixir to `PATH`                                 | Your shell, when you connect. Not your hook                                    |
-| :file_folder: `/srv/minesweeper` <span class="new">new</span>                             | Your deployment: a clone of your fork, which also receives your pushes                            | Created it, cloned your fork into it, and gave it to the `minesweeper` group         | You, to build and deploy. The `minesweeper` user reads it                      |
-| :file_folder: `/srv/minesweeper/_build/prod/rel/minesweeper` <span class="new">new</span> | The release: the compiled application, its dependencies, and a copy of the Erlang virtual machine | Built it with `mix`, by hand and then from your hook                                 | systemd runs it, as the `minesweeper` user                                     |
-| :file_folder: `/srv/minesweeper/priv/static` <span class="new">new</span>                 | The frontend, bundled and digested                                                                | Built it, by hand and then from your hook                                            | Mix, which copies it into the release, from which Minesweeper serves it        |
-| :page_facing_up: `/srv/minesweeper/.git/hooks/post-receive` <span class="new">new</span>  | The hook: how to build and restart Minesweeper after each push                                    | Wrote it, and made it executable                                                     | Git, which runs it as you after each push                                      |
-| :page_facing_up: `/etc/minesweeper/minesweeper.env` <span class="new">new</span>          | The configuration, with the database password and the secret key base                             | Wrote it, readable by `root` only                                                    | systemd, as `root`. The application only gets the variables in its environment |
-| :page_facing_up: `/etc/systemd/system/minesweeper.service` <span class="new">new</span>   | The unit file: how and when to run Minesweeper                                                    | Wrote it, and enabled it                                                             | systemd, to know how to run the application                                    |
-| :page_facing_up: `/etc/passwd` <span class="changed">changed</span>                       | The list of the server's Unix users                                                               | Added the `minesweeper` user                                                         | systemd, to find the user that runs the application                            |
-| :page_facing_up: `/etc/nginx/sites-available/minesweeper` <span class="new">new</span>    | The configuration of Minesweeper's site, on port 443 with the certificate                         | Wrote it, enabled it with a link in `sites-enabled`, and let Certbot add HTTPS to it | nginx, to forward the site's requests to Minesweeper                           |
-| :file_folder: `/etc/letsencrypt/live/…` <span class="changed">changed</span>              | Your certificate, now also valid for Minesweeper's name                                           | Nothing: Certbot replaced it when you expanded it                                    | nginx's master process, which runs as `root`                                   |
-
-</div>
-
-You can explore all of this yourself: `ls -l` shows what a directory contains,
-with its permissions, and `cat`, `head` and `tail` what a file contains, as in
-the [command line cheatsheet][command-line-cheatsheet]. Use `sudo` for what only
-`root` can read. For example:
-
-```bash
-# The release, with the program systemd runs in its bin directory.
-$> ls -l /srv/minesweeper/_build/prod/rel/minesweeper
-
-# The digested assets of the frontend.
-$> ls /srv/minesweeper/priv/static/js
-```
-
 ## :boom: Troubleshooting
 
 Here's a few tips about some problems you may encounter during this exercise.
@@ -708,7 +666,7 @@ Minesweeper checks its whole configuration before running any `mix` command that
 needs it, such as `mix ecto.migrate`, `mix phx.server` and the automated tests.
 Put the `MINESWEEPER_SECRET_KEY_BASE` variable in front of the command, as well
 as the database connection URL: see [Perform the initial
-setup](#perform-the-initial-setup).
+setup](#optional-run-the-automated-tests).
 
 ### :boom: `eaddrinuse`: port 3001 is already in use
 
@@ -881,6 +839,7 @@ if you run into this issue, and do not run Certbot again.
 [letsencrypt-rate-limits]: https://letsencrypt.org/docs/rate-limits/
 [migrations]: https://en.wikipedia.org/wiki/Schema_migration
 [minesweeper]: https://en.wikipedia.org/wiki/Minesweeper_(video_game)
+[minesweeper-automated-tests]: https://github.com/ArchiDep/minesweeper#run-the-automated-tests
 [mix]: https://hexdocs.pm/mix/
 [npm]: https://www.npmjs.com
 [path]: https://en.wikipedia.org/wiki/PATH_(variable)
