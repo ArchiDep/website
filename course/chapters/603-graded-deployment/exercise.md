@@ -665,8 +665,8 @@ The application or its automated tests cannot connect to the database:
 Minesweeper checks its whole configuration before running any `mix` command that
 needs it, such as `mix ecto.migrate`, `mix phx.server` and the automated tests.
 Put the `MINESWEEPER_SECRET_KEY_BASE` variable in front of the command, as well
-as the database connection URL: see [Perform the initial
-setup](#optional-run-the-automated-tests).
+as the database connection URL, like in [Optional: run the automated
+tests](#optional-run-the-automated-tests).
 
 ### :boom: `eaddrinuse`: port 3001 is already in use
 
