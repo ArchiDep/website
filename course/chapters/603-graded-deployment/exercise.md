@@ -693,6 +693,31 @@ See the [same problem in the SFTP exercise][sftp-outdated-daemons].
 
 ### :boom: `password authentication failed for user "minesweeper"`
 
+If you see errors that look like this:
+
+```text highlight_lines="2-3"
+{% raw -%}
+10:13:52.200 [info] Limits: at most 100 ongoing games, games expire after 3600 seconds, 20 completed games kept
+10:13:52.234 [error] Postgrex.Protocol (#PID<0.1548.0> ("db_conn_5")) failed to connect: ** (Postgrex.Error) FATAL 28P01 (invalid_password) password authentication failed for user "minesweeper"
+10:13:52.235 [error] Postgrex.Protocol (#PID<0.1550.0> ("db_conn_7")) failed to connect: ** (Postgrex.Error) FATAL 28P01 (invalid_password) password authentication failed for user "minesweeper"
+...
+10:13:58.200 [error] Could not create schema migrations table. This error usually happens due to the following:
+
+...
+
+The full error report is shown below.
+
+{exit,terminating,[{application_controller,call,2,[{file,"application_controller.erl"},{line,521}]},10:13:58.201 [notice] Application minesweeper exited: Minesweeper.Application.start(:normal, []) returned an error: shutdown: failed to start child: Ecto.Migrator
+    ** (EXIT) an exception was raised:
+        ** (DBConnection.ConnectionError) [Elixir.Minesweeper.Repo] connection not available and request was dropped from queue after 5999ms. This means requests are coming in and your connection pool cannot serve them fast enough. You can address this by:
+
+  1. Ensuring your database is available and that you can connect to it
+  2. Tracking down slow queries and making sure they are running fast enough
+  3. Increasing the pool_size (although this increases resource consumption)
+  4. Allowing requests to wait longer by increasing :queue_target and :queue_interval
+{%- endraw %}
+```
+
 The application or its automated tests cannot connect to the database:
 
 - Did you properly create the `minesweeper` PostgreSQL user and database?
@@ -713,7 +738,23 @@ tests](#optional-run-the-automated-tests).
 ### :boom: `eaddrinuse`: port 3000 is already in use
 
 The application does not start, and its logs say `eaddrinuse` (**e**rror,
-**addr**ess **in use**): another process already listens on port 3000. Only one
+**addr**ess **in use**):
+
+```text highlight_lines="8"
+{% raw -%}
+10:08:00.160 [info] Limits: at most 100 ongoing games, games expire after 3600 seconds, 20 completed games kept
+10:08:00.209 [info] Migrations already up
+10:08:00.210 [error] Running MinesweeperWeb.Endpoint with Bandit 1.15.0 at http failed, port 3000 already in use
+{exit,terminating,[{application_controller,call,2,[{file,"application_controller.erl"},{line,521}]},{application,enqueue_or_start,6,[{file,"application.erl"},{line,376}]},{application,ensure_all_started,3,[{file,"application.erl"},{line,355}]},{elixir,start_cli,0,[{file,"src/elixir.erl"},{line,182}]},{init,start_it,1,[]},{init,start_em,1,[]},{init,do_boot,3,[]}]}
+10:08:00.255 [notice] Application minesweeper exited: Minesweeper.Application.start(:normal, []) returned an error: shutdown: failed to start child: MinesweeperWeb.Endpoint
+    ** (EXIT) shutdown: failed to start child: {MinesweeperWeb.Endpoint, :http}
+        ** (EXIT) shutdown: failed to start child: :listener
+            ** (EXIT) :eaddrinuse
+Kernel pid terminated (application_controller) ("{application_start_failure,minesweeper,{{shutdown,{failed_to_start_child,'Elixir.MinesweeperWeb.Endpoint',{shutdown,{failed_to_start_child,{'Elixir.MinesweeperWeb.Endpoint',http},{shutdown,{failed_to_start_child,listener,eaddrinuse}}}}}},{'Elixir.Minesweeper.Application',start,[normal,[]]}}}")
+{%- endraw %}
+```
+
+This means that another process is already listening on port 3000. Only one
 process at a time can listen on a given port, so Minesweeper cannot listen on it
 too.
 
