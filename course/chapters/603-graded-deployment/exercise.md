@@ -710,6 +710,22 @@ Put the `MINESWEEPER_SECRET_KEY_BASE` variable in front of the command, as well
 as the database connection URL, like in [Optional: run the automated
 tests](#optional-run-the-automated-tests).
 
+### :boom: `eaddrinuse`: port 3000 is already in use
+
+The application does not start, and its logs say `eaddrinuse` (**e**rror,
+**addr**ess **in use**): another process already listens on port 3000. Only one
+process at a time can listen on a given port, so Minesweeper cannot listen on it
+too.
+
+Why does Minesweeper try to use port 3000? Look at the default value of
+`MINESWEEPER_HTTP_PORT` in the [configuration section of the
+README][readme-configuration]. Have you deployed another application earlier in
+the course that may already be listening on that port?
+
+If you did choose another port, check that the configuration actually reaches
+the application: in front of the command you are running, or in the
+configuration file your systemd service reads.
+
 ### :boom: `eaddrinuse`: port 3001 is already in use
 
 The application does not start, and its logs say `eaddrinuse` (**e**rror,
