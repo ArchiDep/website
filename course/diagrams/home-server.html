@@ -1,7 +1,7 @@
 <!-- Generated from diagrams/home-server.svg and home-server.ts by "npm run diagrams": edit those instead. -->
 <div class="diagram-figure" data-diagram="home-server">
 <div class="diagram-canvas">
-<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1620 640" role="img" aria-labelledby="diagram-home-server-title" data-diagram="home-server">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1620 740" role="img" aria-labelledby="diagram-home-server-title" data-diagram="home-server">
 <title id="diagram-home-server-title">Everything deployed so far on your cloud server</title>
 <style id="diagram-home-server-diagram-styles">
 svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
@@ -563,12 +563,12 @@ break-inside: avoid;
 <marker id="diagram-home-server-arrow-control" viewBox="-1 -1 14 10" refX="12" refY="4" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
 <path class="marker-control" d="M0,0 L12,4 L0,8 z"/>
 </marker>
-</defs><g class="fragment teardown" data-fragment-index="12"/><g class="fragment teardown" data-fragment-index="11"/><g class="fragment teardown" data-fragment-index="8"/><g class="fragment teardown" data-fragment-index="7"/><g class="fragment teardown" data-fragment-index="6"/><g class="fragment teardown" data-fragment-index="2"/>
+</defs><g class="fragment teardown" data-fragment-index="16"/><g class="fragment teardown" data-fragment-index="15"/><g class="fragment teardown" data-fragment-index="12"/><g class="fragment teardown" data-fragment-index="11"/><g class="fragment teardown" data-fragment-index="8"/><g class="fragment teardown" data-fragment-index="7"/><g class="fragment teardown" data-fragment-index="6"/><g class="fragment teardown" data-fragment-index="2"/>
 <g id="diagram-home-server-lane-computer" class="lane"><text class="lane-heading" x="200" y="58">Your Computer</text></g>
 <g id="diagram-home-server-lane-server" class="lane"><text class="lane-heading" x="1080" y="58">Server</text></g>
 <g id="diagram-home-server-boundary-internet" class="boundary">
-<line x1="400" y1="48" x2="400" y2="620"/>
-<line x1="540" y1="48" x2="540" y2="620"/>
+<line x1="400" y1="48" x2="400" y2="720"/>
+<line x1="540" y1="48" x2="540" y2="720"/>
 </g>
 <g id="diagram-home-server-cloud-internet" class="cloud">
 <path d="M438,96 a14,14 0 0 1 -2,-28 a20,20 0 0 1 34,-14 a18,18 0 0 1 32,8 a14,14 0 0 1 4,34 z"/>
@@ -580,17 +580,21 @@ break-inside: avoid;
 <text class="subtitle" x="1460" y="96">Init process, PID 1</text>
 </g>
 <g id="diagram-home-server-node-browser" class="fragment process" data-fragment-index="0">
-<rect x="160" y="240" width="180" height="140" rx="8"/>
-<text class="label" x="250" y="315">Browser</text>
-<g class="fragment transient clock" data-fragment-index="1" data-gone-from="2" style="--gone-delay: 1.1s"><circle cx="327" cy="253" r="6.5"/><path d="M327,249 V253 H330"/></g><g class="fragment transient clock" data-fragment-index="3" data-gone-from="8" style="--gone-delay: 1.1s"><circle cx="327" cy="253" r="6.5"/><path d="M327,249 V253 H330"/></g><g class="fragment transient clock" data-fragment-index="9" data-gone-from="12" style="--gone-delay: 1.1s"><circle cx="327" cy="253" r="6.5"/><path d="M327,249 V253 H330"/></g></g>
+<rect x="160" y="240" width="180" height="240" rx="8"/>
+<text class="label" x="250" y="365">Browser</text>
+<g class="fragment transient clock" data-fragment-index="1" data-gone-from="2" style="--gone-delay: 1.1s"><circle cx="327" cy="253" r="6.5"/><path d="M327,249 V253 H330"/></g><g class="fragment transient clock" data-fragment-index="3" data-gone-from="8" style="--gone-delay: 1.1s"><circle cx="327" cy="253" r="6.5"/><path d="M327,249 V253 H330"/></g><g class="fragment transient clock" data-fragment-index="9" data-gone-from="12" style="--gone-delay: 1.1s"><circle cx="327" cy="253" r="6.5"/><path d="M327,249 V253 H330"/></g><g class="fragment transient clock" data-fragment-index="13" data-gone-from="16" style="--gone-delay: 1.1s"><circle cx="327" cy="253" r="6.5"/><path d="M327,249 V253 H330"/></g></g>
 <g id="diagram-home-server-node-nginx" class="process">
-<rect x="600" y="240" width="180" height="140" rx="8"/><rect x="600" y="240" width="180" height="140" rx="8" class="glow"/><g class="cog"><path d="M772.35,251.72 L774.45,252.18 L774.45,253.82 L772.35,254.28 L771.69,255.87 L772.85,257.69 L771.69,258.85 L769.87,257.69 L768.28,258.35 L767.82,260.45 L766.18,260.45 L765.72,258.35 L764.13,257.69 L762.31,258.85 L761.15,257.69 L762.31,255.87 L761.65,254.28 L759.55,253.82 L759.55,252.18 L761.65,251.72 L762.31,250.13 L761.15,248.31 L762.31,247.15 L764.13,248.31 L765.72,247.65 L766.18,245.55 L767.82,245.55 L768.28,247.65 L769.87,248.31 L771.69,247.15 L772.85,248.31 L771.69,250.13 Z M769.3,253 A2.3,2.3 0 1 0 764.7,253 A2.3,2.3 0 1 0 769.3,253 Z"/></g>
-<text class="label" x="690" y="315">nginx</text>
-<g id="diagram-home-server-socket-nginx-80" class="socket">
+<rect x="600" y="240" width="180" height="240" rx="8"/><rect x="600" y="240" width="180" height="240" rx="8" class="glow"/><g class="cog"><path d="M772.35,251.72 L774.45,252.18 L774.45,253.82 L772.35,254.28 L771.69,255.87 L772.85,257.69 L771.69,258.85 L769.87,257.69 L768.28,258.35 L767.82,260.45 L766.18,260.45 L765.72,258.35 L764.13,257.69 L762.31,258.85 L761.15,257.69 L762.31,255.87 L761.65,254.28 L759.55,253.82 L759.55,252.18 L761.65,251.72 L762.31,250.13 L761.15,248.31 L762.31,247.15 L764.13,248.31 L765.72,247.65 L766.18,245.55 L767.82,245.55 L768.28,247.65 L769.87,248.31 L771.69,247.15 L772.85,248.31 L771.69,250.13 Z M769.3,253 A2.3,2.3 0 1 0 764.7,253 A2.3,2.3 0 1 0 769.3,253 Z"/></g>
+<text class="label" x="690" y="365">nginx</text>
+<g id="diagram-home-server-socket-nginx-443" class="socket">
 <path d="M600,252 L582,236 M600,368 L582,384"/>
-<text x="586" y="230">80</text>
+<text x="586" y="230">443</text>
 </g>
-<g class="fragment pulse" data-fragment-index="2"/><g class="fragment transient clock" data-fragment-index="4" data-gone-from="7" style="--gone-delay: 1.1s"><circle cx="767" cy="253" r="6.5"/><path d="M767,249 V253 H770"/></g><g class="fragment transient clock" data-fragment-index="10" data-gone-from="11" style="--gone-delay: 1.1s"><circle cx="767" cy="253" r="6.5"/><path d="M767,249 V253 H770"/></g></g>
+<g id="diagram-home-server-socket-nginx-80" class="socket">
+<path d="M600,424 L582,408 M600,462 L582,478"/>
+<text x="586" y="402">80</text>
+</g>
+<g class="fragment pulse" data-fragment-index="2"/><g class="fragment transient clock" data-fragment-index="4" data-gone-from="7" style="--gone-delay: 1.1s"><circle cx="767" cy="253" r="6.5"/><path d="M767,249 V253 H770"/></g><g class="fragment transient clock" data-fragment-index="10" data-gone-from="11" style="--gone-delay: 1.1s"><circle cx="767" cy="253" r="6.5"/><path d="M767,249 V253 H770"/></g><g class="fragment transient clock" data-fragment-index="14" data-gone-from="15" style="--gone-delay: 1.1s"><circle cx="767" cy="253" r="6.5"/><path d="M767,249 V253 H770"/></g></g>
 <g id="diagram-home-server-node-guessit" class="process">
 <rect x="1040" y="140" width="180" height="46" rx="8"/>
 <text class="label" x="1130" y="160">Guess It</text>
@@ -635,6 +639,24 @@ break-inside: avoid;
 <text x="1026" y="454">4203</text>
 </g>
 </g>
+<g id="diagram-home-server-node-revprod-landing" class="process">
+<rect x="1040" y="560" width="280" height="46" rx="8"/>
+<text class="label" x="1180" y="580">Revprod landing page</text>
+<text class="command" x="1180" y="596">python3 -m revprod_landing</text>
+<g id="diagram-home-server-socket-revprod-landing-4300" class="socket">
+<path d="M1040,576 L1022,560 M1040,590 L1022,606"/>
+<text x="1026" y="554">4300</text>
+</g>
+</g>
+<g id="diagram-home-server-node-revprod-backend" class="process">
+<rect x="1040" y="640" width="280" height="46" rx="8"/>
+<text class="label" x="1180" y="660">Revprod backend</text>
+<text class="command" x="1180" y="676">node bin.js</text>
+<g id="diagram-home-server-socket-revprod-backend-4301" class="socket">
+<path d="M1040,656 L1022,640 M1040,670 L1022,686"/>
+<text x="1026" y="634">4301</text>
+</g>
+</g>
 <g id="diagram-home-server-edge-systemd-nginx" class="edge control">
 <path d="M1380,83 H700 Q690,83 690,93 V240" marker-end="url(#diagram-home-server-arrow-control)"/>
 </g>
@@ -653,17 +675,27 @@ break-inside: avoid;
 <g id="diagram-home-server-edge-systemd-brewscale-3" class="edge control">
 <path d="M1540,83 H1570 Q1580,83 1580,93 V473 Q1580,483 1570,483 H1320" marker-end="url(#diagram-home-server-arrow-control)"/>
 </g>
+<g id="diagram-home-server-edge-systemd-revprod-landing" class="edge control">
+<path d="M1540,83 H1570 Q1580,83 1580,93 V573 Q1580,583 1570,583 H1320" marker-end="url(#diagram-home-server-arrow-control)"/>
+</g>
+<g id="diagram-home-server-edge-systemd-revprod-backend" class="edge control">
+<path d="M1540,83 H1570 Q1580,83 1580,93 V653 Q1580,663 1570,663 H1320" marker-end="url(#diagram-home-server-arrow-control)"/>
+</g>
 <g id="diagram-home-server-edge-browser-clock" class="fragment draw-on edge comm" data-fragment-index="1" style="--delay: 0s">
 <path d="M340,270 H600" marker-end="url(#diagram-home-server-arrow-comm)" pathLength="1"/>
-<text x="470" y="264">http://clock.jde.archidep2.ch</text>
+<text x="470" y="264">https://clock.jde.archidep2.ch</text>
 </g>
 <g id="diagram-home-server-edge-browser-guessit" class="fragment draw-on edge comm" data-fragment-index="3" style="--delay: 0s">
 <path d="M340,310 H600" marker-end="url(#diagram-home-server-arrow-comm)" pathLength="1"/>
-<text x="470" y="304">http://guessit.jde.archidep2.ch</text>
+<text x="470" y="304">https://guessit.jde.archidep2.ch</text>
 </g>
 <g id="diagram-home-server-edge-browser-brewscale" class="fragment draw-on edge comm" data-fragment-index="9" style="--delay: 0s">
 <path d="M340,350 H600" marker-end="url(#diagram-home-server-arrow-comm)" pathLength="1"/>
-<text x="470" y="344">http://brewscale.jde.archidep2.ch</text>
+<text x="470" y="344">https://brewscale.jde.archidep2.ch</text>
+</g>
+<g id="diagram-home-server-edge-browser-revprod" class="fragment draw-on edge comm" data-fragment-index="13" style="--delay: 0s">
+<path d="M340,443 H600" marker-end="url(#diagram-home-server-arrow-comm)" pathLength="1"/>
+<text x="470" y="437">http://revprod.jde.archidep2.ch</text>
 </g>
 <g id="diagram-home-server-edge-nginx-guessit" class="fragment draw-on edge comm" data-fragment-index="4" style="--delay: 0s">
 <path d="M780,263 H840 Q850,263 850,253 V173 Q850,163 860,163 H1040" marker-end="url(#diagram-home-server-arrow-comm)" pathLength="1"/>
@@ -685,7 +717,15 @@ break-inside: avoid;
 <path d="M780,323 H840 Q850,323 850,333 V473 Q850,483 860,483 H1040" marker-end="url(#diagram-home-server-arrow-comm)"/>
 <text x="940" y="478">http://127.0.0.1:4203</text>
 </g>
-<g id="diagram-home-server-legend" class="legend" transform="translate(0,120)">
+<g id="diagram-home-server-edge-nginx-revprod-landing" class="fragment draw-on edge comm" data-fragment-index="14" style="--delay: 0s">
+<path d="M780,443 H810 Q820,443 820,453 V573 Q820,583 830,583 H1040" marker-end="url(#diagram-home-server-arrow-comm)" pathLength="1"/>
+<text x="940" y="578">http://127.0.0.1:4300</text>
+</g>
+<g id="diagram-home-server-edge-nginx-revprod-backend" class="edge comm at-rest">
+<path d="M780,443 H810 Q820,443 820,453 V653 Q820,663 830,663 H1040" marker-end="url(#diagram-home-server-arrow-comm)"/>
+<text x="940" y="658">http://127.0.0.1:4301</text>
+</g>
+<g id="diagram-home-server-legend" class="legend" transform="translate(0,220)">
 <rect class="frame" x="32" y="292" width="308" height="190"/>
 <text class="title" x="186" y="318">Legend</text>
 <g class="process">
@@ -702,7 +742,7 @@ break-inside: avoid;
 <g class="process"><rect x="304" y="452" width="22" height="18" rx="3"/></g>
 <g class="socket"><path d="M304,457 L291,448 M304,465 L291,474"/></g>
 </g>
-<g class="overlay packet fragment whole" data-fragment-index="1"><g class="leg" style="offset-path: path('M340,270 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="2"><g class="leg" style="offset-path: path('M340,270 H600'); --from: 100%; --to: 0%"><path d="M-51,-12 H41 L51,0 L41,12 H-51 Z" transform="scale(-1,1)"/><text x="5" y="5">index.html</text></g></g><g class="overlay packet fragment whole" data-fragment-index="3"><g class="leg" style="offset-path: path('M340,310 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="4"><g class="leg" style="offset-path: path('M780,263 H840 Q850,263 850,253 V173 Q850,163 860,163 H1040'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="5"><g class="leg" style="offset-path: path('M1220,163 H1360'); --from: 0%; --to: 100%"><path d="M-43,-12 H33 L43,0 L33,12 H-43 Z"/><text x="-5" y="5">SELECT …</text></g></g><g class="overlay packet fragment whole" data-fragment-index="6"><g class="leg" style="offset-path: path('M1220,163 H1360'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">rows</text></g></g><g class="overlay packet fragment whole" data-fragment-index="7"><g class="leg" style="offset-path: path('M780,263 H840 Q850,263 850,253 V173 Q850,163 860,163 H1040'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="8"><g class="leg" style="offset-path: path('M340,310 H600'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="9"><g class="leg" style="offset-path: path('M340,350 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="10"><g class="leg" style="offset-path: path('M780,323 H1040'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="11"><g class="leg" style="offset-path: path('M780,323 H1040'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="12"><g class="leg" style="offset-path: path('M340,350 H600'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g></svg>
+<g class="overlay packet fragment whole" data-fragment-index="1"><g class="leg" style="offset-path: path('M340,270 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="2"><g class="leg" style="offset-path: path('M340,270 H600'); --from: 100%; --to: 0%"><path d="M-51,-12 H41 L51,0 L41,12 H-51 Z" transform="scale(-1,1)"/><text x="5" y="5">index.html</text></g></g><g class="overlay packet fragment whole" data-fragment-index="3"><g class="leg" style="offset-path: path('M340,310 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="4"><g class="leg" style="offset-path: path('M780,263 H840 Q850,263 850,253 V173 Q850,163 860,163 H1040'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="5"><g class="leg" style="offset-path: path('M1220,163 H1360'); --from: 0%; --to: 100%"><path d="M-43,-12 H33 L43,0 L33,12 H-43 Z"/><text x="-5" y="5">SELECT …</text></g></g><g class="overlay packet fragment whole" data-fragment-index="6"><g class="leg" style="offset-path: path('M1220,163 H1360'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">rows</text></g></g><g class="overlay packet fragment whole" data-fragment-index="7"><g class="leg" style="offset-path: path('M780,263 H840 Q850,263 850,253 V173 Q850,163 860,163 H1040'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="8"><g class="leg" style="offset-path: path('M340,310 H600'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="9"><g class="leg" style="offset-path: path('M340,350 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="10"><g class="leg" style="offset-path: path('M780,323 H1040'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="11"><g class="leg" style="offset-path: path('M780,323 H1040'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="12"><g class="leg" style="offset-path: path('M340,350 H600'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="13"><g class="leg" style="offset-path: path('M340,443 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="14"><g class="leg" style="offset-path: path('M780,443 H810 Q820,443 820,453 V573 Q820,583 830,583 H1040'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="15"><g class="leg" style="offset-path: path('M780,443 H810 Q820,443 820,453 V573 Q820,583 830,583 H1040'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="16"><g class="leg" style="offset-path: path('M340,443 H600'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g></svg>
 </div>
-<template class="diagram-captions"><p data-caption="rest">This diagram shows all the exercises deployed on your cloud server so far.</p><p data-caption="0">systemd, the init process, started every process of your server when it booted. nginx listens on port 80 for every site. Your wildcard DNS record, <code>*.jde</code>, points every name to your server.</p><p data-caption="1">Someone opens a browser on their computer.</p><p data-caption="2">The browser asks for <code>http://clock.jde.archidep2.ch</code>. It connects to port 80 at your server’s public IP address, where nginx listens, and sends its request with that name in the <code>Host</code> header.</p><p data-caption="3">nginx picks the configuration of the clock by its <code>server_name</code>, and reads the clock’s files from <code>/srv/clock</code>. The clock has no process of its own on your server: its files travel back to the browser unchanged.</p><p data-caption="4">The browser asks for <code>http://guessit.jde.archidep2.ch</code>. The request reaches the same nginx on the same port 80, with another name in the <code>Host</code> header.</p><p data-caption="5">nginx picks the configuration of Guess It, which proxies the request to <code>http://127.0.0.1:3000</code>. nginx connects to Guess It on port 3000, and forwards the request.</p><p data-caption="6">Guess It connects to PostgreSQL on port 5432, and queries the leaderboard.</p><p data-caption="7">The rows of the leaderboard travel back to Guess It.</p><p data-caption="8">Guess It builds the HTML page from the rows, and sends it back to nginx.</p><p data-caption="9">nginx sends the page of Guess It on to the browser.</p><p data-caption="10">The browser asks for <code>http://brewscale.jde.archidep2.ch</code>, again from the same nginx on the same port 80.</p><p data-caption="11">nginx picks the configuration of Brewscale, which proxies the request to its upstream of three Brewscale processes. It is the turn of Brewscale 1: nginx connects to it on port 4201, and forwards the request.</p><p data-caption="12">Brewscale 1 builds its home page, and sends it back to nginx.</p><p data-caption="13">nginx sends the page of Brewscale on to the browser. Three sites, one nginx, one port 80: the name in the <code>Host</code> header is what told them apart.</p></template>
+<template class="diagram-captions"><p data-caption="rest">This diagram shows all the exercises deployed on your cloud server so far.</p><p data-caption="0">systemd, the init process, started every process of your server when it booted. nginx listens on port 443 for HTTPS, and on port 80 for Revprod and to redirect the other sites to HTTPS. Your wildcard DNS record, <code>*.jde</code>, points every name to your server.</p><p data-caption="1">Someone opens a browser on their computer.</p><p data-caption="2">The browser asks for <code>https://clock.jde.archidep2.ch</code>. It connects to port 443, the default port of HTTPS, at your server’s public IP address, where nginx listens, and sends its request, encrypted, with that name in the <code>Host</code> header.</p><p data-caption="3">nginx decrypts the request, picks the configuration of the clock by its <code>server_name</code>, and reads the clock’s files from <code>/srv/clock</code>. The clock has no process of its own on your server: nginx encrypts its files, and sends them back to the browser.</p><p data-caption="4">The browser asks for <code>https://guessit.jde.archidep2.ch</code>. The request reaches the same nginx on the same port 443, with another name in the <code>Host</code> header.</p><p data-caption="5">nginx picks the configuration of Guess It, which proxies the request to <code>http://127.0.0.1:3000</code>. nginx connects to Guess It on port 3000, and forwards the request.</p><p data-caption="6">Guess It connects to PostgreSQL on port 5432, and queries the leaderboard.</p><p data-caption="7">The rows of the leaderboard travel back to Guess It.</p><p data-caption="8">Guess It builds the HTML page from the rows, and sends it back to nginx.</p><p data-caption="9">nginx sends the page of Guess It on to the browser.</p><p data-caption="10">The browser asks for <code>https://brewscale.jde.archidep2.ch</code>, again from the same nginx on the same port 443.</p><p data-caption="11">nginx picks the configuration of Brewscale, which proxies the request to its upstream of three Brewscale processes. It is the turn of Brewscale 1: nginx connects to it on port 4201, and forwards the request.</p><p data-caption="12">Brewscale 1 builds its home page, and sends it back to nginx.</p><p data-caption="13">nginx sends the page of Brewscale on to the browser.</p><p data-caption="14">The browser asks for <code>http://revprod.jde.archidep2.ch</code>. Revprod has no certificate, so its address starts with <code>http://</code>: the browser connects to port 80, the default port of HTTP, where the same nginx listens, and sends its request unencrypted.</p><p data-caption="15">nginx picks the configuration of Revprod, which proxies the home page to Revprod’s landing page. nginx connects to the landing page on port 4300, and forwards the request.</p><p data-caption="16">Revprod’s landing page builds the home page, and sends it back to nginx.</p><p data-caption="17">nginx sends the home page of Revprod on to the browser. Four sites, one nginx: the name in the <code>Host</code> header is what told them apart.</p></template>
 </div>

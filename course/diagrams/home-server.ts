@@ -1,9 +1,12 @@
 // Everything deployed so far on a student's cloud server, shown on the home
-// page: one nginx listens on port 80 for every site, and hands each request to
-// the process of the site named in its Host header, or answers it itself with
-// the clock's files. The steps follow one request per site, from the browser to
-// the process that answers it. Brewscale 1 answers the request to Brewscale, so
-// the connections to the other two are only in the fully drawn diagram.
+// page: one nginx listens on port 443 for the sites served over HTTPS and on
+// port 80 for Revprod, which has no certificate, and hands each request to the
+// process of the site named in its Host header, or answers it itself with the
+// clock's files. The steps follow one request per site, from the browser to the
+// process that answers it. Brewscale 1 answers the request to Brewscale, and
+// Revprod's landing page the request to Revprod's home page, so the connections
+// to the other Brewscale processes and to Revprod's backend are only in the
+// fully drawn diagram.
 import {
   ARRIVED,
   connect,
@@ -21,6 +24,8 @@ const BREWSCALE = 'edge-browser-brewscale';
 const GUESSIT_PROXY = 'edge-nginx-guessit';
 const DATABASE = 'edge-guessit-postgresql';
 const BREWSCALE_PROXY = 'edge-nginx-brewscale-1';
+const REVPROD = 'edge-browser-revprod';
+const REVPROD_PROXY = 'edge-nginx-revprod-landing';
 
 // Who waits for an answer, each time anew.
 const browserWaitsForClock = waiting('node-browser');
@@ -29,6 +34,8 @@ const nginxWaitsForGuessit = waiting('node-nginx');
 const guessitWaits = waiting('node-guessit');
 const browserWaitsForBrewscale = waiting('node-browser');
 const nginxWaitsForBrewscale = waiting('node-nginx');
+const browserWaitsForRevprod = waiting('node-browser');
+const nginxWaitsForRevprod = waiting('node-nginx');
 
 export default diagram({
   captions: {
@@ -37,32 +44,33 @@ export default diagram({
       'far.',
     start:
       'systemd, the init process, started every process of your server when ' +
-      'it booted. nginx listens on port 80 for every site. Your wildcard DNS ' +
+      'it booted. nginx listens on port 443 for HTTPS, and on port 80 for ' +
+      'Revprod and to redirect the other sites to HTTPS. Your wildcard DNS ' +
       'record, <code>*.jde</code>, points every name to your server.'
   },
   steps: [
     step('Someone opens a browser on their computer.', show('node-browser')),
     step(
-      'The browser asks for <code>http://clock.jde.archidep2.ch</code>. It ' +
-        'connects to port 80 at your server’s public IP address, where nginx ' +
-        'listens, and sends its request with that name in the ' +
-        '<code>Host</code> header.',
+      'The browser asks for <code>https://clock.jde.archidep2.ch</code>. It ' +
+        'connects to port 443, the default port of HTTPS, at your server’s ' +
+        'public IP address, where nginx listens, and sends its request, ' +
+        'encrypted, with that name in the <code>Host</code> header.',
       connect(CLOCK),
       data(CLOCK, 'GET /').whole(),
       browserWaitsForClock.start()
     ),
     step(
-      'nginx picks the configuration of the clock by its ' +
-        '<code>server_name</code>, and reads the clock’s files from ' +
+      'nginx decrypts the request, picks the configuration of the clock by ' +
+        'its <code>server_name</code>, and reads the clock’s files from ' +
         '<code>/srv/clock</code>. The clock has no process of its own on your ' +
-        'server: its files travel back to the browser unchanged.',
+        'server: nginx encrypts its files, and sends them back to the browser.',
       pulse('node-nginx'),
       data(CLOCK, 'index.html', { reverse: true }).whole(),
       browserWaitsForClock.stop({ after: ARRIVED })
     ),
     step(
-      'The browser asks for <code>http://guessit.jde.archidep2.ch</code>. ' +
-        'The request reaches the same nginx on the same port 80, with another ' +
+      'The browser asks for <code>https://guessit.jde.archidep2.ch</code>. ' +
+        'The request reaches the same nginx on the same port 443, with another ' +
         'name in the <code>Host</code> header.',
       connect(GUESSIT),
       data(GUESSIT, 'GET /').whole(),
@@ -100,8 +108,8 @@ export default diagram({
       browserWaitsForGuessit.stop({ after: ARRIVED })
     ),
     step(
-      'The browser asks for <code>http://brewscale.jde.archidep2.ch</code>, ' +
-        'again from the same nginx on the same port 80.',
+      'The browser asks for <code>https://brewscale.jde.archidep2.ch</code>, ' +
+        'again from the same nginx on the same port 443.',
       connect(BREWSCALE),
       data(BREWSCALE, 'GET /').whole(),
       browserWaitsForBrewscale.start()
@@ -121,11 +129,40 @@ export default diagram({
       nginxWaitsForBrewscale.stop({ after: ARRIVED })
     ),
     step(
-      'nginx sends the page of Brewscale on to the browser. Three sites, one ' +
-        'nginx, one port 80: the name in the <code>Host</code> header is what ' +
-        'told them apart.',
+      'nginx sends the page of Brewscale on to the browser.',
       data(BREWSCALE, 'HTML', { reverse: true }).whole(),
       browserWaitsForBrewscale.stop({ after: ARRIVED })
+    ),
+    step(
+      'The browser asks for <code>http://revprod.jde.archidep2.ch</code>. ' +
+        'Revprod has no certificate, so its address starts with ' +
+        '<code>http://</code>: the browser connects to port 80, the default ' +
+        'port of HTTP, where the same nginx listens, and sends its request ' +
+        'unencrypted.',
+      connect(REVPROD),
+      data(REVPROD, 'GET /').whole(),
+      browserWaitsForRevprod.start()
+    ),
+    step(
+      'nginx picks the configuration of Revprod, which proxies the home page ' +
+        'to Revprod’s landing page. nginx connects to the landing page on ' +
+        'port 4300, and forwards the request.',
+      connect(REVPROD_PROXY),
+      data(REVPROD_PROXY, 'GET /').whole(),
+      nginxWaitsForRevprod.start()
+    ),
+    step(
+      'Revprod’s landing page builds the home page, and sends it back to ' +
+        'nginx.',
+      data(REVPROD_PROXY, 'HTML', { reverse: true }).whole(),
+      nginxWaitsForRevprod.stop({ after: ARRIVED })
+    ),
+    step(
+      'nginx sends the home page of Revprod on to the browser. Four sites, ' +
+        'one nginx: the name in the <code>Host</code> header is what told them ' +
+        'apart.',
+      data(REVPROD, 'HTML', { reverse: true }).whole(),
+      browserWaitsForRevprod.stop({ after: ARRIVED })
     )
   ]
 });
