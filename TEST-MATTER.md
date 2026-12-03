@@ -13,8 +13,8 @@ evaluation. It also indicates what you do not need to remember by heart.
   - [Basic deployment](#basic-deployment)
   - [Advanced deployment](#advanced-deployment)
   - [Automated deployment](#automated-deployment)
-  - [Managed Deployments](#managed-deployments)
   - [Docker Deployments](#docker-deployments)
+  - [Managed Deployments](#managed-deployments)
 - [Exercices](#exercices)
 - [Architecture](#architecture)
 
@@ -330,23 +330,9 @@ evaluation. It also indicates what you do not need to remember by heart.
   - The list of Git hooks.
   - How to create a Git hook.
 
-### Managed Deployments
-
-- [Platform-as-a-Service (PaaS)](https://archidep.ch/course/701-paas/)
-
-  You must know:
-  - What GitHub Pages is and how the platform works in principle.
-  - What Netlify is and how the platform works in principle.
-  - What Render is and how the platform works in principle.
-  - That you can configure environment variables for your Render applications.
-
-  You do not need to know:
-  - The getting started procedure.
-  - The precise steps to configure environment variables.
-
 ### Docker Deployments
 
-- [Docker](https://archidep.ch/course/801-docker/)
+- [Docker](https://archidep.ch/course/701-docker/)
 
   You must know:
   - The difference between a Virtual Machine and a Container.
@@ -367,7 +353,7 @@ evaluation. It also indicates what you do not need to remember by heart.
   - Private Docker Image registries.
   - The details of how committing layers and Docker images work.
 
-- [Docker Isolation](https://archidep.ch/course/803-docker-isolation/)
+- [Docker Isolation](https://archidep.ch/course/703-docker-isolation/)
 
   You must know:
   - That Docker Containers are isolated from the host system by default when
@@ -386,7 +372,7 @@ evaluation. It also indicates what you do not need to remember by heart.
     to manage Docker networks.
   - The commands or options to manage Docker Bind Mounts and Volumes.
 
-- [Docker Compose](https://archidep.ch/course/804-docker-compose/)
+- [Docker Compose](https://archidep.ch/course/704-docker-compose/)
 
   You must know:
   - The Docker philosophy.
@@ -405,6 +391,20 @@ evaluation. It also indicates what you do not need to remember by heart.
   You do not need to know:
   - The syntax of Docker Compose commands and options.
   - The syntax of Compose files.
+
+### Managed Deployments
+
+- [Platform-as-a-Service (PaaS)](https://archidep.ch/course/801-paas/)
+
+  You must know:
+  - What GitHub Pages is and how the platform works in principle.
+  - What Netlify is and how the platform works in principle.
+  - What Render is and how the platform works in principle.
+  - That you can configure environment variables for your Render applications.
+
+  You do not need to know:
+  - The getting started procedure.
+  - The precise steps to configure environment variables.
 
 ## Exercices
 
@@ -453,22 +453,22 @@ you put in practice during the following exercises:
   [:classical_building: (architecture)](https://archidep.ch/course/602-git-automated-deployment/#classical_building-architecture)
 - The graded deployment exercise (published later in the semester)
 
+You must understand how to containerize various applications with Docker and
+define a portable, easily deployable architecture with Docker Compose.
+
+- [Containerize a web application using Docker](https://archidep.ch/course/702-docker-fibscale/)
+  [:classical_building: (local architecture)](https://archidep.ch/course/702-docker-fibscale/#classical_building-local-architecture)
+  [:classical_building: (server architecture)](https://archidep.ch/course/702-docker-fibscale/#classical_building-server-architecture)
+- [Deploy a PHP application with Docker Compose](https://archidep.ch/course/705-docker-compose-deployment/)
+  [:classical_building: (architecture)](https://archidep.ch/course/705-docker-compose-deployment/#classical_building-architecture)
+
 You must understand how to deploy various applications to a cloud platform with
 the Platform-as-a-Service (PaaS) service model, which you put in practice during
 the following exercises:
 
-- [Deploy static sites to GitHub Pages](https://archidep.ch/course/702-github-pages-deployment/)
-- [Deploy static sites to Netlify](https://archidep.ch/course/703-netlify-static-deployment/)
-- [Deploy web applications with a database to Render](https://archidep.ch/course/704-render-deployment/)
-
-You must understand how to containerize various applications with Docker and
-define a portable, easily deployable architecture with Docker Compose.
-
-- [Containerize a web application using Docker](https://archidep.ch/course/802-docker-fibscale/)
-  [:classical_building: (local architecture)](https://archidep.ch/course/802-docker-fibscale/#classical_building-local-architecture)
-  [:classical_building: (server architecture)](https://archidep.ch/course/802-docker-fibscale/#classical_building-server-architecture)
-- [Deploy a PHP application with Docker Compose](https://archidep.ch/course/805-docker-compose-deployment/)
-  [:classical_building: (architecture)](https://archidep.ch/course/805-docker-compose-deployment/#classical_building-architecture)
+- [Deploy static sites to GitHub Pages](https://archidep.ch/course/802-github-pages-deployment/)
+- [Deploy static sites to Netlify](https://archidep.ch/course/803-netlify-static-deployment/)
+- [Deploy web applications with a database to Render](https://archidep.ch/course/804-render-deployment/)
 
 ## Architecture
 

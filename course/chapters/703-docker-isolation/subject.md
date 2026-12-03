@@ -418,7 +418,7 @@ You will generally want to create isolated networks for your applications in
 production for more isolation and thus increased security. You can do this
 manually as shown above, but it's more common to automate this using Compose
 files. We will see how to do this when we learn about [Docker Compose]({% link
-chapters/804-docker-compose/subject.md %}) next.
+chapters/704-docker-compose/subject.md %}) next.
 
 ## Persistent storage
 
@@ -435,7 +435,7 @@ mounts and volumes.
 
 ### Container file system isolation
 
-As you learned in the previous [Docker]({% link chapters/801-docker/subject.md
+As you learned in the previous [Docker]({% link chapters/701-docker/subject.md
 %}) lesson, the file system of a container is a thin writable layer over its
 image's read-only layers. This means that any data created or modified inside a
 container is lost when the container is removed.
@@ -810,7 +810,7 @@ of a running container by stopping it first.
 
 One way to persist data beyond the lifetime of a container, as we've already
 seen in the previous lesson, is to [create an image from the modified container
-using `docker commit`]({% link chapters/801-docker/subject.md
+using `docker commit`]({% link chapters/701-docker/subject.md
 %}#commit-a-containers-state-to-an-image-manually). This persists the thin
 writable layer of the container as a new read-only image layer. You can then run
 new containers from that image, where the changes will be present.

@@ -70,16 +70,6 @@ sections:
       work. It adds no new process to the architecture of the previous section.
       The section closes with a graded deployment exercise that reuses
       everything from Basic, Advanced and Automated Deployment.
-  - title: Managed Deployment
-    description: >-
-      Deploying to Platform-as-a-Service providers instead of managing a server:
-      GitHub Pages and Netlify for static sites, and Render for a PHP
-      application with a PostgreSQL database. It is a contrast with the IaaS
-      server of the previous sections: students see which of the things they
-      configured by hand (web server, reverse proxy, TLS, domain name,
-      deployment on push) the platform now does for them. How a platform works
-      inside, such as its build system, is only outlined, and the Docker image
-      Render builds is used before Docker is taught.
   - title: Docker Deployment
     description: >-
       Containers with Docker: running and managing containers, images and their
@@ -90,6 +80,16 @@ sections:
       deployed earlier in the course, both locally and on the student's server.
       Publishing images to a registry, Docker Swarm, Compose secrets and
       Kubernetes are out of scope.
+  - title: Managed Deployment
+    description: >-
+      Deploying to Platform-as-a-Service providers instead of managing a server:
+      GitHub Pages and Netlify for static sites, and Render for a PHP
+      application with a PostgreSQL database. It is a contrast with the IaaS
+      server of the earlier sections: students see which of the things they
+      configured by hand (web server, reverse proxy, TLS, domain name,
+      deployment on push) the platform now does for them. How a platform works
+      inside, such as its build system, is only outlined; the Docker image
+      Render builds is the kind the previous section taught students to write.
 cheatsheets:
   - command-line
   - shell-scripting

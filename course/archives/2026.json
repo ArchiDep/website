@@ -349,70 +349,70 @@
       "slug": "graded-deployment"
     },
     {
-      "path": "/course/701-paas/",
+      "path": "/course/701-docker/",
       "kind": "chapter",
       "num": 701,
-      "slug": "paas"
+      "slug": "docker"
     },
     {
-      "path": "/course/702-github-pages-deployment/",
+      "path": "/course/701-docker/slides/",
+      "kind": "chapter_slides",
+      "num": 701,
+      "slug": "docker"
+    },
+    {
+      "path": "/course/702-docker-fibscale/",
       "kind": "chapter",
       "num": 702,
-      "slug": "github-pages-deployment"
-    },
-    {
-      "path": "/course/703-netlify-static-deployment/",
-      "kind": "chapter",
-      "num": 703,
-      "slug": "netlify-static-deployment"
-    },
-    {
-      "path": "/course/704-render-deployment/",
-      "kind": "chapter",
-      "num": 704,
-      "slug": "render-deployment"
-    },
-    {
-      "path": "/course/801-docker/",
-      "kind": "chapter",
-      "num": 801,
-      "slug": "docker"
-    },
-    {
-      "path": "/course/801-docker/slides/",
-      "kind": "chapter_slides",
-      "num": 801,
-      "slug": "docker"
-    },
-    {
-      "path": "/course/802-docker-fibscale/",
-      "kind": "chapter",
-      "num": 802,
       "slug": "docker-fibscale"
     },
     {
-      "path": "/course/803-docker-isolation/",
+      "path": "/course/703-docker-isolation/",
       "kind": "chapter",
-      "num": 803,
+      "num": 703,
       "slug": "docker-isolation"
     },
     {
-      "path": "/course/804-docker-compose/",
+      "path": "/course/704-docker-compose/",
       "kind": "chapter",
-      "num": 804,
+      "num": 704,
       "slug": "docker-compose"
     },
     {
-      "path": "/course/804-docker-compose/slides/",
+      "path": "/course/704-docker-compose/slides/",
       "kind": "chapter_slides",
-      "num": 804,
+      "num": 704,
       "slug": "docker-compose"
     },
     {
-      "path": "/course/805-docker-compose-deployment/",
+      "path": "/course/705-docker-compose-deployment/",
       "kind": "chapter",
-      "num": 805,
+      "num": 705,
       "slug": "docker-compose-deployment"
+    },
+    {
+      "path": "/course/801-paas/",
+      "kind": "chapter",
+      "num": 801,
+      "slug": "paas"
+    },
+    {
+      "path": "/course/802-github-pages-deployment/",
+      "kind": "chapter",
+      "num": 802,
+      "slug": "github-pages-deployment"
+    },
+    {
+      "path": "/course/803-netlify-static-deployment/",
+      "kind": "chapter",
+      "num": 803,
+      "slug": "netlify-static-deployment"
+    },
+    {
+      "path": "/course/804-render-deployment/",
+      "kind": "chapter",
+      "num": 804,
+      "slug": "render-deployment"
     },
     {
       "path": "/cheatsheets/command-line/",

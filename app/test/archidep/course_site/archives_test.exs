@@ -26,10 +26,22 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
   # the reverse proxy deployment of that application, which 2025 named after
   # PHP-FPM, took the Revolutionary Product's number; and the Revolutionary
   # Product traded the number it was given then with FibScale's, whose exercise
-  # is now named after Brewscale, the application that replaced it. Every other
-  # page is still published at the path 2025 knew it by.
+  # is now named after Brewscale, the application that replaced it; and the
+  # Docker Deployment and Managed Deployment sections traded their numbers. Every
+  # other page is still published at the path 2025 knew it by.
   @shell_scripting {:cheatsheet, "shell-scripting"}
   @path_in_2025 %{
+    "/course/701-docker/" => "/course/801-docker/",
+    "/course/701-docker/slides/" => "/course/801-docker/slides/",
+    "/course/702-docker-fibscale/" => "/course/802-docker-fibscale/",
+    "/course/703-docker-isolation/" => "/course/803-docker-isolation/",
+    "/course/704-docker-compose/" => "/course/804-docker-compose/",
+    "/course/704-docker-compose/slides/" => "/course/804-docker-compose/slides/",
+    "/course/705-docker-compose-deployment/" => "/course/805-docker-compose-deployment/",
+    "/course/801-paas/" => "/course/701-paas/",
+    "/course/802-github-pages-deployment/" => "/course/702-github-pages-deployment/",
+    "/course/803-netlify-static-deployment/" => "/course/703-netlify-static-deployment/",
+    "/course/804-render-deployment/" => "/course/704-render-deployment/",
     "/cheatsheets/shell-scripting/" => "/course/102-shell-scripting/",
     "/course/102-hello-shell/" => "/course/103-hello-shell/",
     "/course/103-ssh/" => "/course/104-ssh/",
@@ -151,7 +163,8 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
 
   # The Advanced Deployment section is listed in the order of the numbers 2025
   # gave its pages, which the reverse proxy deployments no longer follow now that
-  # they have traded them.
+  # they have traded them, and so are the last two sections, which have traded
+  # theirs.
   defp published_in_2025 do
     basic_deployment =
       Enum.map(@basic_deployment_in_2025, fn {path, current_path} ->
@@ -161,8 +174,11 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
     pages_of_2025()
     |> Enum.map(&path_in_2025/1)
     |> replace_section("/course/4", fn _pages -> basic_deployment end)
-    |> replace_section("/course/5", &Enum.sort_by(&1, fn {path, _page} -> path end))
+    |> replace_section("/course/5", &sort_by_path/1)
+    |> replace_section(["/course/7", "/course/8"], &sort_by_path/1)
   end
+
+  defp sort_by_path(pages), do: Enum.sort_by(pages, fn {path, _page} -> path end)
 
   defp replace_section(pages, prefix, replace) do
     in_section? = fn {path, _page} -> String.starts_with?(path, prefix) end

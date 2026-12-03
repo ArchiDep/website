@@ -8,7 +8,7 @@ running **multi-container applications**.
 
 **Recommended reading**
 
-- [Docker]({% link chapters/801-docker/subject.md %})
+- [Docker]({% link chapters/701-docker/subject.md %})
 
 <!-- more -->
 
