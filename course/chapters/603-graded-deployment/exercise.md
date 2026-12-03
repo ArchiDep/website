@@ -793,6 +793,39 @@ You can change it with the following command:
 $> sudo -u postgres psql -c '\password minesweeper'
 ```
 
+### :boom: I made the `minesweeper` PostgreSQL user a superuser
+
+You answered `y` when `createuser` asked `Shall the new role be a superuser?`. A
+superuser can do anything on your PostgreSQL server, including reading and
+deleting the databases of your other applications, such as Guess It's.
+Minesweeper does not need this. Delete the user and create it again.
+
+Delete the user with the `dropuser` command, which comes with PostgreSQL like
+`createuser`:
+
+```bash
+$> sudo -u postgres dropuser minesweeper
+```
+
+If this fails with `role "minesweeper" cannot be dropped because some objects
+depend on it`, you have already created the `minesweeper` database, and maybe
+the `minesweeper-test` database. They belong to the user, so you must delete
+them before the user. Any games stored in them are lost:
+
+```bash
+$> sudo -u postgres dropdb minesweeper
+$> sudo -u postgres dropdb minesweeper-test
+$> sudo -u postgres dropuser minesweeper
+```
+
+Run the second command only if you created the `minesweeper-test` database.
+
+Then run the `createuser` command of the [initial
+setup](#perform-the-initial-setup) again, and answer `n` to all questions this
+time. If you deleted the databases, create them again with `createdb`, as in
+the README. Use the same password as before, or update the database connection
+URL wherever you have used it.
+
 ### :boom: PostgreSQL debugging
 
 You can list available databases with the following command:
