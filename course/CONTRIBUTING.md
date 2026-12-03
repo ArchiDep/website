@@ -1036,8 +1036,8 @@ $> pwd
 ````
 
 It is the only decorator available, and a fence asking for anything else fails
-the build. So does a decorator with no language before it: write `text` for
-plain text, as in ```` ```text highlight_lines="2" ````.
+the build. So does a decorator with no language before it: write `text` as the
+language of plain text.
 
 #### Cloud Server Widget
 

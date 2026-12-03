@@ -177,8 +177,10 @@ instructions targeted towards AI agents.
     these rules existed and were still violated, so treat the audit as the
     enforcement mechanism, not the prose alone.
 
-  - After editing Markdown documentation, run `npm run lint:md` (documented in
-    [`./CONTRIBUTING.md`][contributing]) and fix any reported issues.
+  - After editing Markdown documentation, run both `npm run lint:md` and
+    `npm run format` (documented in [`./CONTRIBUTING.md`][contributing]) and fix
+    any reported issues. They check different things: a file can pass the lint
+    and still fail Prettier.
   - When you complete a task tracked by a checkbox in a backlog document (such
     as one under `wip/`), check its box (`- [ ]` → `- [x]`) as part of the same
     change.
