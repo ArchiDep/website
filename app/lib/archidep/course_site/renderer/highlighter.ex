@@ -28,7 +28,8 @@ defmodule ArchiDep.CourseSite.Renderer.Highlighter do
   language guessed, which is what kramdown did for the same fence. An unknown
   language is not an error — `Lumis` falls back to plain text, as Rouge did —
   but a decorator that does not exist is, since that is a typo in a fence the
-  author meant to do something.
+  author meant to do something. So is a decorator with no language before it,
+  which would otherwise be taken for the name of a language and ignored.
   """
 
   alias ArchiDep.CourseSite.Renderer.RenderContext
@@ -71,7 +72,7 @@ defmodule ArchiDep.CourseSite.Renderer.Highlighter do
     {language, rest} = language(info)
 
     {options, errors} =
-      case decorators(rest, []) do
+      case language_then_decorators(language, rest) do
         {:ok, options} ->
           {options, []}
 
@@ -95,6 +96,14 @@ defmodule ArchiDep.CourseSite.Renderer.Highlighter do
       [""] -> {@plain_text, ""}
       [language] -> {language, ""}
       [language, rest] -> {language, rest}
+    end
+  end
+
+  defp language_then_decorators(language, rest) do
+    if Regex.match?(@decorator, language) do
+      {:error, "the language must come before the decorators, such as `text` for plain text"}
+    else
+      decorators(rest, [])
     end
   end
 

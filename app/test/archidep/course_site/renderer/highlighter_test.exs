@@ -192,6 +192,21 @@ defmodule ArchiDep.CourseSite.Renderer.HighlighterTest do
                 ]}
     end
 
+    test "reports a decorator written where the language goes" do
+      context = context(source_path: @source_path)
+      {:ok, document} = Markdown.parse(~s(```highlight_lines="1"\nplain\n```\n), context)
+
+      assert Highlighter.run(document, context) ==
+               {%{document | nodes: [html_block(plain_text("plain"))]},
+                [
+                  RenderError.new(
+                    {:invalid_code_fence, ~s(highlight_lines="1"),
+                     "the language must come before the decorators, such as `text` for plain text"},
+                    @source_path
+                  )
+                ]}
+    end
+
     test "reports the problem of every fence, in the order the document writes them" do
       context = context(source_path: @source_path)
 
