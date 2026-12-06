@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1318 924" width="1318" height="924">
+  <title>Placeholder: Browser at localhost:8080, Brewscale’s order form</title>
+  <rect x="4" y="4" width="1310" height="916" rx="12" fill="#f4f4f4" stroke="#999" stroke-width="4" stroke-dasharray="16 12"/>
+  <line x1="4" y1="4" x2="1314" y2="920" stroke="#ddd" stroke-width="2"/>
+  <line x1="1314" y1="4" x2="4" y2="920" stroke="#ddd" stroke-width="2"/>
+  <text x="659" y="452" font-family="'PT Sans', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#666" text-anchor="middle">Placeholder</text>
+  <text x="659" y="502" font-family="'PT Sans', Helvetica, Arial, sans-serif" font-size="24" fill="#666" text-anchor="middle">Browser at localhost:8080, Brewscale’s order form</text>
+</svg>

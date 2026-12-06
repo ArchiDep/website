@@ -183,5 +183,6 @@ processor each box stands for. Exercises that lean on particular parts:
 - "Process Management on Linux" and "Manage a web application with systemd as a
   Process Manager" rely on the init process, systemd, starting everything else
   at boot.
-- "Docker" compares the boot chain with what the Docker Engine replaces, and
-  relies on process isolation.
+- "Docker" shows that a container does not boot, but runs as isolated processes
+  on the kernel of the machine, and that an image is built for an instruction
+  set.

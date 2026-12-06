@@ -27,9 +27,9 @@ $> docker run hello-world
 
 Unable to find image 'hello-world:latest' locally
 latest: Pulling from library/hello-world
-198f93fd5094: Pull complete
-95ce02e4a4f1: Download complete
-Digest: sha256:d4aaab6242e0cace87e2ec17a2ed3d779d18fbfd03042ea58f2995626396a274
+58dee6a49ef1: Pull complete
+c3bdf82c34d1: Download complete
+Digest: sha256:1e4c05b897a751332ce85c7e9449da2d93514ea2dea6dbb0e2753c9e949b2bfa
 Status: Downloaded newer image for hello-world:latest
 
 Hello from Docker!
@@ -69,9 +69,10 @@ image][hub-ubuntu] from the hub:
 $> docker pull ubuntu
 Using default tag: latest
 latest: Pulling from library/ubuntu
-97dd3f0ce510: Pull complete
-588d79ce2edd: Download complete
-Digest: sha256:c35e29c9450151419d9448b0fd75374fec4fff364a27f176fb458d472dfc9e54
+cb456b7bdd30: Pull complete
+d9711e48cf8a: Pull complete
+753a925e05f4: Download complete
+Digest: sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 Status: Downloaded newer image for ubuntu:latest
 docker.io/library/ubuntu:latest
 ```
@@ -79,7 +80,11 @@ docker.io/library/ubuntu:latest
 {% note type: more %}
 
 The `ubuntu` image contains a headless [Ubuntu operating system][ubuntu] with
-only minimal packages installed.
+only minimal packages installed. The programs in these packages are compiled, so
+they only run on processors that have [their instruction
+set][hcw-instruction-sets]. This is why the image is published for several
+families of processors, such as `linux/amd64` and `linux/arm64`. Docker pulls the
+one that matches yours.
 
 {% endnote %}
 
@@ -93,8 +98,11 @@ distribution, you usually get:
 - An **init system**, which sets up and runs everything else
 - **Everything else** (binaries, shared libraries, etc)
 
-The **Docker Engine** replaces the kernel and init system, and the **container**
-replaces "everything else".
+This is the chain of programs you saw when you learned [how a computer
+boots][hcw-booting]. A **container does not boot**. It has no bootloader, no
+kernel and no init system of its own: its processes run on the **kernel of the
+machine Docker runs on**, which is already running. The image only provides some
+of the "everything else".
 
 The `ubuntu` Docker image contains the minimal set of Ubuntu binaries and shared
 libraries, as well as the `apt` package manager. For instance, `systemd` is not
@@ -107,8 +115,8 @@ You can list available images with `docker images`:
 ```bash
 $> docker images
 IMAGE                ID             DISK USAGE   CONTENT SIZE
-hello-world:latest   d4aaab6242e0       22.5kB         10.2kB
-ubuntu:latest        c35e29c94501        141MB         30.8MB
+hello-world:latest   1e4c05b897a7       22.6kB         10.3kB
+ubuntu:latest        a8417def3fc3        181MB         44.9MB
 ```
 
 Run a **container** based on that image with `docker run <image> [command...]`.
@@ -173,8 +181,14 @@ CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
 
 ### Container isolation
 
-Docker containers provide many [security][docker-security] features. When you
-start a container with `docker run`, you get:
+A container is not a small computer: it is one or more **processes**, run by the
+same processor and managed by the same kernel as every other process of the
+machine. Like any processes, they are [isolated][hcw-os]: no other process can
+read or write their memory.
+
+Docker asks the kernel to isolate them further, by giving them their own view of
+the machine. When you start a container with `docker run`, you get more
+[security][docker-security] features:
 
 - **Process isolation:** processes running within a container cannot see, and even less
   affect, processes running in another container, or in the host system.
@@ -191,13 +205,20 @@ start a container with `docker run`, you get:
   - `bash --version` and `docker run --rm ubuntu bash --version`, which will
     show you that the Bash shell on your machine is (probably) not the exact
     same version as the one in the image.
-  - `uname -a` and `docker run --rm ubuntu uname -a`, which will show you your
-    machine's operating system and the container's, respectively.
 
 - **Network isolation:** a container doesn't get privileged access to the
   sockets or interfaces of another container. Of course, containers can interact
   with each other through their respective network interface, just like they can
   interact with external hosts. We will see examples of this later.
+
+What a container does **not** have is a kernel of its own. The `uname` command
+shows which kernel you are running on. Compare `uname -a` and `docker run --rm
+ubuntu uname -a`:
+
+- **On a Linux server**, both show the same kernel: the server's.
+- **On macOS or Windows**, the container shows a Linux kernel which is not that
+  of your operating system. Linux programs need a Linux kernel, so Docker Desktop
+  runs one in a virtual machine, and runs all of your containers on it.
 
 ### Run multiple commands in a container
 
@@ -212,7 +233,7 @@ $> docker run -it ubuntu bash
 root@e07f81d7941d:/#
 ```
 
-This time you are running a Bash shell, which is a **long running comman**d. The
+This time you are running a Bash shell, which is a **long running command**. The
 process running the shell will not stop until you manually type `exit` in the
 shell, so the **container is not stopping** either.
 
@@ -227,43 +248,41 @@ You can now run any command you want within the running container:
 
 ```bash
 root@e07f81d7941d:/# date
-Fri Apr 20 13:20:32 UTC 2018
+Mon Dec  7 08:41:32 UTC 2026
 ```
 
 You can make changes to the container. Since this is an Ubuntu container, you
-can install packages. Update of the package lists first with `apt update`:
+can install packages. Update the package lists first with `apt update`:
 
 ```bash
 root@e07f81d7941d:/# apt update
-Get:1 http://archive.ubuntu.com/ubuntu xenial InRelease [247 kB]
+Get:1 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
 ...
-Fetched 37.3 MB in 6s (6670 kB/s)
-Reading package lists... Done
-Building dependency tree... Done
-Reading state information... Done
-All packages are up to date.
+Fetched 28.2 MB in 3s (9535 kB/s)
+11 packages can be upgraded. Run 'apt list --upgradable' to see them.
 ```
 
 Install the `fortune` package:
 
 ```bash
 root@e07f81d7941d:/# apt install -y fortune
-Reading package lists... Done
-Building dependency tree... Done
-Reading state information... Done
-Note, selecting 'fortune-mod' instead of 'fortune'
-The following additional packages will be installed:
-  fortunes-min librecode0
+Installing:
+  fortune-mod
+
+Installing dependencies:
+  fortunes-min  librecode3
+
 Suggested packages:
-  fortunes x11-utils bsdmainutils
-The following NEW packages will be installed:
-  fortune-mod fortunes-min librecode0
-0 upgraded, 3 newly installed, 0 to remove and 0 not upgraded.
-Need to get 707 kB of archives.
-After this operation, 2397 kB of additional disk space will be used.
-Get:1 http://ports.ubuntu.com/ubuntu-ports noble/main arm64 librecode0 arm64 3.6-26 [621 kB]
+  fortunes  x11-utils  bsdextrautils
+
+Summary:
+  Upgrading: 0, Installing: 3, Removing: 0, Not Upgrading: 11
+  Download size: 363 kB
+  Space needed: 1863 kB / 3929 MB available
+
+Get:1 http://archive.ubuntu.com/ubuntu resolute/main arm64 librecode3 arm64 3.7.15-3 [277 kB]
 ...
-Fetched 707 kB in 0s (1458 kB/s)
+Fetched 363 kB in 1s (307 kB/s)
 ...
 ```
 
@@ -296,7 +315,7 @@ Paste the following script into the file:
 
 ```bash
 #!/bin/bash
-trap "exit" SIGKILL SIGTERM SIGHUP SIGINT EXIT
+trap "exit" SIGTERM SIGHUP SIGINT EXIT
 while true; do
   echo It is $(date)
   /usr/games/fortune
@@ -317,13 +336,13 @@ path:
 
 ```bash
 root@e07f81d7941d:/# clock.sh
-It is Mon Apr 23 08:47:37 UTC 2018
+It is Mon Dec 7 08:47:37 UTC 2026
 You have no real enemies.
 
-It is Mon Apr 23 08:47:42 UTC 2018
+It is Mon Dec 7 08:47:42 UTC 2026
 Beware of a dark-haired man with a loud tie.
 
-It is Mon Apr 23 08:47:47 UTC 2018
+It is Mon Dec 7 08:47:47 UTC 2026
 If you sow your wild oats, hope for a crop failure.
 ```
 
@@ -349,7 +368,7 @@ commit <container> <repository:tag>` command:
 
 ```bash
 $> docker commit sweet_euclid fortune-clock:1.0
-sha256:407daed1a864b14a4ab071f274d3058591d2b94f061006e88b7fc821baf8232e
+sha256:a75b53428e21886edb6ff9224fe75390a90686555eab55f493c541e49a328b84
 ```
 
 You can see the new image in the list of images:
@@ -357,9 +376,9 @@ You can see the new image in the list of images:
 ```bash
 $> docker images
 IMAGE                ID             DISK USAGE   CONTENT SIZE
-fortune-clock:1.0    2e94440daea5        351MB         94.8MB
-hello-world:latest   d4aaab6242e0       22.5kB         10.2kB
-ubuntu:latest        c35e29c94501        141MB         30.8MB
+fortune-clock:1.0    a75b53428e21        260MB         74.6MB
+hello-world:latest   1e4c05b897a7       22.6kB         10.3kB
+ubuntu:latest        a8417def3fc3        181MB         44.9MB
 ```
 
 That image contains the `/usr/local/bin/clock.sh` script we created, so we can run it directly with
@@ -367,10 +386,10 @@ That image contains the `/usr/local/bin/clock.sh` script we created, so we can r
 
 ```bash
 $> docker run --rm fortune-clock:1.0 clock.sh
-It is Mon Apr 23 08:55:54 UTC 2018
+It is Mon Dec 7 08:55:54 UTC 2026
 You will have good luck and overcome many hardships.
 
-It is Mon Apr 23 08:55:59 UTC 2018
+It is Mon Dec 7 08:55:59 UTC 2026
 While you recently had your problems on the run, they've regrouped and
 are making another attack.
 ```
@@ -389,7 +408,7 @@ root@4b38e523336c:/#
 ```
 
 This new container is **based off of our `fortune-clock:1.0` image**, so it
-already contains what we've done done so far, i.e. the `fortune` command is
+already contains what we've done so far, i.e. the `fortune` command is
 already installed and the `clock.sh` script is where we put it:
 
 ```bash
@@ -398,7 +417,7 @@ You are working under a slight handicap.  You happen to be human.
 
 root@4b38e523336c:/# cat /usr/local/bin/clock.sh
 #!/bin/bash
-trap "exit" SIGKILL SIGTERM SIGHUP SIGINT EXIT
+trap "exit" SIGTERM SIGHUP SIGINT EXIT
 while true; do
   echo It is $(date)
   /usr/games/fortune
@@ -415,17 +434,19 @@ Reading package lists... Done
 Building dependency tree... Done
 Reading state information... Done
 The following additional packages will be installed:
-  libgdbm-compat4t64 libgdbm6t64 libperl5.38t64 libtext-charwidth-perl perl perl-modules-5.38
+  libgdbm-compat4t64 libgdbm6t64 libperl5.40 libtext-charwidth-perl netbase perl perl-base perl-modules-5.40
 Suggested packages:
   filters cowsay-off gdbm-l10n perl-doc libterm-readline-gnu-perl | libterm-readline-perl-perl make libtap-harness-archive-perl
 The following NEW packages will be installed:
-  cowsay libgdbm-compat4t64 libgdbm6t64 libperl5.38t64 libtext-charwidth-perl perl perl-modules-5.38
-0 upgraded, 7 newly installed, 0 to remove and 0 not upgraded.
-Need to get 8193 kB of archives.
-After this operation, 52.5 MB of additional disk space will be used.
-Get:1 http://ports.ubuntu.com/ubuntu-ports noble-updates/main arm64 perl-modules-5.38 all 5.38.2-3.2ubuntu0.2 [3110 kB]
+  cowsay libgdbm-compat4t64 libgdbm6t64 libperl5.40 libtext-charwidth-perl netbase perl perl-modules-5.40
+The following packages will be upgraded:
+  perl-base
+1 upgraded, 8 newly installed, 0 to remove and 10 not upgraded.
+Need to get 10.1 MB of archives.
+After this operation, 53.5 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu resolute-updates/main arm64 perl-base arm64 5.40.1-7ubuntu0.5 [1784 kB]
 ...
-Fetched 8193 kB in 3s (3197 kB/s)
+Fetched 10.1 MB in 1s (6956 kB/s)
 ...
 ```
 
@@ -445,7 +466,7 @@ The final script should look like this:
 
 ```bash
 #!/bin/bash
-trap "exit" SIGKILL SIGTERM SIGHUP SIGINT EXIT
+trap "exit" SIGTERM SIGHUP SIGINT EXIT
 while true; do
   echo It is $(date)
   /usr/games/fortune | /usr/games/cowsay
@@ -458,7 +479,7 @@ Test your improved clock script:
 
 ```bash
 root@4b38e523336c:/# clock.sh
-It is Mon Apr 23 09:02:21 UTC 2018
+It is Mon Dec 7 09:02:21 UTC 2026
  ____________________________________
 / Look afar and see the end from the \
 \ beginning.                         /
@@ -469,7 +490,7 @@ It is Mon Apr 23 09:02:21 UTC 2018
                 ||----w |
                 ||     ||
 
-It is Mon Apr 23 09:02:26 UTC 2018
+It is Mon Dec 7 09:02:26 UTC 2026
  _______________________________________
 / One of the most striking differences  \
 | between a cat and a lie is that a cat |
@@ -505,7 +526,7 @@ Let's create an image from that latest container, in this case `peaceful_turing`
 
 ```bash
 $> docker commit peaceful_turing fortune-clock:2.0
-sha256:92bfbc9e4c4c68a8427a9c00f26aadb6f7112b41db19a53d4b29d1d6f68de25f
+sha256:2a68c54153c20c02f6c8d093f0f5e0e64a50aecc6c3ad783bcdcde9969637662
 ```
 
 As before, the image is available in the list of images:
@@ -513,17 +534,17 @@ As before, the image is available in the list of images:
 ```bash
 $> docker images
 IMAGE                ID             DISK USAGE   CONTENT SIZE
-fortune-clock:1.0    2e94440daea5        351MB         94.8MB
-fortune-clock:2.0    bc673d466633        420MB          107MB
-hello-world:latest   d4aaab6242e0       22.5kB         10.2kB
-ubuntu:latest        c35e29c94501        141MB         30.8MB
+fortune-clock:1.0    a75b53428e21        260MB         74.6MB
+fortune-clock:2.0    2a68c54153c2        344MB         89.5MB
+hello-world:latest   1e4c05b897a7       22.6kB         10.3kB
+ubuntu:latest        a8417def3fc3        181MB         44.9MB
 ```
 
 You can run it:
 
 ```bash
 $> docker run --rm fortune-clock:2.0 clock.sh
-It is Mon Apr 23 09:06:21 UTC 2018
+It is Mon Dec 7 09:06:21 UTC 2026
  ________________________________________
 / Living your life is a task so          \
 | difficult, it has never been attempted |
@@ -543,7 +564,7 @@ again:
 
 ```bash
 $> docker run --rm fortune-clock:1.0 clock.sh
-It is Mon Apr 23 09:08:04 UTC 2018
+It is Mon Dec 7 09:08:04 UTC 2026
 You attempt things that you do not even plan because of your extreme stupidity.
 ```
 
@@ -580,7 +601,7 @@ container running in the background**:
 
 ```bash
 $> docker logs clock
-It is Mon Apr 23 09:12:06 UTC 2018
+It is Mon Dec 7 09:12:06 UTC 2026
  _____________________________________
 < Excellent day to have a rotten day. >
  -------------------------------------
@@ -596,7 +617,7 @@ Add the `-f` option to keep following the log **output in real time**:
 
 ```bash
 $> docker logs -f clock
-It is Mon Apr 23 09:13:36 UTC 2018
+It is Mon Dec 7 09:13:36 UTC 2026
  _________________________________________
 / I have never let my schooling interfere \
 | with my education.                      |
@@ -623,12 +644,12 @@ $> docker stop clock
 clock
 ```
 
-You can check that is has indeed stopped:
+You can check that it has indeed stopped:
 
 ```bash
 $> docker ps -a
 CONTAINER ID   IMAGE               COMMAND      CREATED              STATUS                        PORTS     NAMES
-06eb72c21805   fortune-clock:2.0   "clock.sh"   About a minute ago   Exited (137) 3 seconds ago              clock
+06eb72c21805   fortune-clock:2.0   "clock.sh"   About a minute ago   Exited (0) 3 seconds ago                clock
 4b38e523336c   fortune-clock:1.0   "bash"       7 minutes ago        Exited (130) 3 minutes ago              peaceful_turing
 e07f81d7941d   ubuntu              "bash"       16 minutes ago       Exited (130) 10 minutes ago             sweet_euclid
 ```
@@ -645,6 +666,7 @@ clock
 It's running again:
 
 ```bash
+$> docker ps
 CONTAINER ID   IMAGE               COMMAND      CREATED         STATUS         PORTS     NAMES
 06eb72c21805   fortune-clock:2.0   "clock.sh"   2 minutes ago   Up 3 seconds             clock
 ```
@@ -653,7 +675,7 @@ You can follow its logs again:
 
 ```bash
 $> docker logs -f clock
-It is Mon Apr 23 09:14:50 UTC 2018
+It is Mon Dec 7 09:14:50 UTC 2026
  _________________________________
 < So you're back... about time... >
  ---------------------------------
@@ -707,13 +729,13 @@ Each container is running based on the correct image, as you can see by their ou
 
 ```bash
 $> docker logs old-clock
-It is Mon Apr 23 09:39:18 UTC 2018
+It is Mon Dec 7 09:39:18 UTC 2026
 Too much is just enough.
                 -- Mark Twain, on whiskey
 ...
 
 $> docker logs new-clock
-It is Mon Apr 23 09:40:36 UTC 2018
+It is Mon Dec 7 09:40:36 UTC 2026
  ____________________________________
 / You have many friends and very few \
 \ living enemies.                    /
@@ -742,14 +764,15 @@ $> docker inspect ubuntu
   "RootFS": {
     "Type": "layers",
     "Layers": [
-      "sha256:a8777d7885428f109ae6a59eec92d9aad13dd105afe5c44aadc1fcad90550610"
+      "sha256:7a7d0d19fafadcb85b317f3e23c52c12dd5100897d20f23cd536d63beb297ec2",
+      "sha256:7d3f3df3f042a22ef12760d577bf6b32dd20f38a64fa943c7fe2db6446446a17"
     ]
   },
 ...
 ```
 
-Each layer is identified by a hash based on previous layer's hash and the state when the layer was
-created. This is similar to commit hashes in a Git repository.
+Each layer is identified by a hash of its contents. Git does the same with the
+files you commit: the same contents always have the same hash.
 
 Let's check the layers of our first `fortune-clock:1.0` image:
 
@@ -758,8 +781,9 @@ $> docker inspect fortune-clock:1.0
 ...
   "RootFS": {
     "Layers": [
-      "sha256:a8777d7885428f109ae6a59eec92d9aad13dd105afe5c44aadc1fcad90550610",
-      "sha256:f144e7fc5f9b65143a8e22419e39bf947fbe343a42510e1b862cfcf36817d295"
+      "sha256:7a7d0d19fafadcb85b317f3e23c52c12dd5100897d20f23cd536d63beb297ec2",
+      "sha256:7d3f3df3f042a22ef12760d577bf6b32dd20f38a64fa943c7fe2db6446446a17",
+      "sha256:e53b43c8bd59dbb35d1eaafc4fdb2456609f4db0cec79965db7f73665c4de64f"
     ],
     "Type": "layers"
   },
@@ -767,7 +791,7 @@ $> docker inspect fortune-clock:1.0
 ```
 
 Note that the layers are the same as the `ubuntu` image, with an additional one
-at the end (starting with `f144e7fc5`). This additional layer contains the
+at the end (starting with `e53b43c8b`). This additional layer contains the
 changes we made compared to the original `ubuntu` image, i.e.:
 
 - Update the package lists with `apt update`
@@ -775,9 +799,8 @@ changes we made compared to the original `ubuntu` image, i.e.:
 - Install `nano` or `vim`
 - Create the `/usr/local/bin/clock.sh` script
 
-The new hash (starting with `f144e7fc5`) is based both on these changes and the
-previous hash (starting with `a8777d788`), and it **uniquely identifies this
-layer**.
+The new hash (starting with `e53b43c8b`) is computed from these changes, and it
+**uniquely identifies this layer**.
 
 Take a look at the layers of our second `fortune-clock:2.0` image:
 
@@ -786,17 +809,18 @@ $> docker inspect fortune-clock:2.0
 ...
   "RootFS": {
     "Layers": [
-      "sha256:a8777d7885428f109ae6a59eec92d9aad13dd105afe5c44aadc1fcad90550610",
-      "sha256:f144e7fc5f9b65143a8e22419e39bf947fbe343a42510e1b862cfcf36817d295",
-      "sha256:8549c8f7e09546a3c750575e1eb27984c435d903d4286ba890beda628cb2a77e"
+      "sha256:7a7d0d19fafadcb85b317f3e23c52c12dd5100897d20f23cd536d63beb297ec2",
+      "sha256:7d3f3df3f042a22ef12760d577bf6b32dd20f38a64fa943c7fe2db6446446a17",
+      "sha256:e53b43c8bd59dbb35d1eaafc4fdb2456609f4db0cec79965db7f73665c4de64f",
+      "sha256:2754544928b57bad96902bd459a04ff62c688ea7a6423b1920f3d201c675d702"
     ],
     "Type": "layers"
   },
 ...
 ```
 
-Again, we see the same layers, including the `f144e7fc5` layer from the
-`fortune-clock:1.0` image, and an additional layer (starting with `8549c8f7e`).
+Again, we see the same layers, including the `e53b43c8b` layer from the
+`fortune-clock:1.0` image, and an additional layer (starting with `275454492`).
 This layer contains the following changes we made based on the
 `fortune-clock:1.0` image:
 
@@ -845,16 +869,16 @@ What we've just learned about layers has several implications:
   **the size of common layers shared by several images is only taken up once**.
 
   If you take a look at the output of `docker images`, naively adding the
-  displayed sizes adds up to ~232MB, but that is **not** the size that is
+  displayed disk usages adds up to ~785MB, but that is **not** the size that is
   actually occupied by these images on your file system.
 
   ```bash
   $> docker images
   IMAGE                ID             DISK USAGE   CONTENT SIZE
-  fortune-clock:1.0    2e94440daea5        351MB         94.8MB
-  fortune-clock:2.0    bc673d466633        420MB          107MB
-  hello-world:latest   d4aaab6242e0       22.5kB         10.2kB
-  ubuntu:latest        c35e29c94501        141MB         30.8MB
+  fortune-clock:1.0    a75b53428e21        260MB         74.6MB
+  fortune-clock:2.0    2a68c54153c2        344MB         89.5MB
+  hello-world:latest   1e4c05b897a7       22.6kB         10.3kB
+  ubuntu:latest        a8417def3fc3        181MB         44.9MB
   ```
 
   Let's add the `-s` or `--size` option to `docker ps` to display the size of
@@ -863,31 +887,31 @@ What we've just learned about layers has several implications:
   ```bash
   $> docker ps -as
   CONTAINER ID   IMAGE               COMMAND      CREATED          STATUS                        PORTS     NAMES              SIZE
-  4e367ffdda98   fortune-clock:2.0   "clock.sh"   9 minutes ago    Up 9 minutes                            new-clock          4.1kB (virtual 314MB)
-  25c9016ce01f   fortune-clock:1.0   "clock.sh"   9 minutes ago    Up 9 minutes                            old-clock          4.1kB (virtual 256MB)
-  4b38e523336c   fortune-clock:1.0   "bash"       19 minutes ago   Exited (130) 15 minutes ago             peaceful_turing    58.6MB (virtual 315MB)
-  e07f81d7941d   ubuntu              "bash"       27 minutes ago   Exited (130) 21 minutes ago             sweet_euclid       146MB (virtual 256MB)
+  4e367ffdda98   fortune-clock:2.0   "clock.sh"   9 minutes ago    Up 9 minutes                            new-clock          4.1kB (virtual 254MB)
+  25c9016ce01f   fortune-clock:1.0   "clock.sh"   9 minutes ago    Up 9 minutes                            old-clock          4.1kB (virtual 185MB)
+  4b38e523336c   fortune-clock:1.0   "bash"       19 minutes ago   Exited (130) 15 minutes ago             peaceful_turing    70.2MB (virtual 256MB)
+  e07f81d7941d   ubuntu              "bash"       27 minutes ago   Exited (130) 21 minutes ago             sweet_euclid       49.7MB (virtual 186MB)
   ```
 
   The `SIZE` column shows the size of the top writable container layer, and the
   total virtual size of all the layers (including the top one) in parentheses.
-  If you look at the virual sizes, you can see that:
-  - The virtual size of the `sweet_euclid` container is 256MB, which corresponds
-    to the size of the `fortune-clock:1.0` image, since we committed that image
-    based on that container's state.
-  - Similarly, the virtual size of the `peaceful_turing` container is 315MB,
-    which corresponds to the size of the `fortune-clock:2.0` image.
-  - The `old-clock` and `new-clock` containers also have the same respective
-    virtual sizes since they are based on the same images.
+  If you look at the virtual sizes, you can see that:
+  - The virtual size of the `sweet_euclid` container is 186MB, which corresponds
+    to the uncompressed size of the `fortune-clock:1.0` image, since we committed
+    that image based on that container's state.
+  - Similarly, the virtual size of the `peaceful_turing` container is 256MB,
+    which corresponds to the uncompressed size of the `fortune-clock:2.0` image.
+  - The `old-clock` and `new-clock` containers also have nearly the same
+    respective virtual sizes since they are based on the same images.
 
   Taking a look at the sizes of the top writable container layers, we can see
   that:
-  - The size of the `sweet_euclid` container's top layer is 146MB. This
+  - The size of the `sweet_euclid` container's top layer is 49.7MB. This
     corresponds to the space taken up by the package lists, the `fortune` and
     `nano/vim` packages and their dependencies, and the `clock.sh` script.
 
-    The virtual size of 256MB corresponds to the uncompressed size of the
-    `ubuntu` base image, plus the 146MB of the top layer. As we've seen above,
+    The virtual size of 186MB corresponds to the 136MB of the uncompressed
+    `ubuntu` base image, plus the 49.7MB of the top layer. As we've seen above,
     this is also the size of the `fortune-clock:1.0` image.
 
     You can check the uncompressed size of the `ubuntu` image by running a new
@@ -896,16 +920,16 @@ What we've just learned about layers has several implications:
 
     ```bash
     $> docker ps -as
-    1d49f97ef21d  ubuntu  "/bin/bash"  2 seconds ago  Exited (0) 2 seconds ago  tmp-ubuntu  4.1kB (virtual 110MB)
+    1d49f97ef21d  ubuntu  "/bin/bash"  2 seconds ago  Exited (0) 2 seconds ago  tmp-ubuntu  4.1kB (virtual 136MB)
     ...
     ```
 
-  - The size of the `peaceful_turing` container's top layer is 58.6MB. This
+  - The size of the `peaceful_turing` container's top layer is 70.2MB. This
     corresponds to the space taken up by the `cowsay` package and its
     dependencies, and the new version of the `clock.sh` script.
 
-    The virtual size of 315MB corresponds to the 256MB of the
-    `fortune-clock:1.0` base image, plus the 58.6MB of the top layer. As we've
+    The virtual size of 256MB corresponds to the 186MB of the
+    `fortune-clock:1.0` base image, plus the 70.2MB of the top layer. As we've
     seen above, this is also the size of the `fortune-clock:2.0` image.
 
   - The size of the `old-clock` and `new-clock` containers' top layers is 4.1kB,
@@ -914,19 +938,29 @@ What we've just learned about layers has several implications:
 
   Using all that we've learned, we can determine the total size taken up on your
   machine's file system:
-  - The 110MB of the `ubuntu` image's layer, even though they are used by 3
+  - The 136MB of the `ubuntu` image's layers, even though they are used by 3
     images (the `ubuntu` image itself and the `fortune-clock:1.0` and
     `fortune-clock:2.0` images), are taken up only once.
-  - Similarly, the 16MB of the `fortune-clock:1.0` image's additional layer
+  - Similarly, the 49.7MB of the `fortune-clock:1.0` image's additional layer
     are taken up only once, even though the layer is used by 2 images (the
     `fortune-clock:1.0` image itself and the `fortune-clock:2.0` image).
-  - Finally, the 58.6MB of the `fortune-clock:2.0` image's additional layer are
+  - Finally, the 70.2MB of the `fortune-clock:2.0` image's additional layer are
     also taken up once.
 
-  Therefore, all these containers based on the `ubuntu`, `fortune-clock:1.0` and
-  `fortune-clock:2.0` images take up only 184.6MB of space on your file system,
-  not 232MB. Basically, it's the same size as the `fortune-clock:2.0` image,
-  since it re-uses the `fortune-clock:1.0` and `ubuntu` images' layers, and the
+  Adding these up, the uncompressed layers of the `ubuntu`, `fortune-clock:1.0`
+  and `fortune-clock:2.0` images take up about 256MB.
+
+  Docker also keeps a compressed copy of each layer. Their size is in the
+  `CONTENT SIZE` column of `docker images`, and the `DISK USAGE` column is the
+  sum of both: for the `ubuntu` image, 136MB of uncompressed layers plus 44.9MB of
+  compressed layers is 181MB. The compressed layers are shared between images
+  too, so those of `fortune-clock:2.0`, 89.5MB, include those of the two other
+  images.
+
+  Therefore, all these images and the containers based on them take up only
+  about 345MB of space on your file system (256MB + 89.5MB), not 785MB.
+  Basically, it's the same size as the `fortune-clock:2.0` image, since it
+  re-uses the `fortune-clock:1.0` and `ubuntu` images' layers, and the
   `fortune-clock:1.0` image also re-uses the `ubuntu` image's layers.
 
   The `hello-world` image takes up some additional space on your file system,
@@ -1020,7 +1054,7 @@ directory:
 
 ```bash
 #!/bin/bash
-trap "exit" SIGKILL SIGTERM SIGHUP SIGINT EXIT
+trap "exit" SIGTERM SIGHUP SIGINT EXIT
 while true; do
   echo It is $(date)
   /usr/games/fortune | /usr/games/cowsay
@@ -1038,14 +1072,14 @@ directory:
 $> docker build -t fortune-clock:3.0 .
 [+] Building 10.0s (11/11) FINISHED
  => [internal] load build definition from Dockerfile
- => => transferring dockerfile:
+ => => transferring dockerfile: 197B
  => [internal] load metadata for docker.io/library/ubuntu:latest
  => [internal] load .dockerignore
  => => transferring context: 2B
- => [1/6] FROM docker.io/library/ubuntu:latest@sha256:c35e29c9450151419d9448b0fd75374fec4fff364a27f176fb458d472dfc9e54
- => => resolve docker.io/library/ubuntu:latest@sha256:c35e29c9450151419d9448b0fd75374fec4fff364a27f176fb458d472dfc9e54
+ => [1/6] FROM docker.io/library/ubuntu:latest@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+ => => resolve docker.io/library/ubuntu:latest@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
  => [internal] load build context
- => => transferring context: 195B
+ => => transferring context: 187B
  => [2/6] RUN apt update
  => [3/6] RUN apt install -y fortune
  => [4/6] RUN apt install -y cowsay
@@ -1053,18 +1087,18 @@ $> docker build -t fortune-clock:3.0 .
  => [6/6] RUN chmod +x /usr/local/bin/clock.sh
  => exporting to image
  => => exporting layers
- => => exporting manifest sha256:6a9d66d1460597beb1bbf3976874b6652359c98f5ea51c340ac255bf0322178f
- => => exporting config sha256:75052aa282f3633d112575c446a085caa4b3701ad27f9e2f0a1e9a56dcf50acb
- => => exporting attestation manifest sha256:1facac2fda70bb65fbbdd502185203404382caaa657d708f815f20c6df0ed248
- => => exporting manifest list sha256:8e96de510874be5de6274118d287871451724708f50d6b4e43500a294d43d1e4
+ => => exporting manifest sha256:5867014007a63d07def3edcfc4c8bf45d72f18c0675c7ff8525be16a58b0bab9
+ => => exporting config sha256:f7ea8e78bec22fece1075ec8ca2c7c70e2d1c4262c9d3a82cc530377dd16f483
+ => => exporting attestation manifest sha256:2da96d5643b2b4fc51f545f31d05f2a57a185104c2c4fcb37af7b8da2e723e7b
+ => => exporting manifest list sha256:79a8b6b0074b3d0fd02e620ab871267c847e354ce688b3093cd5e11a82ea904b
  => => naming to docker.io/library/fortune-clock:3.0
  => => unpacking to docker.io/library/fortune-clock:3.0
 ```
 
 As you can see, Docker:
 
-- **Uploaded to build context** (i.e. the contents of the `fortune-clock` directory) to the Docker
-  deamon.
+- **Uploaded the build context** (i.e. the contents of the `fortune-clock` directory) to the Docker
+  daemon.
 - **Ran each instruction** in the Dockerfile **one by one**, creating an intermediate container each
   time, based on the previous state.
 - **Created an image** with the final state, and the specified tag (i.e. `fortune-clock:3.0`).
@@ -1074,18 +1108,18 @@ You can see that new image in the list of images:
 ```bash
 $> docker images
 IMAGE                ID             DISK USAGE   CONTENT SIZE
-fortune-clock:1.0    2e94440daea5        351MB         94.8MB
-fortune-clock:2.0    bc673d466633        420MB          107MB
-fortune-clock:3.0    8e96de510874        315MB         83.6MB
-hello-world:latest   d4aaab6242e0       22.5kB         10.2kB
-ubuntu:latest        c35e29c94501        141MB         30.8MB
+fortune-clock:1.0    a75b53428e21        260MB         74.6MB
+fortune-clock:2.0    2a68c54153c2        344MB         89.5MB
+fortune-clock:3.0    79a8b6b0074b        343MB         88.9MB
+hello-world:latest   1e4c05b897a7       22.6kB         10.3kB
+ubuntu:latest        a8417def3fc3        181MB         44.9MB
 ```
 
 You can also run a container based on it like we did before:
 
 ```bash
 $> docker run --rm fortune-clock:3.0 clock.sh
-It is Mon Apr 23 12:10:16 UTC 2018
+It is Mon Dec 7 12:10:16 UTC 2026
  _____________________________________
 / Today is National Existential Ennui \
 \ Awareness Day.                      /
@@ -1107,19 +1141,20 @@ $> docker inspect fortune-clock:3.0
   "RootFS": {
     "Type": "layers",
     "Layers": [
-      "sha256:a8777d7885428f109ae6a59eec92d9aad13dd105afe5c44aadc1fcad90550610",
-      "sha256:dd2eebdf8c20b51a1ee4b923c34e681eb5252f00afca3c8f078db60cd51a1597",
-      "sha256:21c6522005259f7fc68fe1d9941e0cb41ad218f3716e7b0905317423a3e87c92",
-      "sha256:556fa4e762a5df67dfc881aaeba2a2da1060bb843cd3cea0a58fbe826056e7c8",
-      "sha256:d7e894b8bb9e80185191d0bd29e9df2d08dce1f17824cd2c5500c1226df11410",
-      "sha256:cd53e0d8f4e9712cf99cedbf542e01ac63f3b7a4b60ce8537c24f781414f6267"
+      "sha256:7a7d0d19fafadcb85b317f3e23c52c12dd5100897d20f23cd536d63beb297ec2",
+      "sha256:7d3f3df3f042a22ef12760d577bf6b32dd20f38a64fa943c7fe2db6446446a17",
+      "sha256:0a1603a07ae78ab4628b0627d2bbb373895885edc20457c77eb7550bb5bd215d",
+      "sha256:0416ca44c9cbc04f567e7e442e4eb011c84a88602bb43820d248278b6042507c",
+      "sha256:7a8057f54bd53492d2be29cf6a3cc0a7c0ec8a9df20dc3968fe3351a04937ee7",
+      "sha256:ad83877ae9b8f89e0e922c5ce3b7abfdca4f0592f3f67a73b40eb4aa8c202dfd",
+      "sha256:4a1eac1cb9ba39ad6376285ef068f71a9724c56fc1710e12ea5785c98683bae5"
     ]
   },
 ...
 ```
 
-The first layer (starting with `a8777d788`) is the same as before, since it is
-the `ubuntu` image's base layer. The last 5 layers, however, are new.
+The first two layers (starting with `7a7d0d19f` and `7d3f3df3f`) are the same as
+before, since they are the `ubuntu` image's layers. The last 5 layers, however, are new.
 
 Basically, Docker created **one layer for each instruction in the Dockerfile**.
 Since we have 4 `RUN` instructions and 1 `COPY` instruction in the Dockerfile we
@@ -1137,8 +1172,8 @@ $> docker build -t fortune-clock:3.0 .
  => [internal] load metadata for docker.io/library/ubuntu:latest
  => [internal] load .dockerignore
  => => transferring context: 2B
- => [1/6] FROM docker.io/library/ubuntu:latest@sha256:c35e29c9450151419d9448b0fd75374fec4fff364a27f176fb458d472dfc9e54
- => => resolve docker.io/library/ubuntu:latest@sha256:c35e29c9450151419d9448b0fd75374fec4fff364a27f176fb458d472dfc9e54
+ => [1/6] FROM docker.io/library/ubuntu:latest@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+ => => resolve docker.io/library/ubuntu:latest@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
  => [internal] load build context
  => => transferring context: 30B
  => CACHED [2/6] RUN apt update
@@ -1148,10 +1183,10 @@ $> docker build -t fortune-clock:3.0 .
  => CACHED [6/6] RUN chmod +x /usr/local/bin/clock.sh
  => exporting to image
  => => exporting layers
- => => exporting manifest sha256:6a9d66d1460597beb1bbf3976874b6652359c98f5ea51c340ac255bf0322178f
- => => exporting config sha256:75052aa282f3633d112575c446a085caa4b3701ad27f9e2f0a1e9a56dcf50acb
- => => exporting attestation manifest sha256:37824dba0bfdaa09e8d189379e343583a841cfe0787fed76a7245931e413109e
- => => exporting manifest list sha256:45719f4dd1e4607c2638e52aca8a586582e3c903a6b142e447740c2bd44babba
+ => => exporting manifest sha256:5867014007a63d07def3edcfc4c8bf45d72f18c0675c7ff8525be16a58b0bab9
+ => => exporting config sha256:f7ea8e78bec22fece1075ec8ca2c7c70e2d1c4262c9d3a82cc530377dd16f483
+ => => exporting attestation manifest sha256:2c9dad9bfb6f80df69eab4a4bd74166db6d9e01865f388c728ba92f7605a9de8
+ => => exporting manifest list sha256:a40727245f73ffe77836d42afc5c627dd2b07361b50a28aea8b105ec774ac823
  => => naming to docker.io/library/fortune-clock:3.0
  => => unpacking to docker.io/library/fortune-clock:3.0
 ```
@@ -1167,7 +1202,7 @@ example, add a new line or a comment:
 
 ```bash
 #!/bin/bash
-trap "exit" SIGKILL SIGTERM SIGHUP SIGINT EXIT
+trap "exit" SIGTERM SIGHUP SIGINT EXIT
 
 # TODO: add new lines or a comment here!
 
@@ -1190,10 +1225,10 @@ $> docker build -t fortune-clock:3.0 .
  => [internal] load metadata for docker.io/library/ubuntu:latest
  => [internal] load .dockerignore
  => => transferring context: 2B
- => [1/6] FROM docker.io/library/ubuntu:latest@sha256:c35e29c9450151419d9448b0fd75374fec4fff364a27f176fb458d472dfc9e54
- => => resolve docker.io/library/ubuntu:latest@sha256:c35e29c9450151419d9448b0fd75374fec4fff364a27f176fb458d472dfc9e54
+ => [1/6] FROM docker.io/library/ubuntu:latest@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+ => => resolve docker.io/library/ubuntu:latest@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
  => [internal] load build context
- => => transferring context: 239B
+ => => transferring context: 278B
  => CACHED [2/6] RUN apt update
  => CACHED [3/6] RUN apt install -y fortune
  => CACHED [4/6] RUN apt install -y cowsay
@@ -1201,10 +1236,10 @@ $> docker build -t fortune-clock:3.0 .
  => [6/6] RUN chmod +x /usr/local/bin/clock.sh
  => exporting to image
  => => exporting layers
- => => exporting manifest sha256:ae6f815ae1dd4e3a36687693c4ade928063cb5e24b7daa56d3d64c48e629d665
- => => exporting config sha256:691befbaa4723f128977ae914b150501ba8584ef69717ee8382c0383aead0860
- => => exporting attestation manifest sha256:9046974209454baa51a1854f2ea138e54c08d403fc9cf364be7d64b790ef6a67
- => => exporting manifest list sha256:5847c0c87acfb215f0f127d5c59f5c2ffe32e456fd7dde69fe795c8693222b22
+ => => exporting manifest sha256:41fbf0106dc0b748a986ec2252cdbbb7c947194aec649f19832c8f19ffa0fcf4
+ => => exporting config sha256:1ccf1d11c87a871045cd0dc8511f4ccb9684004cbb31ac794162857d7b1cb6d6
+ => => exporting attestation manifest sha256:672f2ac05b262c097ee684a8bbaf7778994b73a4d445879f498f07de9cc5799a
+ => => exporting manifest list sha256:0368c86739ba24f8539385cee9b0f8a00bf89a5f0cd3ea22b946a23b53106521
  => => naming to docker.io/library/fortune-clock:3.0
  => => unpacking to docker.io/library/fortune-clock:3.0
 ```
@@ -1223,18 +1258,18 @@ last `RUN` instruction also does not use the cache.
 
 ## Debugging containers
 
-A very useful command to debug containers is `docker exec <command...>`. It
-executes a command **in a running container**.
+A very useful command to debug containers is `docker exec <container>
+<command...>`. It executes a command **in a running container**.
 
 For example, let's say you want to check what's in the `/usr/local/bin`
 directory in the `new-clock` container (assuming it's still running):
 
 ```bash
-$> docker exec new-clock ls /usr/local/bin
+$> docker exec new-clock ls -la /usr/local/bin
 total 12
-drwxr-xr-x 1 root root 4096 Dec 12 08:59 .
-drwxr-xr-x 1 root root 4096 Oct 13 16:06 ..
--rwxr-xr-x 1 root root  158 Dec 12 08:59 clock.sh
+drwxr-xr-x 1 root root 4096 Dec  7 08:59 .
+drwxr-xr-x 1 root root 4096 Nov 23 15:53 ..
+-rwxr-xr-x 1 root root  150 Dec  7 08:59 clock.sh
 ```
 
 You can execute any available command, including a full shell (if there is one
@@ -1287,6 +1322,82 @@ running containers in such a stateless fashion.
   - [Trapping Signals in Docker Containers](https://medium.com/@gchudnov/trapping-signals-in-docker-containers-7a57fdda7d86)
 - [The Twelve-Factor App][12factor]
 
+## Appendix: multi-stage builds
+
+Some applications must be **compiled** before they can run, with tools that they
+no longer need once compiled. A **multi-stage build** keeps these tools out of
+the final image.
+
+Take this small Java program, in a file named `Hello.java`:
+
+```java
+public class Hello {
+  public static void main(String[] args) {
+    System.out.println("Hello from Java " + Runtime.version().feature());
+  }
+}
+```
+
+This Dockerfile compiles it with `javac`, the Java compiler, then runs it with
+`java`:
+
+```dockerfile
+FROM eclipse-temurin:25-jdk
+
+WORKDIR /hello
+COPY Hello.java ./
+RUN javac Hello.java
+
+CMD ["java", "Hello"]
+```
+
+It works, but the image contains the whole Java Development Kit (JDK), including
+the compiler, as well as the source code. Running the program only takes
+`Hello.class`, the file produced by the compiler, and the Java Runtime
+Environment (JRE).
+
+A Dockerfile can have several `FROM` instructions. Each one starts a new
+**stage**, from its own base image, and **only the last stage ends up in the
+final image**:
+
+```dockerfile highlight_lines="2,9"
+# Stage 1: compile the program with the JDK.
+FROM eclipse-temurin:25-jdk AS build
+
+WORKDIR /hello
+COPY Hello.java ./
+RUN javac Hello.java
+
+# Stage 2: run the compiled program with the JRE.
+FROM eclipse-temurin:25-jre
+
+WORKDIR /hello
+COPY --from=build /hello/Hello.class ./
+
+CMD ["java", "Hello"]
+```
+
+- `AS build` gives a name to the first stage.
+- `COPY --from=build` copies a file from that stage, instead of from the build
+  context.
+
+Both images do the same thing when you run them, but the second one is smaller.
+This is the first Dockerfile built as `hello-java:1.0`, and the second one as
+`hello-java:2.0`:
+
+```bash
+$> docker images hello-java
+IMAGE            ID             DISK USAGE   CONTENT SIZE
+hello-java:1.0   94b83798e9d8        610MB          149MB
+hello-java:2.0   b9d93a18e5fb        493MB          115MB
+```
+
+A smaller image is faster to download. It is also safer: a compiler that is not
+in the image is of no use to an attacker who gets into the container.
+
+Read [Docker's documentation on multi-stage builds][docker-multi-stage] to learn
+more.
+
 [12factor]: https://12factor.net
 [12factor-processes]: https://12factor.net/processes
 [alpine]: https://alpinelinux.org
@@ -1295,12 +1406,17 @@ running containers in such a stateless fashion.
 [cow]: https://en.wikipedia.org/wiki/Copy-on-write
 [docker-desktop]: https://www.docker.com/products/docker-desktop/
 [docker-ignore]: https://docs.docker.com/engine/reference/builder/#dockerignore-file
+[docker-multi-stage]: https://docs.docker.com/build/building/multi-stage/
 [docker-security]: https://docs.docker.com/engine/security/security/
 [dockerfile]: https://docs.docker.com/engine/reference/builder/
 [dockerfile-copy]: https://docs.docker.com/reference/dockerfile/#copy
 [dockerfile-from]: https://docs.docker.com/reference/dockerfile/#from
 [dockerfile-run]: https://docs.docker.com/reference/dockerfile/#run
 [fortune]: https://en.wikipedia.org/wiki/Fortune_(Unix)
+
+[hcw-booting]: {% link chapters/411-how-a-computer-works/subject.md %}#booting
+[hcw-instruction-sets]: {% link chapters/411-how-a-computer-works/subject.md %}#different-instruction-sets
+[hcw-os]: {% link chapters/411-how-a-computer-works/subject.md %}#what-the-operating-system-does
 [hub]: https://hub.docker.com
 [hub-alpine]: https://hub.docker.com/_/alpine/
 [hub-explore]: https://hub.docker.com/explore/

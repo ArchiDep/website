@@ -140,10 +140,14 @@ seeking employment.
 
 - Apps run the same on your machine, your colleague's machine, and your boss's
   machine. No more "it works on my machine." It also means everyone executes the
-  same commands to run the app, regardless of the computer. The operating system
-  becomes irrelevant, which makes collaboration and deployment much easier.
-- Docker containers can be moved across operating systems without needing to
-  modify the codebase.
+  same commands to run the app, regardless of the computer, which makes
+  collaboration and deployment much easier.
+- The same image runs wherever Docker does. There are two limits. Most images
+  contain Linux programs, which need a Linux kernel: on macOS and Windows, Docker
+  Desktop runs one in a virtual machine. An image is also built for one family of
+  processors, such as `linux/amd64` or `linux/arm64`, because a compiled program
+  only runs on processors that have [its instruction set]({% link
+  chapters/411-how-a-computer-works/subject.md %}#different-instruction-sets).
 - Docker maintains a clear boundary between different applications and their
   dependencies. That means there are no more clashes between applications. This
   improves security and makes debugging simpler.
@@ -169,14 +173,14 @@ seeking employment.
       <td>Application and dependencies</td>
     </tr>
     <tr>
+      <td>Kernel</td>
+      <td>Its own</td>
+      <td>The host's</td>
+    </tr>
+    <tr>
       <td>Isolation</td>
       <td>Complete isolation</td>
       <td>Process-level isolation</td>
-    </tr>
-    <tr>
-      <td>Performance</td>
-      <td>Slower, but full access to hardware resources</td>
-      <td>Faster, supports rapid scaling</td>
     </tr>
   </tbody>
 </table>
@@ -190,6 +194,46 @@ deployment are key. With their process-level isolation, they provide a balanced
 approach to security and resource efficiency. Their architecture, which includes
 only the application and its dependencies, simplifies deployment across
 different environments.
+
+---
+
+### A container is an isolated process
+
+<div class="grid grid-cols-2 gap-8 text-3xl">
+  <div>
+    <p><strong>Shared</strong> with the other processes</p>
+    <ul>
+      <li>The processor</li>
+      <li>The memory (RAM)</li>
+      <li>The kernel</li>
+    </ul>
+  </div>
+  <div class="fragment">
+    <p><strong>Its own view</strong> of</p>
+    <ul>
+      <li>The files</li>
+      <li>The network</li>
+      <li>The processes</li>
+    </ul>
+  </div>
+</div>
+
+**Notes:**
+
+The programs in a container run as ordinary **processes**. The same processor
+executes their instructions, out of the same memory, and the same kernel manages
+them along with every other process of the machine. Like [any other
+process]({% link chapters/411-how-a-computer-works/slides/slides.md
+%}#the-operating-system), each one is already isolated: no other process can read
+or write its memory.
+
+A container adds to that isolation. The kernel gives its processes their own view
+of the machine:
+
+- **The files**: they see the files of their image, not those of the machine.
+- **The network**: they have their own IP address and their own ports.
+- **The processes**: they see only the processes of their container. The first
+  one has the process ID 1, as if it were the first process of a machine.
 
 ---
 
@@ -214,7 +258,7 @@ different environments.
 <img class='w-1/3' src='images/docker-image.png' />
 
 A Docker image is a **lightweight**, **standalone**, and **executable package**
-that includes everything needed to run a piece of software.
+that includes everything needed to run a piece of software, except the kernel.
 
 **Notes:**
 
@@ -222,10 +266,9 @@ that includes everything needed to run a piece of software.
 - Runtime
 - Libraries
 - System tools
-- Operating system
 
-Think of a Docker image as a recipe containing both the ingredients and the
-instructions.
+Think of a Docker image as a **program**: inert files in the storage, which do
+nothing until you run them.
 
 ---
 
@@ -238,8 +281,9 @@ command using the environment contained within Docker image as a starting point.
 
 **Notes:**
 
-If the image is a recipe, then the container is the completed dish. Multiple
-containers can be created from a single Docker image.
+**An image is to a container what a program is to a process.** The same program
+can run as several processes at once, and several containers can be created from
+the same image.
 
 ---
 

@@ -361,10 +361,10 @@
       "slug": "docker"
     },
     {
-      "path": "/course/702-docker-fibscale/",
+      "path": "/course/702-docker-brewscale/",
       "kind": "chapter",
       "num": 702,
-      "slug": "docker-fibscale"
+      "slug": "docker-brewscale"
     },
     {
       "path": "/course/703-docker-isolation/",
@@ -373,21 +373,27 @@
       "slug": "docker-isolation"
     },
     {
-      "path": "/course/704-docker-compose/",
+      "path": "/course/704-container-isolation/",
       "kind": "chapter",
       "num": 704,
-      "slug": "docker-compose"
+      "slug": "container-isolation"
     },
     {
-      "path": "/course/704-docker-compose/slides/",
-      "kind": "chapter_slides",
-      "num": 704,
-      "slug": "docker-compose"
-    },
-    {
-      "path": "/course/705-docker-compose-deployment/",
+      "path": "/course/705-docker-compose/",
       "kind": "chapter",
       "num": 705,
+      "slug": "docker-compose"
+    },
+    {
+      "path": "/course/705-docker-compose/slides/",
+      "kind": "chapter_slides",
+      "num": 705,
+      "slug": "docker-compose"
+    },
+    {
+      "path": "/course/706-docker-compose-deployment/",
+      "kind": "chapter",
+      "num": 706,
       "slug": "docker-compose-deployment"
     },
     {

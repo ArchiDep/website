@@ -8,6 +8,39 @@ and storage.
 
 <!-- more -->
 
+## Build the demonstration image
+
+The following demonstrations need a few tools that are not in the official
+Docker images: netcat, and a command line editor. Instead of installing them in
+each container, let's put them in an image.
+
+Create a directory for this image:
+
+```bash
+$> cd /path/to/projects
+$> mkdir docker-isolation-demo
+$> cd docker-isolation-demo
+```
+
+Use your favorite editor to create a file named `Dockerfile` in this directory,
+with the following content:
+
+```dockerfile
+FROM nginx:1.30
+
+RUN apt update
+RUN apt install -y netcat-openbsd nano vim
+```
+
+The base image is the official `nginx` image, which you will need to demonstrate
+[persistent storage](#persistent-storage).
+
+Build the image:
+
+```bash
+$> docker build -t isolation-demo .
+```
+
 ## Docker networks
 
 [Docker networking][docker-networking] allows containers to communicate with
@@ -53,21 +86,15 @@ command]({% link chapters/407-tcp/exercise.md
 %}#establish-a-bi-directional-tcp-connection). Let's do the same
 between containers.
 
-Run an container from the Ubuntu base image, naming it `nc-server`:
+Run a shell in a container from the `isolation-demo` image, naming it
+`nc-server`:
 
 ```bash
-$> docker run --name nc-server --rm -it ubuntu:noble
+$> docker run --name nc-server --rm -it isolation-demo bash
 ```
 
 Your prompt should have changed to reflect that you are now inside the
 container.
-
-Install netcat in this container:
-
-```bash
-$> apt update
-$> apt install -y netcat-openbsd
-```
 
 You should now be able to run the `nc` command like you did in the TCP exercise
 (but from inside the container):
@@ -117,21 +144,14 @@ container is connected to the `bridge` network. You should also see the
 container's IP address on that network, in this example: `172.17.0.2` (it might
 be another address on your machine). Copy this address.
 
-Now run a second container from the same base image, naming it `nc-client`:
+Now run a second container from the same image, naming it `nc-client`:
 
 ```bash
-$> docker run --name nc-client --rm -it ubuntu:noble
+$> docker run --name nc-client --rm -it isolation-demo bash
 ```
 
 Again, your prompt should have changed to reflect that you are now inside the
 new container.
-
-Install netcat in this container as well:
-
-```bash
-$> apt update
-$> apt install -y netcat-openbsd
-```
 
 From this new container, use netcat to connect to the `nc-server` container
 using its IP address on the bridge network:
@@ -220,8 +240,8 @@ You can create your own isolated Docker networks using the `docker network
 create <name>` command. Let's create two networks named `net1` and `net2`:
 
 ```bash
-$> docket network create net1
-cff44c36cd81b29908cf1a06fd6011cf67d8ffe841af1eb550250e433cfc2fa3
+$> docker network create net1
+10e2717736fa2d7a3a1af09ac0f1eb550250e433cfc2fa36b29908cf1a06fd60
 $> docker network create net2
 36677fbfb79571eab4ba1541758bf9cce8461dc7c9ec0f1e4e3f03bbbb39e328
 ```
@@ -253,15 +273,12 @@ attach it to the `net1` network using the `--network <name>` option instead of
 leaving it on the default bridge network:
 
 ```bash
-$> docker run --name nc-server --network net1 --rm -it ubuntu:noble
+$> docker run --name nc-server --network net1 --rm -it isolation-demo bash
 ```
 
-Install netcat in this container, and run it in listening mode on port 3000 as
-before:
+Run netcat in listening mode on port 3000 in this container, as before:
 
 ```bash
-$> apt update
-$> apt install -y netcat-openbsd
 $> nc -l 3000
 ```
 
@@ -269,14 +286,7 @@ In another terminal, run a new `nc-client` container, this time attaching it to
 the `net2` network:
 
 ```bash
-$> docker run --name nc-client --network net2 --rm -it ubuntu:noble
-```
-
-Install netcat in this new container as well:
-
-```bash
-$> apt update
-$> apt install -y netcat-openbsd
+$> docker run --name nc-client --network net2 --rm -it isolation-demo bash
 ```
 
 Now open a third terminal and inspect the `nc-server` container to get its IP
@@ -381,13 +391,13 @@ $> docker inspect nc-client
 ```
 
 You learned about the concept of [IP subnets and netmasks]({% link
-chapters/406-unix-networking/slides/slides.md %}#/11) when we covered Unix
+chapters/406-unix-networking/slides/slides.md %}#cidrs) when we covered Unix
 networking.
 
 Look at the `IPPrefixLen` property in the JSON description of both containers,
 which defines the netmask: it is `16` in both examples above, meaning the first
 16 bits of each IP address define the subnet. In other words: the first half of
-each adress is the subnet, since IPv4 addresses have 32 bits. This means that:
+each address is the subnet, since IPv4 addresses have 32 bits. This means that:
 
 | Container   | IP address   | Netmask | CIDR  | Subnet       |
 | :---------- | :----------- | :------ | :---- | :----------- |
@@ -407,10 +417,62 @@ This is what the architecture now looks like:
   </a>
 </div>
 
-Both containers are in different, isolated subnets managed by Docker. The
-`nc-client` container can only reach IP addresses in the `172.19.X.Y` subnet,
-while the `nc-server` container can only reach IP addresses in the `172.18.X.Y`
-subnet. This is why they cannot communicate with each other.
+Both containers are in different subnets, one for each Docker network. That
+alone would not stop them from communicating: going from one subnet to another is
+what routers are for, and both containers can reach the Internet, which is in
+neither subnet. They cannot communicate with each other because **Docker blocks
+the traffic between its networks**.
+
+### Reach a container by its name
+
+So far, you have had to look for the IP address of a container to connect to it.
+That is not very practical, as Docker may give it another address the next time
+you run it. On a network that you have created, you can use **the name of the
+container** instead.
+
+Leave the `nc-server` container running, with netcat listening on port 3000. Stop
+netcat in the `nc-client` container with `Ctrl-C` if it is still running, then
+run `exit` to stop the container.
+
+Run the `nc-client` container again, this time attaching it to the `net1`
+network, where the `nc-server` container is:
+
+```bash
+$> docker run --name nc-client --network net1 --rm -it isolation-demo bash
+```
+
+Use netcat to connect to the `nc-server` container by its name:
+
+```bash
+$> nc nc-server 3000
+```
+
+Type something in either terminal and press Enter. It should appear in the other
+terminal: the two containers are now in the same network, and can communicate
+again.
+
+Docker runs a **DNS server** for the networks you create. It knows the name of
+each container in the network, and translates it to the container's current IP
+address. These names are the `DNSNames` you saw when you inspected the
+containers.
+
+This does not work on the default bridge network, where `DNSNames` was `null`.
+Stop netcat and exit the `nc-client` container, then run it once more without the
+`--network` option: netcat does not find the server.
+
+```bash
+$> nc nc-server 3000
+nc: getaddrinfo for host "nc-server" port 3000: Name or service not known
+```
+
+Stop both netcat containers by pressing `Ctrl-C` and then running `exit` in each
+terminal. You can also remove the networks:
+
+```bash
+$> docker network rm net1 net2
+net1
+net2
+```
 
 ### Automating network creation
 
@@ -418,7 +480,7 @@ You will generally want to create isolated networks for your applications in
 production for more isolation and thus increased security. You can do this
 manually as shown above, but it's more common to automate this using Compose
 files. We will see how to do this when we learn about [Docker Compose]({% link
-chapters/704-docker-compose/subject.md %}) next.
+chapters/705-docker-compose/subject.md %}) later.
 
 ## Persistent storage
 
@@ -440,10 +502,12 @@ As you learned in the previous [Docker]({% link chapters/701-docker/subject.md
 image's read-only layers. This means that any data created or modified inside a
 container is lost when the container is removed.
 
-Let's demonstrate this. Run a new container from the official `nginx` image:
+Let's demonstrate this. Run a new container from the `isolation-demo` image. Like
+the official `nginx` image it is based on, it runs nginx when you do not specify
+a command:
 
 ```bash
-$> docker run -d --name web -p 3000:80 nginx:1.30
+$> docker run -d --name web -p 3000:80 isolation-demo
 ```
 
 {% note type: more %}
@@ -459,8 +523,8 @@ You should see this container running with `docker ps`:
 
 ```bash
 $> docker ps
-CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS        PORTS                                     NAMES
-b720d8b8d7d7   nginx:1.30   "/docker-entrypoint.…"   2 seconds ago   Up 1 second   0.0.0.0:3000->80/tcp, [::]:3000->80/tcp   web
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS        PORTS                                     NAMES
+b720d8b8d7d7   isolation-demo   "/docker-entrypoint.…"   2 seconds ago   Up 1 second   0.0.0.0:3000->80/tcp, [::]:3000->80/tcp   web
 ```
 
 Since you have published its main port, you should also be able to access this
@@ -632,16 +696,9 @@ your browser:
 
 ![Docker nginx](./images/docker-nginx.png)
 
-Now let's modify this file to see what happens. Of course, Docker images are
-minimal, so you don't even have a text editor installed by default. Install your
-favorite command line editor:
-
-```bash
-root@b720d8b8d7d7:/# apt update
-root@b720d8b8d7d7:/# apt install -y nano  # or vim
-```
-
-Now open the `index.html` file:
+Now let's modify this file to see what happens. Docker images are minimal, so the
+official `nginx` image does not even have a text editor, but you added some to
+the `isolation-demo` image. Open the `index.html` file with your favorite one:
 
 ```bash
 root@b720d8b8d7d7:/# nano /usr/share/nginx/html/index.html  # or vim
@@ -720,10 +777,10 @@ Yay! The modified welcome message is still there. This is because the thin
 writable layer of the container is preserved when the container is stopped, so
 your changes are still there.
 
-Run a second container named `web2` based on the same official `nginx` image:
+Run a second container named `web2` based on the same image:
 
 ```bash
-$> docker run -d --name web2 -p 3001:80 nginx:1.30
+$> docker run -d --name web2 -p 3001:80 isolation-demo
 ```
 
 You should have two containers running, one exposed on port 3000 and the other
@@ -731,9 +788,9 @@ on port 3001:
 
 ```bash
 $> docker ps
-CONTAINER ID   IMAGE        COMMAND                  CREATED          STATUS         PORTS                                     NAMES
-d85ff1b3ecf4   nginx:1.30   "/docker-entrypoint.…"   2 minutes ago    Up 2 minutes   0.0.0.0:3001->80/tcp, [::]:3001->80/tcp   web2
-b720d8b8d7d7   nginx:1.30   "/docker-entrypoint.…"   49 minutes ago   Up 3 minutes   0.0.0.0:3000->80/tcp, [::]:3000->80/tcp   web
+CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS         PORTS                                     NAMES
+d85ff1b3ecf4   isolation-demo   "/docker-entrypoint.…"   2 minutes ago    Up 2 minutes   0.0.0.0:3001->80/tcp, [::]:3001->80/tcp   web2
+b720d8b8d7d7   isolation-demo   "/docker-entrypoint.…"   49 minutes ago   Up 3 minutes   0.0.0.0:3000->80/tcp, [::]:3000->80/tcp   web
 ```
 
 Now visit both [http://localhost:3000](http://localhost:3000) and
@@ -779,7 +836,7 @@ Now you haven't just stopped the containers, you have also removed them. Re-run
 the `web` container with the same command as before:
 
 ```bash
-$> docker run -d --name web -p 3000:80 nginx:1.30
+$> docker run -d --name web -p 3000:80 isolation-demo
 ```
 
 Visit [http://localhost:3000](http://localhost:3000) in your browser again:
@@ -819,12 +876,13 @@ This works, and is the basis of how Docker images are built with Dockerfiles as
 you've previously seen. It is a good way to persist:
 
 - The code of an application that you intend to containerize (e.g. the code of
-  the FibScale application you copied with a `COPY` instruction in the
+  the Brewscale application you copied with a `COPY` instruction in the
   Dockerfile).
-- Dependencies required by that application (e.g. the Ruby gems that you
-  installed for the FibScale application with the `bundle install` command).
+- Dependencies required by that application (e.g. the libraries that Maven
+  downloaded when you built Brewscale with the `mvn package` command).
 - System packages and libraries required by that application (e.g. the base
-  Ubuntu image and any additional packages you might install with `apt`).
+  Ubuntu image and any additional packages you might install with `apt`, such as
+  the tools of the `isolation-demo` image).
 
 All of these are things that you want to bake into Docker images so that new
 containers can be started from those images with the basics already in place.
@@ -892,14 +950,13 @@ $> ls
 index.html
 ```
 
-Now run a new `web` container
-Now run a new container from the official `nginx` image, this time using the
+Now run a new `web` container from the `isolation-demo` image, this time using the
 `-v` (or `--volume`) option to create a bind mount that mounts the current
 directory from the host machine into the container at the path
 `/usr/share/nginx/html`, where nginx serves its static files from:
 
 ```bash
-$> docker run -d --name web -p 3000:80 -v "$PWD:/usr/share/nginx/html" nginx:1.30
+$> docker run -d --name web -p 3000:80 -v "$PWD:/usr/share/nginx/html" isolation-demo
 ```
 
 The new `-v` (or `--volume`) option creates a **bind mount** from the current
@@ -908,8 +965,9 @@ the container (expressed as `<host-path>:<container-path>`).
 
 {% note type: more %}
 
-The `$PWD` environment variable, meaning **p**rint **w**orking **d**irectory,
-contains the absolute path of the current directory on a Unix system.
+The `$PWD` environment variable, named after the `pwd` command (**p**rint
+**w**orking **d**irectory), contains the absolute path of the current directory
+on a Unix system.
 
 {% endnote %}
 
@@ -929,13 +987,7 @@ $> docker exec -it web /bin/bash
 ```
 
 Your prompt should have changed to reflect that you are now inside the
-container. Install your favorite command line editor again (remember, this is a
-brand new container):
-
-```bash
-root@556448e19250:/# apt update
-root@556448e19250:/# apt install -y nano  # or vim
-```
+container.
 
 Edit the `index.html` file in the container:
 
@@ -1081,7 +1133,7 @@ CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
 
 {% note type: tip %}
 
-You might see container from previous Docker experiments in the list, but the
+You might see containers from previous Docker experiments in the list, but the
 `web` container you just removed should no longer be there.
 
 {% endnote %}
@@ -1096,7 +1148,7 @@ Re-run the `web` container with the same command as before, including the bind
 mount:
 
 ```bash
-$> docker run -d --name web -p 3000:80 -v "$PWD:/usr/share/nginx/html" nginx:1.30
+$> docker run -d --name web -p 3000:80 -v "$PWD:/usr/share/nginx/html" isolation-demo
 ```
 
 Visit [http://localhost:3000](http://localhost:3000) in your browser again. You
@@ -1117,6 +1169,223 @@ layer, but with the same bind mount, the data in the bind mount directory is
 still there and accessible from the new container, since it exists on your host
 machine, independent of the container's lifecycle.
 
+Stop and remove the `web` container one last time before moving on:
+
+```bash
+$> docker rm -f web
+web
+```
+
+### Using volumes
+
+A bind mount ties your container to a directory of the host machine, which you
+have to choose and look after. A [Docker volume][docker-volumes] is also stored
+outside of the container, but **Docker manages it for you**: you only give it a
+name.
+
+Create a volume named `web-data`:
+
+```bash
+$> docker volume create web-data
+web-data
+```
+
+You can list the volumes on your machine with `docker volume ls`:
+
+```bash
+$> docker volume ls
+DRIVER    VOLUME NAME
+local     web-data
+...
+```
+
+{% note type: tip %}
+
+You might see other volumes in the list, including some with a long hash for a
+name. Some images, like those of databases, ask Docker to create a volume
+whenever you run them without giving them one.
+
+{% endnote %}
+
+Run a new `web` container, and mount the volume where nginx serves its static
+files from:
+
+```bash
+$> docker run -d --name web -p 3000:80 -v web-data:/usr/share/nginx/html isolation-demo
+```
+
+It is the same `-v` (or `--volume`) option as before, but with the name of a
+volume instead of a path on the host machine (`<volume-name>:<container-path>`).
+
+{% note type: more %}
+
+You did not have to create the volume first. If there is no volume with that
+name, `docker run` creates it.
+
+{% endnote %}
+
+Visit [http://localhost:3000](http://localhost:3000) in your browser:
+
+![Docker nginx](./images/docker-nginx.png)
+
+This is nginx's default welcome page, yet you have not put any file in the
+volume. When you mount an **empty volume** in a container, Docker first **copies
+the image's files into it**: here, those in the `/usr/share/nginx/html`
+directory.
+
+{% note type: more %}
+
+Docker does not do this for bind mounts. If you mount an empty directory of your
+machine, the container sees an empty directory, and nginx has no page to serve:
+it responds with a `403 Forbidden` error.
+
+{% endnote %}
+
+Run a shell session inside the running `web` container, and edit the
+`index.html` file:
+
+```bash
+$> docker exec -it web /bin/bash
+root@8d1f6a3c27be:/# nano /usr/share/nginx/html/index.html  # or vim
+```
+
+Modify this line:
+
+```html
+<h1>Welcome to nginx!</h1>
+```
+
+To this:
+
+```html
+<h1>Welcome to nginx in a volume!</h1>
+```
+
+Exit the container:
+
+```bash
+root@8d1f6a3c27be:/# exit
+```
+
+Visit [http://localhost:3000](http://localhost:3000) in your browser again. You
+should see the updated welcome message:
+
+![Docker nginx volume modified](./images/docker-nginx-volume-modified-placeholder.svg)
+
+Now stop and remove the `web` container, then run a new one with the same volume:
+
+```bash
+$> docker rm -f web
+web
+
+$> docker run -d --name web -p 3000:80 -v web-data:/usr/share/nginx/html isolation-demo
+```
+
+Visit [http://localhost:3000](http://localhost:3000) in your browser again. You
+should still see the modified welcome message:
+
+![Docker nginx volume modified](./images/docker-nginx-volume-modified-placeholder.svg)
+
+The thin writable layer of the first container was deleted with it, but the
+volume was not. **A volume exists independently of the containers that use it.**
+
+#### Where is the data?
+
+Inspect the volume:
+
+```bash
+$> docker volume inspect web-data
+[
+    {
+        "CreatedAt": "2026-12-07T10:07:00Z",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/web-data/_data",
+        "Name": "web-data",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+```
+
+The `Mountpoint` is the directory where Docker stores the data of the volume. On
+a Linux server, it is a directory of the server, which only `root` can access. On
+macOS or Windows, you will not find it on your machine: it is in the virtual
+machine in which Docker Desktop runs your containers.
+
+You do not need to go there yourself. You can see the files of a volume in the
+**Volumes** section of Docker Desktop:
+
+![The files of the web-data volume in Docker Desktop](./images/docker-desktop-volume-placeholder.svg)
+
+#### Remove a volume
+
+Docker refuses to remove a volume as long as a container uses it:
+
+```bash
+$> docker volume rm web-data
+Error response from daemon: remove web-data: volume is in use - [8d1f6a3c27be...]
+```
+
+Remove the container first, then the volume:
+
+```bash
+$> docker rm -f web
+web
+
+$> docker volume rm web-data
+web-data
+```
+
+{% callout type: warning %}
+
+Removing a volume permanently deletes the data in it. Docker does not ask for
+confirmation.
+
+{% endcallout %}
+
+### Bind mount or volume?
+
+Both keep data outside of the container, so that it is still there when you
+replace the container with a new one:
+
+|                        | Bind mount                                          | Volume                                               |
+| :--------------------- | :-------------------------------------------------- | :--------------------------------------------------- |
+| **Where is the data?** | In a directory of the host machine that you choose  | In a place managed by Docker                         |
+| **`-v` option**        | `-v <host-path>:<container-path>`                   | `-v <volume-name>:<container-path>`                  |
+| **Use it for**         | Files that you edit yourself, such as configuration | Data that the application writes, such as a database |
+| **You have used it**   | To give its `locustfile.py` to [Locust][locust-run] | In this demonstration                                |
+
+You have already run a database in a container: the `guessit-db` container, when
+you [ran PostgreSQL with Docker Desktop][guessit-docker] on your computer. You
+were told not to delete that container, or you would lose your database with it.
+With a named volume, you could have deleted it and run a new one with the same
+data.
+
+{% note type: more %}
+
+The documentation of an image says where to mount a volume. For the `postgres`
+image, it is in the [`PGDATA` section of its page on the Docker
+Hub][hub-postgres-pgdata]. Starting with version 18, it is `/var/lib/postgresql`:
+
+```bash
+$> docker run -d --name db -e POSTGRES_PASSWORD=changeme -v db-data:/var/lib/postgresql postgres:18
+```
+
+{% endnote %}
+
+## Conclusion
+
+The processes of a container are isolated from the rest of the machine, and you
+choose what to open:
+
+- **Network**: nothing outside of Docker can connect to a container, unless you
+  **publish a port**. Containers can communicate with each other if they are in
+  the same **network**, and on a network you create, they can find each other by
+  name.
+- **Files**: a container has its own files, which are deleted with it. To keep
+  data, store it outside of the container, in a **bind mount** or a **volume**.
+
 [caddy]: https://caddyserver.com
 [docker-bind-mounts]: https://docs.docker.com/engine/storage/bind-mounts/
 [docker-bridge-network]: https://docs.docker.com/engine/network/drivers/bridge/
@@ -1126,6 +1395,10 @@ machine, independent of the container's lifecycle.
 [docker-networking]: https://docs.docker.com/engine/network/
 [docker-none-network]: https://docs.docker.com/engine/network/drivers/none/
 [docker-volumes]: https://docs.docker.com/engine/storage/volumes/
+
+[guessit-docker]: {% link chapters/205-guessit/exercise.md %}#run-postgresql-with-docker-desktop
+[hub-postgres-pgdata]: https://hub.docker.com/_/postgres#pgdata
+[locust-run]: {% link chapters/512-brewscale-deployment/exercise.md %}#run-locust-with-docker-desktop
 [nginx-include]: https://nginx.org/en/docs/ngx_core_module.html#include
 [nginx-index]: https://nginx.org/en/docs/http/ngx_http_index_module.html
 [nginx-root]: https://nginx.org/en/docs/http/ngx_http_core_module.html#root

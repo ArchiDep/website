@@ -372,7 +372,7 @@ evaluation. It also indicates what you do not need to remember by heart.
     to manage Docker networks.
   - The commands or options to manage Docker Bind Mounts and Volumes.
 
-- [Docker Compose](https://archidep.ch/course/704-docker-compose/)
+- [Docker Compose](https://archidep.ch/course/705-docker-compose/)
 
   You must know:
   - The Docker philosophy.
@@ -456,11 +456,11 @@ you put in practice during the following exercises:
 You must understand how to containerize various applications with Docker and
 define a portable, easily deployable architecture with Docker Compose.
 
-- [Containerize a web application using Docker](https://archidep.ch/course/702-docker-fibscale/)
-  [:classical_building: (local architecture)](https://archidep.ch/course/702-docker-fibscale/#classical_building-local-architecture)
-  [:classical_building: (server architecture)](https://archidep.ch/course/702-docker-fibscale/#classical_building-server-architecture)
-- [Deploy a PHP application with Docker Compose](https://archidep.ch/course/705-docker-compose-deployment/)
-  [:classical_building: (architecture)](https://archidep.ch/course/705-docker-compose-deployment/#classical_building-architecture)
+- [Containerize a web application using Docker](https://archidep.ch/course/702-docker-brewscale/)
+  [:classical_building: (local architecture)](https://archidep.ch/course/702-docker-brewscale/#classical_building-local-architecture)
+  [:classical_building: (server architecture)](https://archidep.ch/course/702-docker-brewscale/#classical_building-server-architecture)
+- [Deploy a PHP application with Docker Compose](https://archidep.ch/course/706-docker-compose-deployment/)
+  [:classical_building: (architecture)](https://archidep.ch/course/706-docker-compose-deployment/#classical_building-architecture)
 
 You must understand how to deploy various applications to a cloud platform with
 the Platform-as-a-Service (PaaS) service model, which you put in practice during

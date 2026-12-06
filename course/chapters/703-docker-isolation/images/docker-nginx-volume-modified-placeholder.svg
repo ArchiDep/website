@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1312 752" width="1312" height="752">
+  <title>Placeholder: Browser at localhost:3000, "Welcome to nginx in a volume!"</title>
+  <rect x="4" y="4" width="1304" height="744" rx="12" fill="#f4f4f4" stroke="#999" stroke-width="4" stroke-dasharray="16 12"/>
+  <line x1="4" y1="4" x2="1308" y2="748" stroke="#ddd" stroke-width="2"/>
+  <line x1="1308" y1="4" x2="4" y2="748" stroke="#ddd" stroke-width="2"/>
+  <text x="656" y="366" font-family="'PT Sans', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#666" text-anchor="middle">Placeholder</text>
+  <text x="656" y="416" font-family="'PT Sans', Helvetica, Arial, sans-serif" font-size="24" fill="#666" text-anchor="middle">Browser at localhost:3000, "Welcome to nginx in a volume!"</text>
+</svg>

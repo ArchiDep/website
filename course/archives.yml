@@ -48,3 +48,6 @@
   # named after the application it deploys. 2025 deployed FibScale, which
   # Brewscale replaced.
   /course/515-fibscale-deployment/: /course/512-brewscale-deployment/
+  # "Containerize a web application using Docker" is named after the same
+  # application, for the same reason.
+  /course/802-docker-fibscale/: /course/702-docker-brewscale/

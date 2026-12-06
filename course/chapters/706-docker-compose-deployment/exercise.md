@@ -28,7 +28,7 @@ This exercise begins on your local machine.
 
 You need to have [Docker Desktop][docker-desktop] installed, which you should if
 you have performed the [previous Docker exercise]({% link
-chapters/702-docker-fibscale/exercise.md %}).
+chapters/702-docker-brewscale/exercise.md %}).
 
 You need an up-to-date PHP todolist. Move to your PHP todolist repository **on
 your local machine**:
@@ -429,7 +429,7 @@ and not a popular tool like MySQL.
 
 You will therefore create a Dockerfile to create a Docker image for the PHP
 todolist, much like you did in the [previous Docker exercise]({% link
-chapters/702-docker-fibscale/exercise.md %}).
+chapters/702-docker-brewscale/exercise.md %}).
 
 {% note type: more %}
 
@@ -699,7 +699,7 @@ The reverse proxy needs to **listen on a port**, e.g. `80`, the default HTTP
 port, or maybe a custom port for local testing. It already listens on a port
 inside the container, but you will need to **publish the port** on your host,
 much like you did during the [previous Docker exercise]({% link
-chapters/702-docker-fibscale/exercise.md %}#map-your-containers-ports).
+chapters/702-docker-brewscale/exercise.md %}#map-your-containers-ports).
 
 The reverse proxy must **proxy requests to the application** service. You know
 how to do this from the [FPM exercise]({% link
@@ -1205,7 +1205,7 @@ your server.
 ### :question: Make sure Docker works on your cloud server
 
 You should already have [installed Docker on your cloud server during the
-previous exercise]({% link chapters/702-docker-fibscale/exercise.md
+previous exercise]({% link chapters/702-docker-brewscale/exercise.md
 %}#install-docker-on-the-server). You can run `sudo docker run hello-world` to
 check everything works. You should see the "Hello from Docker!" message without
 error.
@@ -1596,7 +1596,7 @@ volumes:
 ### :space_invader: Docker is so cool! I want more!
 
 You can read the [Docker documentation][docker-docs] or about [going further
-with Docker]({% link chapters/704-docker-compose/subject.md %}#going-further).
+with Docker]({% link chapters/705-docker-compose/subject.md %}#going-further).
 
 Want a challenge? Containerize an app of yours. On your own. Off you go!
 

@@ -26,18 +26,19 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
   # the reverse proxy deployment of that application, which 2025 named after
   # PHP-FPM, took the Revolutionary Product's number; and the Revolutionary
   # Product traded the number it was given then with FibScale's, whose exercise
-  # is now named after Brewscale, the application that replaced it; and the
-  # Docker Deployment and Managed Deployment sections traded their numbers. Every
-  # other page is still published at the path 2025 knew it by.
+  # is now named after Brewscale, the application that replaced it, as is the
+  # exercise that containerizes it; and the Docker Deployment and Managed
+  # Deployment sections traded their numbers. Every other page is still published
+  # at the path 2025 knew it by.
   @shell_scripting {:cheatsheet, "shell-scripting"}
   @path_in_2025 %{
     "/course/701-docker/" => "/course/801-docker/",
     "/course/701-docker/slides/" => "/course/801-docker/slides/",
-    "/course/702-docker-fibscale/" => "/course/802-docker-fibscale/",
+    "/course/702-docker-brewscale/" => "/course/802-docker-fibscale/",
     "/course/703-docker-isolation/" => "/course/803-docker-isolation/",
-    "/course/704-docker-compose/" => "/course/804-docker-compose/",
-    "/course/704-docker-compose/slides/" => "/course/804-docker-compose/slides/",
-    "/course/705-docker-compose-deployment/" => "/course/805-docker-compose-deployment/",
+    "/course/705-docker-compose/" => "/course/804-docker-compose/",
+    "/course/705-docker-compose/slides/" => "/course/804-docker-compose/slides/",
+    "/course/706-docker-compose-deployment/" => "/course/805-docker-compose-deployment/",
     "/course/801-paas/" => "/course/701-paas/",
     "/course/802-github-pages-deployment/" => "/course/702-github-pages-deployment/",
     "/course/803-netlify-static-deployment/" => "/course/703-netlify-static-deployment/",
@@ -80,6 +81,7 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
   @tls_subject "/course/513-tls/"
   @process_management_slides "/course/505-linux-process-management/slides/"
   @git_hooks_slides "/course/601-git-hooks/slides/"
+  @container_isolation "/course/704-container-isolation/"
 
   describe "mapping/0" do
     test "answers for every page every edition published, with the page that succeeded it" do
@@ -192,7 +194,8 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
   # among them, right after the command line pages, rather than among the
   # cheatsheets where the course holds it now. "Collaborating with Git" and "TLS"
   # were only decks in 2025, so their subjects are not among them, and "Process
-  # Management on Linux" and "Git Hooks" had no deck, so neither are those.
+  # Management on Linux" and "Git Hooks" had no deck, so neither are those, nor is
+  # "Explore container isolation", which did not exist.
   defp pages_of_2025 do
     {command_line, rest} =
       current_pages()
@@ -202,7 +205,8 @@ defmodule ArchiDep.CourseSite.ArchivesTest do
               @collaborating_subject,
               @tls_subject,
               @process_management_slides,
-              @git_hooks_slides
+              @git_hooks_slides,
+              @container_isolation
             ])
       )
       |> Enum.split_while(&command_line_page?/1)
