@@ -1386,7 +1386,39 @@ choose what to open:
 - **Files**: a container has its own files, which are deleted with it. To keep
   data, store it outside of the container, in a **bind mount** or a **volume**.
 
+## Appendix: dev containers are not a sandbox
+
+A [dev container][dev-containers] is a container you develop in. A file in the
+project describes the image and the tools to install in it, and an editor such as
+Visual Studio Code opens the project inside the container. Everyone who works on
+the project gets the same environment, without installing anything but Docker and
+the editor.
+
+It is tempting to conclude that a dev container also protects your computer from
+the code you run in it: a library you do not know, or an AI agent. But a container
+is only as isolated as you leave it, and **to make a dev container convenient,
+the editor opens it for you**. This is what Visual Studio Code does by default:
+
+- **Your files**: when you open a project of your computer in a dev container, its
+  directory is a bind mount. Code in the container can modify or delete your real
+  files, including a script that you later run outside of the container.
+- **Your identity**: Visual Studio Code [shares your Git
+  credentials][dev-containers-git] with the container, as well as your [SSH
+  agent][ssh-agent] if you are running one. Code in the container cannot read your
+  private key, but it can use it to push to your repositories or to connect to
+  your server.
+- **Your editor**: part of Visual Studio Code runs in the container, and it can
+  send commands to the part that runs on your computer. Security researchers have
+  shown that a malicious extension in the container can use this to [open a
+  terminal on your computer and run commands in it][dev-containers-escape].
+
+Use dev containers to have the same environment as the rest of your team, not to
+run code that you do not trust.
+
 [caddy]: https://caddyserver.com
+[dev-containers]: https://containers.dev
+[dev-containers-escape]: https://blog.theredguild.org/leveraging-vscode-internals-to-escape-containers/
+[dev-containers-git]: https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials
 [docker-bind-mounts]: https://docs.docker.com/engine/storage/bind-mounts/
 [docker-bridge-network]: https://docs.docker.com/engine/network/drivers/bridge/
 [docker-host-network]: https://docs.docker.com/engine/network/drivers/host/
@@ -1402,4 +1434,5 @@ choose what to open:
 [nginx-include]: https://nginx.org/en/docs/ngx_core_module.html#include
 [nginx-index]: https://nginx.org/en/docs/http/ngx_http_index_module.html
 [nginx-root]: https://nginx.org/en/docs/http/ngx_http_core_module.html#root
+[ssh-agent]: {% link chapters/104-hello-ssh/exercise.md %}#ssh-agent
 [traefik]: https://traefik.io
