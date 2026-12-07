@@ -7,10 +7,12 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventory do
   has been set up, and the student's own user of one that has not, since the
   application user only exists once setup has created it.
 
-  Each host also has the student's username and email, and whether the server
-  has been set up, as `archidep_student_username`, `archidep_student_email` and
-  `archidep_server_set_up`, for playbooks that act on the set-up servers only or
-  label what they do with the student's identity. The strings are written as
+  Each host also has the student's name, username, email and domain, as
+  `archidep_student_name`, `archidep_student_username`, `archidep_student_email`
+  and `archidep_student_domain`, and whether the server has been set up, as
+  `archidep_server_set_up`. They are for playbooks and scripts that act on the
+  set-up servers only, label what they do with the student's identity, or reach
+  what the student deployed under their subdomain. The strings are written as
   JSON strings, which YAML reads as quoted strings, so that no value can break
   the file.
   """
@@ -62,8 +64,10 @@ defmodule ArchiDepWeb.Admin.Classes.Export.AnsibleInventory do
           ] ++
             port(server.ssh_port) ++
             [
+              "          archidep_student_name: #{Jason.encode!(student.name)}",
               "          archidep_student_username: #{Jason.encode!(student.username)}",
               "          archidep_student_email: #{Jason.encode!(student.email)}",
+              "          archidep_student_domain: #{Jason.encode!(student.domain)}",
               "          archidep_server_set_up: #{ServerView.set_up?(server)}"
             ]
         end)
