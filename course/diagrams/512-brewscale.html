@@ -20,6 +20,8 @@ svg.diagram .edge text { font-size: 14px; fill: #000; text-anchor: middle; paint
 svg.diagram .edge text.beside { text-anchor: end; }
 svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
 svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
+svg.diagram .group rect { fill: #edf5fd; stroke: #6aa5dc; stroke-width: 1.25; }
+svg.diagram .group text { font-size: 15px; font-weight: 700; fill: #2368a8; }
 svg.diagram .marker-comm { fill: #000; }
 svg.diagram .marker-control { fill: #fff; stroke: #000; stroke-width: 1.25; }
 svg.diagram .legend .frame { fill: none; stroke: #999; stroke-dasharray: 2 2; }
@@ -241,6 +243,10 @@ animation: diagram-fade-in 0.3s ease-out var(--launch) both;
 }
 svg.diagram :is(.spawn, .child).visible .socket {
 animation: diagram-fade-in 0.3s ease-out calc(var(--launch) + 0.4s) both;
+}
+/* A container's badge arrives with the box it sits on. */
+svg.diagram :is(.spawn, .child).visible &gt; .badge {
+animation: diagram-fade-in 0.3s ease-out var(--launch) both;
 }
 /* A process working while its step is the current one: its box brightens
 three times while a cog turns in its top right corner, then both settle,
@@ -563,6 +569,10 @@ break-inside: avoid;
 <marker id="diagram-512-brewscale-arrow-control" viewBox="-1 -1 14 10" refX="12" refY="4" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
 <path class="marker-control" d="M0,0 L12,4 L0,8 z"/>
 </marker>
+<symbol id="diagram-512-brewscale-badge-container" viewBox="0 0 26 20">
+<rect x="1" y="1" width="24" height="18" rx="2" fill="#2496ed" stroke="#1569b3" stroke-width="1"/>
+<path d="M6.5,5 V15 M11,5 V15 M15.5,5 V15 M20,5 V15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+</symbol>
 </defs><g class="fragment teardown" data-fragment-index="43"/><g class="fragment teardown" data-fragment-index="42"/><g class="fragment teardown" data-fragment-index="42"/><g class="fragment teardown" data-fragment-index="42"/><g class="fragment teardown" data-fragment-index="42"/><g class="fragment teardown" data-fragment-index="38"/><g class="fragment teardown" data-fragment-index="34"/><g class="fragment teardown" data-fragment-index="30"/><g class="fragment teardown" data-fragment-index="25"/><g class="fragment teardown" data-fragment-index="24"/><g class="fragment teardown" data-fragment-index="23"/><g class="fragment teardown" data-fragment-index="23"/><g class="fragment teardown" data-fragment-index="20"/><g class="fragment teardown" data-fragment-index="17"/><g class="fragment teardown" data-fragment-index="11"/><g class="fragment teardown" data-fragment-index="10"/><g class="fragment teardown" data-fragment-index="9"/>
 <g id="diagram-512-brewscale-lane-computer" class="lane"><text class="lane-heading" x="200" y="58">Your Computer</text></g>
 <g id="diagram-512-brewscale-lane-server" class="lane"><text class="lane-heading" x="1050" y="58">Server</text></g>

@@ -99,6 +99,39 @@ describe('sync', () => {
       )
     );
   });
+
+  it('copies an optional part only into a drawing that has it', () => {
+    const shared =
+      '<svg xmlns="http://www.w3.org/2000/svg">' +
+      '<g id="legend"><text>Legend</text></g>' +
+      '<g id="legend-extra" data-optional="true"><text>Extra</text></g>' +
+      '</svg>';
+    const without =
+      '<svg xmlns="http://www.w3.org/2000/svg">' +
+      '<g id="legend"/>' +
+      '</svg>';
+    const withIt =
+      '<svg xmlns="http://www.w3.org/2000/svg">' +
+      '<g id="legend"/>' +
+      '<g id="legend-extra" transform="translate(1 2)"/>' +
+      '</svg>';
+
+    assert.deepEqual(
+      [
+        sync(without, shared, 'valve.svg', 'shared.svg'),
+        sync(withIt, shared, 'tap.svg', 'shared.svg')
+      ],
+      [
+        '<svg xmlns="http://www.w3.org/2000/svg">' +
+          '<g id="legend"><text>Legend</text></g>' +
+          '</svg>\n',
+        '<svg xmlns="http://www.w3.org/2000/svg">' +
+          '<g id="legend"><text>Legend</text></g>' +
+          '<g id="legend-extra" transform="translate(1 2)"><text>Extra</text></g>' +
+          '</svg>\n'
+      ]
+    );
+  });
 });
 
 describe('generate', () => {

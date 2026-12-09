@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="20 280 332 214" width="332" height="214">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="20 280 332 306" width="332" height="306">
   <title>What every architecture diagram shares: its look, its arrowheads and its legend</title>
   <!-- The one place these are edited. "npm run diagrams" copies the contents of
-       the three elements below into every diagram, which keeps the position of
-       its own legend. -->
+       the elements below that have an id into every diagram, which keeps the
+       position of its own legend; the one marked data-optional only into the
+       diagrams that have it. -->
   <style id="diagram-styles">
     svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
     svg.diagram .lane-heading { font-size: 24px; font-weight: 700; fill: #000; text-anchor: middle; }
@@ -20,6 +21,8 @@
     svg.diagram .edge text.beside { text-anchor: end; }
     svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
     svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
+    svg.diagram .group rect { fill: #edf5fd; stroke: #6aa5dc; stroke-width: 1.25; }
+    svg.diagram .group text { font-size: 15px; font-weight: 700; fill: #2368a8; }
     svg.diagram .marker-comm { fill: #000; }
     svg.diagram .marker-control { fill: #fff; stroke: #000; stroke-width: 1.25; }
     svg.diagram .legend .frame { fill: none; stroke: #999; stroke-dasharray: 2 2; }
@@ -33,6 +36,12 @@
     <marker id="arrow-control" viewBox="-1 -1 14 10" refX="12" refY="4" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
       <path class="marker-control" d="M0,0 L12,4 L0,8 z"/>
     </marker>
+    <!-- Coloured here rather than by the styles, which do not reach the
+         copies of it that a page's <use> elements show. -->
+    <symbol id="badge-container" viewBox="0 0 26 20">
+      <rect x="1" y="1" width="24" height="18" rx="2" fill="#2496ed" stroke="#1569b3" stroke-width="1"/>
+      <path d="M6.5,5 V15 M11,5 V15 M15.5,5 V15 M20,5 V15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
   </defs>
 
   <g id="legend" class="legend">
@@ -51,5 +60,18 @@
     <text class="entry" x="147" y="465">Listening Port</text>
     <g class="process"><rect x="304" y="452" width="22" height="18" rx="3"/></g>
     <g class="socket"><path d="M304,457 L291,448 M304,465 L291,474"/></g>
+  </g>
+
+  <!-- Only the diagrams that draw containers carry this part of the legend,
+       placed with the same transform as the legend, which it continues. -->
+  <g id="legend-docker" class="legend" data-optional="true">
+    <rect class="frame" x="32" y="482" width="308" height="92"/>
+    <g class="process">
+      <rect x="82" y="494" width="206" height="31" rx="6"/>
+      <text class="label" x="185" y="515">Containerized Process</text>
+      <use class="badge" href="#badge-container" x="274" y="513" width="26" height="20"/>
+    </g>
+    <text class="entry" x="147" y="557">Docker Network</text>
+    <g class="group"><rect x="157" y="543" width="165" height="20" rx="8"/></g>
   </g>
 </svg>

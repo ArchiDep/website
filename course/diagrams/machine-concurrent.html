@@ -416,6 +416,10 @@ animation: diagram-fade-in 0.3s ease-out var(--launch) both;
 svg.diagram :is(.spawn, .child).visible .socket {
 animation: diagram-fade-in 0.3s ease-out calc(var(--launch) + 0.4s) both;
 }
+/* A container's badge arrives with the box it sits on. */
+svg.diagram :is(.spawn, .child).visible &gt; .badge {
+animation: diagram-fade-in 0.3s ease-out var(--launch) both;
+}
 /* A process working while its step is the current one: its box brightens
 three times while a cog turns in its top right corner, then both settle,
 the cog slowing to a stop as the last pulse ends. A still cog means

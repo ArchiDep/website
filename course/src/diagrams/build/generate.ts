@@ -34,7 +34,9 @@ export function sharedFileOf(family: string | null): string {
  * parts are the elements of the shared file's root that have an id, such as
  * the look, the arrowheads and the legend of the architecture diagrams. Only
  * their contents are replaced: where the legend sits, given by its own
- * `transform`, is the diagram's.
+ * `transform`, is the diagram's. A part marked `data-optional` is copied only
+ * into the diagrams that have it, such as the legend of what only some of them
+ * draw.
  */
 export function sync(
   source: string,
@@ -51,7 +53,9 @@ export function sync(
   for (const from of parts) {
     const id = from.getAttribute('id') ?? '';
     const to = doc.getElementById(id);
-    if (to === null) {
+    if (to === null && from.hasAttribute('data-optional')) {
+      continue;
+    } else if (to === null) {
       throw new Error(
         `${file}: there is no element with the id "${id}", which ${sharedFile} shares`
       );
