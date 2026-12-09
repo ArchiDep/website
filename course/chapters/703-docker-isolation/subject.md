@@ -397,18 +397,11 @@ each address is the subnet, since IPv4 addresses have 32 bits. This means that:
 | `nc-server` | `172.18.0.2` | 16 bits | `/16` | `172.18.X.Y` |
 | `nc-client` | `172.19.0.2` | 16 bits | `/16` | `172.19.X.Y` |
 
-This is what the architecture now looks like:
+This is what the architecture now looks like. Step through the diagram to follow
+the demonstration: the two containers started on their networks, then netcat's
+connection attempt, which Docker blocks.
 
-![Diagram](./images/nc-isolated-architecture.png)
-
-<div class="flex items-center gap-2">
-  <a href="./images/nc-isolated-architecture.pdf" download="Docker Netcat Isolated Architecture" class="tooltip" data-tip="Download PDF">
-    {%- include icons/document-arrow-down.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-  <a href="./images/nc-isolated-architecture.png" download="Docker Netcat Isolated Architecture" class="tooltip" data-tip="Download PNG">
-    {%- include icons/photo.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-</div>
+{% include diagrams/703-nc-isolated.html %}
 
 Both containers are in different subnets, one for each Docker network. That
 alone would not stop them from communicating: going from one subnet to another is

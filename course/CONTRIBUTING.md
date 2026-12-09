@@ -869,6 +869,12 @@ npm run --workspace course check:captions -- 407-tcp
 
 The caption of the fully drawn diagram is not stepped from, and may be longer.
 
+**A caption says what happens, never how it is drawn.** The drawing already
+shows where a box sits, that it is stacked in front of another, or that a line
+stops at a cross: a caption that says so repeats it and takes a line from what
+the drawing cannot show, such as the relation it stands for. Write "Bash starts
+netcat, its child process", not "netcat, in front of Bash".
+
 A drawing that does not look like an architecture diagram belongs to a
 **family** of its own, named by the `data-family` attribute of its root, such as
 the machine drawn in "How a computer works": its shared parts are copied from

@@ -58,8 +58,8 @@ export default diagram({
       child('node-server-bash', 'edge-dockerd-server-bash', { after: ARRIVED })
     ),
     step(
-      'You type <code>nc -l 3000</code>: Bash starts netcat in the container, ' +
-        'in front of it, listening on port 3000.',
+      'You type <code>nc -l 3000</code>: Bash starts netcat, its child process, ' +
+        'in the container, listening on port 3000.',
       spawned('node-server-nc', { shell: 'node-shell-1' })
     ),
     step(
