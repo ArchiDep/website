@@ -358,9 +358,9 @@ export default diagram({
     // A laptop
     step(
       'On a laptop, init asks the kernel to copy the desktop from storage, ' +
-        'and run it: the GUI, several programs drawn as one. From now on, the ' +
-        'processor fetching instructions from memory is no longer shown, but ' +
-        'it still happens whenever the cog turns.',
+        'and run it: the GUI, several programs drawn as one. From now on, ' +
+        'fetching instructions is not shown, but happens whenever the cog ' +
+        'turns.',
       works(),
       ...starts('desktop'),
       COPYING

@@ -94,8 +94,7 @@ export default diagram({
     ),
     step(
       'You start the <code>revprod-landing</code> service: systemd starts the ' +
-        'landing page, as the <code>revprod-landing</code> user. The landing ' +
-        'page listens on port 4300, on the loopback address only. You enable ' +
+        'landing page on port 4300 of the loopback address only. You enable ' +
         'Revprod’s nginx configuration, and reload nginx.',
       child('node-landing', 'edge-systemd-landing')
     ),

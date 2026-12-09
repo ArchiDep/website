@@ -38,12 +38,10 @@ export default diagram({
       'else. systemd, the init process, started all three when the server ' +
       'booted.',
     start:
-      'systemd, the init process, started nginx, the landing page and the ' +
-      'backend when the server booted. nginx listens on port 80. The landing ' +
-      'page listens on port 4300 and the backend on port 4301, both on the ' +
-      'loopback address only. Your wildcard DNS record, <code>*.jde</code>, ' +
-      'points <code>revprod.jde.archidep2.ch</code> to your server’s public ' +
-      'IP address.'
+      'systemd started nginx on port 80, and the landing page and the backend ' +
+      'on ports 4300 and 4301 of the loopback address only. Your wildcard DNS ' +
+      'record, <code>*.jde</code>, points ' +
+      '<code>revprod.jde.archidep2.ch</code> to your server.'
   },
   steps: [
     step('Someone opens a browser on their computer.', show('node-browser')),

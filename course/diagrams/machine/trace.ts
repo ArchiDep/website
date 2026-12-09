@@ -530,8 +530,7 @@ export function trace(
           const zeroWire = zero ? ['wire-zero'] : [];
           if (pace === 'fast') {
             told(
-              `${lead()} has the memory read cell ${address}, at the ` +
-                'instruction’s address, and the ALU ' +
+              `${lead()} has the memory read cell ${address}, and the ALU ` +
                 (operation === 'ADD'
                   ? `add it to the accumulator: ${before} + ${operand}`
                   : 'subtract it from the accumulator, with the subtract ' +

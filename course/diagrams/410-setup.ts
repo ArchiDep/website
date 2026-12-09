@@ -38,11 +38,10 @@ export default diagram({
       show('node-postgresql')
     ),
     step(
-      'You install Node.js: you install <code>curl</code>, download and run ' +
-        'NodeSource’s setup script with it, which adds their repository, then ' +
-        'run <code>sudo apt-get install -y nodejs</code>. APT installs it, ' +
-        'and exits. Nothing new stays running: ' +
-        'installing a program only puts its files on the disk.',
+      'You install <code>curl</code>, run NodeSource’s setup script with it ' +
+        'to add their repository, then <code>sudo apt-get install -y ' +
+        'nodejs</code>. Nothing new stays running: installing a program only ' +
+        'puts its files on the disk.',
       shortLived('node-apt-nodejs', SHELL, 'edge-remote-shell-apt-nodejs')
     ),
     step(

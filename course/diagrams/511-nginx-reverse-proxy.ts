@@ -32,11 +32,10 @@ export default diagram({
       '3000, which talks to PostgreSQL. systemd, the init process, started all ' +
       'three when the server booted.',
     start:
-      'systemd, the init process, started PostgreSQL, Guess It and nginx when ' +
-      'the server booted. nginx listens on port 80, with the configurations of ' +
-      'the clock and of Guess It enabled. Guess It listens on port 3000. Your ' +
+      'systemd started PostgreSQL, Guess It on port 3000, and nginx on port ' +
+      '80, with the clock’s and Guess It’s configurations enabled. Your ' +
       'wildcard DNS record, <code>*.jde</code>, points ' +
-      '<code>guessit.jde.archidep2.ch</code> to your server’s public IP address.'
+      '<code>guessit.jde.archidep2.ch</code> to your server.'
   },
   steps: [
     step('Someone opens a browser on their computer.', show('node-browser')),

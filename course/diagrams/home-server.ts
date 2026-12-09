@@ -43,10 +43,10 @@ export default diagram({
       'This diagram shows all the exercises deployed on your cloud server so ' +
       'far.',
     start:
-      'systemd, the init process, started every process of your server when ' +
-      'it booted. nginx listens on port 443 for HTTPS, and on port 80 for ' +
-      'Revprod and to redirect the other sites to HTTPS. Your wildcard DNS ' +
-      'record, <code>*.jde</code>, points every name to your server.'
+      'systemd started every process of your server when it booted. nginx ' +
+      'listens on port 443 for HTTPS, and on port 80 for Revprod and ' +
+      'redirections to HTTPS. Your wildcard DNS record, <code>*.jde</code>, ' +
+      'points every name to your server.'
   },
   steps: [
     step('Someone opens a browser on their computer.', show('node-browser')),
@@ -60,10 +60,10 @@ export default diagram({
       browserWaitsForClock.start()
     ),
     step(
-      'nginx decrypts the request, picks the configuration of the clock by ' +
-        'its <code>server_name</code>, and reads the clock’s files from ' +
-        '<code>/srv/clock</code>. The clock has no process of its own on your ' +
-        'server: nginx encrypts its files, and sends them back to the browser.',
+      'nginx decrypts the request, picks the clock’s configuration by its ' +
+        '<code>server_name</code>, and reads its files from ' +
+        '<code>/srv/clock</code>: the clock has no process of its own. nginx ' +
+        'sends them back encrypted.',
       pulse('node-nginx'),
       data(CLOCK, 'index.html', { reverse: true }).whole(),
       browserWaitsForClock.stop({ after: ARRIVED })
@@ -134,10 +134,9 @@ export default diagram({
       browserWaitsForBrewscale.stop({ after: ARRIVED })
     ),
     step(
-      'The browser asks for <code>http://revprod.jde.archidep2.ch</code>. ' +
-        'Revprod has no certificate, so its address starts with ' +
-        '<code>http://</code>: the browser connects to port 80, the default ' +
-        'port of HTTP, where the same nginx listens, and sends its request ' +
+      'The browser asks for <code>http://revprod.jde.archidep2.ch</code>, ' +
+        'which has no certificate: it connects to port 80, the default port ' +
+        'of HTTP, where the same nginx listens, and sends its request ' +
         'unencrypted.',
       connect(REVPROD),
       data(REVPROD, 'GET /').whole(),
