@@ -476,6 +476,28 @@ one of the requirements is to expose the application only through nginx. Port
 
 {% endnote %}
 
+{% solution %}
+
+Your `/etc/minesweeper/minesweeper.env` file on your server should look
+something like this, with your database password, your secret key base, a port
+that is free on your server, and your hostname:
+
+```
+MINESWEEPER_DATABASE_URL=ecto://minesweeper:********@localhost:5432/minesweeper
+MINESWEEPER_SECRET_KEY_BASE=********
+MINESWEEPER_HTTP_PORT=4400
+MINESWEEPER_URL=https://minesweeper.jde.archidepN.ch
+```
+
+It must belong to `root`, with the permissions `600`:
+
+```bash
+$> ls -l /etc/minesweeper/minesweeper.env
+-rw------- 1 root root 251 Dec  3 10:12 /etc/minesweeper/minesweeper.env
+```
+
+{% endsolution %}
+
 ## :exclamation: Create a systemd service
 
 Create and enable a systemd unit file like in the [systemd
@@ -492,6 +514,45 @@ Remember that systemd requires the absolute path of the program in `ExecStart`.
 Once you have enabled and started the service, it should start automatically the
 next time you restart the server with `sudo reboot`.
 
+{% solution %}
+
+The `/etc/systemd/system/minesweeper.service` file on your server should look
+something like this:
+
+```ini
+[Unit]
+Description=Minesweeper
+
+# Minesweeper should start after PostgreSQL, since it stores its games in the
+# database.
+After=postgresql.service
+
+[Service]
+
+# Run the release in production mode.
+ExecStart=/srv/minesweeper/_build/prod/rel/minesweeper/bin/minesweeper start
+
+# Run it in the directory of the deployment.
+WorkingDirectory=/srv/minesweeper
+
+# Run it as the dedicated user, which cannot modify its code or use sudo.
+User=minesweeper
+
+# Read the configuration, including the database password and the secret key
+# base, from a file that only root can read.
+EnvironmentFile=/etc/minesweeper/minesweeper.env
+
+# Restart it if it crashes.
+Restart=on-failure
+
+[Install]
+
+# Automatically start on boot.
+WantedBy=multi-user.target
+```
+
+{% endsolution %}
+
 ## :exclamation: Serve the application through nginx
 
 Create an nginx configuration to serve the application at
@@ -506,6 +567,33 @@ and images) from its `priv/static` directory, so a single `location /` that
 proxies everything to the application is enough, as for Guess It.
 
 {% endnote %}
+
+{% solution %}
+
+Before you provision a TLS certificate, your
+`/etc/nginx/sites-available/minesweeper` file on your server should look
+something like this, with the port you configured for Minesweeper:
+
+```nginx
+server {
+  listen 80;
+  server_name minesweeper.jde.archidepN.ch;
+
+  # Forward every request to Minesweeper.
+  location / {
+    proxy_pass http://127.0.0.1:4400;
+  }
+}
+```
+
+It must be enabled with a symbolic link in `/etc/nginx/sites-enabled`:
+
+```bash
+$> ls -l /etc/nginx/sites-enabled/minesweeper
+lrwxrwxrwx 1 root root 38 Dec  3 10:31 /etc/nginx/sites-enabled/minesweeper -> /etc/nginx/sites-available/minesweeper
+```
+
+{% endsolution %}
 
 ## :exclamation: Provision a TLS certificate
 
@@ -526,6 +614,45 @@ your whole class shares the same domain. Make sure Minesweeper works at
 again to experiment.
 
 {% endcallout %}
+
+{% solution %}
+
+Once Certbot has modified it, your `/etc/nginx/sites-available/minesweeper` file
+should look something like this, with the name of your certificate's directory:
+
+```nginx
+server {
+  server_name minesweeper.jde.archidepN.ch;
+
+  # Forward every request to Minesweeper.
+  location / {
+    proxy_pass http://127.0.0.1:4400;
+  }
+
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/brewscale.jde.archidepN.ch/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/brewscale.jde.archidepN.ch/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    if ($host = minesweeper.jde.archidepN.ch) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+  listen 80;
+  server_name minesweeper.jde.archidepN.ch;
+    return 404; # managed by Certbot
+
+
+}
+```
+
+Your other sites' files use the same certificate.
+
+{% endsolution %}
 
 ## :exclamation: Set up an automated deployment with a Git hook
 
@@ -556,6 +683,51 @@ deployment to work correctly:
 The [project's README][readme-updating] explains how to do all of this except
 restarting the systemd service, which you can do with `sudo systemctl restart
 minesweeper`, as for Guess It.
+
+{% solution %}
+
+The repository in `/srv/minesweeper` must accept pushes to its checked-out
+branch:
+
+```bash
+$> git -C /srv/minesweeper config receive.denyCurrentBranch
+updateInstead
+```
+
+Your `/srv/minesweeper/.git/hooks/post-receive` file on your server should look
+something like this:
+
+```bash
+#!/usr/bin/env bash
+set -e
+
+# Git runs this hook in the .git directory: go to the deployment first.
+cd /srv/minesweeper
+
+# The hook does not read ~/.bashrc: add Erlang and Elixir to the PATH.
+export PATH=$HOME/.elixir-install/installs/otp/29.1.3/bin:$PATH
+export PATH=$HOME/.elixir-install/installs/elixir/1.20.5-otp-29/bin:$PATH
+
+echo Updating dependencies...
+mix do deps.get + frontend.update
+
+echo Building the frontend and the release...
+MIX_ENV=prod mix do frontend.build + phx.digest + release --overwrite
+
+echo Restarting Minesweeper...
+sudo systemctl restart minesweeper
+
+echo Deployment successful
+```
+
+It must be executable, and belong to you:
+
+```bash
+$> ls -l /srv/minesweeper/.git/hooks/post-receive
+-rwxr-xr-x 1 jde jde 607 Dec  3 11:05 /srv/minesweeper/.git/hooks/post-receive
+```
+
+{% endsolution %}
 
 ### :exclamation: Test the automated deployment
 

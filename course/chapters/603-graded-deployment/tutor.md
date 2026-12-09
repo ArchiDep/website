@@ -53,6 +53,12 @@ working out what a compiled application with a build step changes. The page's
 The requirements at the top of the page are what the delivered deployment must
 meet, each stated as a "MUST".
 
+The page has solution boxes for the files the student writes: the configuration
+file in `/etc`, the unit file, the nginx site before and after Certbot, and the
+`post-receive` hook with its repository setting. They are left out until the
+class has covered the chapter. The commands of the other steps are in the
+README or in the earlier exercise each step names.
+
 Not in the exercise: programming in Elixir, Phoenix or Elm (the page says the
 student needs none of it), how the Erlang virtual machine works, Erlang
 distribution (the release turns it off), the inside of a Mix release beyond the
@@ -109,7 +115,7 @@ dev`?" question of 506. Differs: production means a release, built from the
   forbid.
   Question before choosing a port: "Which ports are already in use on your
   server, and which command tells you?" (`sudo ss -tlpn`, 410.)
-- **"Create a systemd unit file"**. Like 506. Differs: the program to start, its
+- **"Create a systemd service"**. Like 506. Differs: the program to start, its
   path, and the user. The release migrates the database itself when it starts.
   Question before `ExecStart`: "Is the program systemd must start in your
   repository, or produced by the build? Where?"
