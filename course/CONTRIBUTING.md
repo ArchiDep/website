@@ -893,14 +893,16 @@ to a few conventions:
   network, and `legend`, followed by `legend-docker` in a diagram that draws
   containers, with the same `transform`.
 - **Classes say what it is**, and are what the shared look styles: `process`, a
-  `label` and a `command` text inside it, `edge comm` or `edge control`,
-  `socket` for a listening port, `group` for a Docker network, a rounded `rect`
-  and its name drawn under the processes in it. A containerized process is a
-  `process containerized` with a `<use class="badge" href="#badge-container">`
-  after its box. A port Docker publishes is a `socket` on the network's edge,
-  inside the process it forwards to, so that it appears with it. Never set a
-  colour or a font on a shape itself: Inkscape's Fill & Stroke dialog writes an
-  inline style that overrides the shared look.
+  `label` and a `command` text inside it, which is what a step types to start
+  it, unless the box shows it abbreviated with an ellipsis (`docker run -d …
+brewscale`) and its `data-typed` attribute holds it whole, `edge comm` or
+  `edge control`, `socket` for a listening port, `group` for a Docker network, a
+  rounded `rect` and its name drawn under the processes in it. A containerized
+  process is a `process containerized` with a `<use class="badge"
+href="#badge-container">` after its box. A port Docker publishes is a `socket`
+  on the network's edge, inside the process it forwards to, so that it appears
+  with it. Never set a colour or a font on a shape itself: Inkscape's Fill &
+  Stroke dialog writes an inline style that overrides the shared look.
 - **No transform on a group**, except the legend, which is placed with one.
   Positions are read from the shapes' own attributes.
 - **No flowed text**, which browsers do not draw.

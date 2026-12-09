@@ -218,18 +218,11 @@ $> docker inspect nc-client
 ...
 ```
 
-This is the architecture of what you have just set up:
+This is the architecture of what you have just set up. Step through the diagram
+to follow the demonstration: the two containers started, then netcat connecting
+them and carrying a line each way.
 
-![Diagram](./images/nc-bridge-architecture.png)
-
-<div class="flex items-center gap-2">
-  <a href="./images/nc-bridge-architecture.pdf" download="Docker Netcat Bridge Architecture" class="tooltip" data-tip="Download PDF">
-    {%- include icons/document-arrow-down.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-  <a href="./images/nc-bridge-architecture.png" download="Docker Netcat Bridge Architecture" class="tooltip" data-tip="Download PNG">
-    {%- include icons/photo.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-</div>
+{% include diagrams/703-nc-bridge.html %}
 
 Great! Now stop both netcat containers by pressing `Ctrl+C` and then running
 `exit` in each terminal.

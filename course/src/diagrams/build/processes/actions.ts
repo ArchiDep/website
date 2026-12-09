@@ -50,13 +50,18 @@ function processes(builder: Builder): Processes {
   }));
 }
 
+/**
+ * The command typed to start a process: its box's command, or, when the box
+ * shows it abbreviated, the whole command its `data-typed` attribute holds.
+ */
 function commandOf(doc: Document, id: string): string {
   const text = firstDescendant(byId(doc, id), 'text', 'command');
-  if (text === undefined || !text.textContent) {
+  const command = text?.getAttribute('data-typed') || text?.textContent;
+  if (!command) {
     throw new Error(`"${id}" has no command to type`);
   }
 
-  return text.textContent;
+  return command;
 }
 
 /**

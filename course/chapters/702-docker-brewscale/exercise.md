@@ -661,18 +661,12 @@ CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
 ### :classical_building: Server architecture
 
 This is a simplified architecture of the main running processes and
-communication flow you have set up on your cloud server in this exercise:
+communication flow you have set up on your cloud server in this exercise. Step
+through the diagram to follow the exercise: the Docker daemon running Brewscale
+in the background, then your browser loading the order form through the
+published port.
 
-![Diagram](./images/server-architecture.png)
-
-<div class="flex items-center gap-2">
-  <a href="./images/server-architecture.pdf" download="Docker Server Deployment Architecture" class="tooltip" data-tip="Download PDF">
-    {%- include icons/document-arrow-down.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-  <a href="./images/server-architecture.png" download="Docker Server Deployment Architecture" class="tooltip" data-tip="Download PNG">
-    {%- include icons/photo.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-</div>
+{% include diagrams/702-brewscale-server.html %}
 
 ## :checkered_flag: What have I done?
 

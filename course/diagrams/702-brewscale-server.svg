@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1440 820" width="1440" height="820">
+  <title>Brewscale run in a container on your server</title>
+  <style id="diagram-styles">
+    svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
+    svg.diagram .lane-heading { font-size: 24px; font-weight: 700; fill: #000; text-anchor: middle; }
+    svg.diagram .boundary line { stroke: #000; stroke-width: 5; stroke-dasharray: 14 12; }
+    svg.diagram .cloud path { fill: #fff; stroke: #aaa; stroke-width: 2; }
+    svg.diagram .cloud text { font-size: 15px; fill: #666; text-anchor: middle; }
+    svg.diagram .process rect { fill: #f9505a; stroke: #c93a43; stroke-width: 1; }
+    svg.diagram .process text { fill: #fff; text-anchor: middle; }
+    svg.diagram .process .label { font-size: 16px; font-weight: 700; }
+    svg.diagram .process .subtitle { font-size: 12px; font-style: italic; }
+    svg.diagram .process .command { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 12px; font-weight: 700; }
+    svg.diagram .edge path { fill: none; stroke: #000; stroke-width: 1.25; }
+    svg.diagram .edge.control path { stroke-dasharray: 3 4; }
+    svg.diagram .edge text { font-size: 14px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+    svg.diagram .edge text.beside { text-anchor: end; }
+    svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
+    svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
+    svg.diagram .group rect { fill: #edf5fd; stroke: #6aa5dc; stroke-width: 1.25; }
+    svg.diagram .group text { font-size: 15px; font-weight: 700; fill: #2368a8; }
+    svg.diagram .marker-comm { fill: #000; }
+    svg.diagram .marker-control { fill: #fff; stroke: #000; stroke-width: 1.25; }
+    svg.diagram .legend .frame { fill: none; stroke: #999; stroke-dasharray: 2 2; }
+    svg.diagram .legend .title { font-size: 18px; font-style: italic; text-anchor: middle; }
+    svg.diagram .legend .entry { font-size: 12px; text-anchor: end; }
+  </style>
+  <defs id="diagram-defs">
+    <marker id="arrow-comm" viewBox="0 0 12 8" refX="12" refY="4" markerWidth="12" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-comm" d="M0,0 L12,4 L0,8 z"/>
+    </marker>
+    <marker id="arrow-control" viewBox="-1 -1 14 10" refX="12" refY="4" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="marker-control" d="M0,0 L12,4 L0,8 z"/>
+    </marker>
+    <!-- Coloured here rather than by the styles, which do not reach the
+         copies of it that a page's <use> elements show. -->
+    <symbol id="badge-container" viewBox="0 0 26 20">
+      <rect x="1" y="1" width="24" height="18" rx="2" fill="#2496ed" stroke="#1569b3" stroke-width="1"/>
+      <path d="M6.5,5 V15 M11,5 V15 M15.5,5 V15 M20,5 V15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+
+  <g id="lane-computer" class="lane"><text class="lane-heading" x="200" y="58">Your Computer</text></g>
+  <g id="lane-server" class="lane"><text class="lane-heading" x="990" y="58">Server</text></g>
+
+  <g id="boundary-internet" class="boundary">
+    <line x1="400" y1="48" x2="400" y2="800"/>
+    <line x1="540" y1="48" x2="540" y2="800"/>
+  </g>
+
+  <g id="cloud-internet" class="cloud">
+    <path d="M438,96 a14,14 0 0 1 -2,-28 a20,20 0 0 1 34,-14 a18,18 0 0 1 32,8 a14,14 0 0 1 4,34 z"/>
+    <text x="470" y="80">Internet</text>
+  </g>
+
+  <!-- Docker's default network on your server, drawn under the processes in
+       it. -->
+
+  <g id="group-bridge-network" class="group">
+    <rect x="780" y="380" width="620" height="150" rx="16"/>
+    <text x="796" y="404">bridge</text>
+  </g>
+
+  <!-- Your terminal's SSH connection, its processes folded into stacks, the
+       first named at the back, the last at the front, and the command you run
+       on the server: shown only while stepping. -->
+
+  <g id="node-terminal" class="process detail">
+    <rect x="92" y="182" width="250" height="46" rx="8"/>
+  </g>
+  <g id="node-local-shell" class="process detail">
+    <rect x="96" y="186" width="250" height="46" rx="8"/>
+  </g>
+  <g id="node-ssh-client" class="process detail">
+    <rect x="100" y="190" width="250" height="46" rx="8"/>
+    <text class="label" x="225" y="218">Terminal, Shell &amp; SSH Client</text>
+  </g>
+
+  <g id="node-sshd" class="process detail">
+    <rect x="600" y="96" width="160" height="46" rx="8"/>
+    <text class="label" x="680" y="124">SSH Server</text>
+    <g id="socket-sshd-22" class="socket">
+      <path d="M600,112 L582,96 M600,126 L582,142"/>
+      <text x="586" y="90">22</text>
+    </g>
+  </g>
+
+  <g id="node-ssh-session" class="process detail">
+    <rect x="594" y="184" width="200" height="46" rx="8"/>
+  </g>
+  <g id="node-remote-shell" class="process detail">
+    <rect x="600" y="190" width="200" height="46" rx="8"/>
+    <text class="label" x="700" y="218">SSH Session &amp; Shell</text>
+  </g>
+
+  <g id="node-docker-cli" class="process transient">
+    <rect x="600" y="280" width="260" height="46" rx="8"/>
+    <text class="label" x="730" y="300">Docker CLI</text>
+    <text class="command" x="730" y="316" data-typed="sudo docker run -d --rm --name brewscale -p 3001:3000 brewscale">sudo docker run -d … brewscale</text>
+  </g>
+
+  <!-- What keeps running. -->
+
+  <g id="node-systemd" class="process">
+    <rect x="1220" y="96" width="160" height="46" rx="8"/>
+    <text class="label" x="1300" y="116">systemd</text>
+    <text class="subtitle" x="1300" y="132">Init process, PID 1</text>
+  </g>
+
+  <g id="node-dockerd" class="process">
+    <rect x="1200" y="280" width="180" height="46" rx="8"/>
+    <text class="label" x="1290" y="308">Docker Daemon</text>
+    <g id="socket-dockerd-docker-sock" class="socket detail">
+      <path d="M1200,296 L1182,280 M1200,310 L1182,326"/>
+      <text x="1186" y="274">/var/run/docker.sock</text>
+    </g>
+  </g>
+
+  <g id="node-browser" class="process">
+    <rect x="160" y="420" width="180" height="46" rx="8"/>
+    <text class="label" x="250" y="448">Browser</text>
+  </g>
+
+  <!-- Brewscale in its container, and the port Docker publishes for it on the
+       edge of its network, which appears with it. -->
+
+  <g id="node-brewscale" class="process containerized">
+    <rect x="1000" y="420" width="280" height="46" rx="8"/>
+    <text class="label" x="1140" y="440">Brewscale</text>
+    <text class="command" x="1140" y="456">java -jar target/brewscale.jar</text>
+    <use class="badge" href="#badge-container" x="1266" y="456" width="26" height="20"/>
+    <g id="socket-brewscale-3000" class="socket">
+      <path d="M1000,436 L982,420 M1000,450 L982,466"/>
+      <text x="986" y="414">3000</text>
+    </g>
+    <g id="socket-published-3001" class="socket">
+      <path d="M780,436 L762,420 M780,450 L762,466"/>
+      <text x="766" y="414">3001</text>
+    </g>
+  </g>
+
+  <!-- Edges -->
+
+  <g id="edge-ssh-client-ssh-session" class="edge comm detail">
+    <path d="M350,213 H480 C540,213 540,213 594,213" marker-end="url(#arrow-comm)"/>
+    <text x="440" y="218">W.X.Y.Z</text>
+  </g>
+  <g id="edge-sshd-ssh-session" class="edge control detail">
+    <path d="M680,142 V184" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-remote-shell-docker-cli" class="edge control transient">
+    <path d="M760,236 V280" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-docker-cli-dockerd" class="edge comm transient">
+    <path d="M860,303 H1200" marker-end="url(#arrow-comm)"/>
+  </g>
+  <g id="edge-systemd-sshd" class="edge control detail">
+    <path d="M1220,119 H760" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-systemd-dockerd" class="edge control">
+    <path d="M1300,142 V280" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-dockerd-brewscale" class="edge control">
+    <path d="M1240,326 V420" marker-end="url(#arrow-control)"/>
+  </g>
+  <g id="edge-browser-brewscale" class="edge comm">
+    <path d="M340,443 H1000" marker-end="url(#arrow-comm)"/>
+    <text x="470" y="448">http://jde.archidep2.ch:3001</text>
+  </g>
+
+  <g id="legend" class="legend" transform="translate(0,230)">
+    <rect class="frame" x="32" y="292" width="308" height="190"/>
+    <text class="title" x="186" y="318">Legend</text>
+    <g class="process">
+      <rect x="94" y="337" width="182" height="31" rx="6"/>
+      <text class="label" x="185" y="358">Process</text>
+    </g>
+    <text class="entry" x="147" y="397">Communication</text>
+    <g class="edge comm"><path d="M157,393 H320" marker-end="url(#arrow-comm)"/></g>
+    <text class="entry" x="147" y="419">Control</text>
+    <g class="edge control"><path d="M157,415 H320" marker-end="url(#arrow-control)"/></g>
+    <text class="entry" x="147" y="441">Network Boundary</text>
+    <g class="boundary"><line x1="157" y1="437" x2="322" y2="437"/></g>
+    <text class="entry" x="147" y="465">Listening Port</text>
+    <g class="process"><rect x="304" y="452" width="22" height="18" rx="3"/></g>
+    <g class="socket"><path d="M304,457 L291,448 M304,465 L291,474"/></g>
+  </g>
+  <g id="legend-docker" class="legend" transform="translate(0,230)">
+    <rect class="frame" x="32" y="482" width="308" height="92"/>
+    <g class="process">
+      <rect x="82" y="494" width="206" height="31" rx="6"/>
+      <text class="label" x="185" y="515">Containerized Process</text>
+      <use class="badge" href="#badge-container" x="274" y="513" width="26" height="20"/>
+    </g>
+    <text class="entry" x="147" y="557">Docker Network</text>
+    <g class="group"><rect x="157" y="543" width="165" height="20" rx="8"/></g>
+  </g>
+</svg>
