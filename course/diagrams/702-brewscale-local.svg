@@ -81,7 +81,7 @@
   <g id="node-dockerd" class="process">
     <rect x="560" y="200" width="180" height="46" rx="8"/>
     <text class="label" x="650" y="228">Docker Daemon</text>
-    <g id="socket-dockerd-docker-sock" class="socket">
+    <g id="socket-dockerd-docker-sock" class="socket detail">
       <path d="M560,216 L542,200 M560,230 L542,246"/>
       <text x="546" y="194">/var/run/docker.sock</text>
     </g>

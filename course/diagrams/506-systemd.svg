@@ -155,7 +155,7 @@
     <rect x="940" y="280" width="160" height="46" rx="8"/>
     <text class="label" x="1020" y="300">systemd</text>
     <text class="subtitle" x="1020" y="316">Init process, PID 1</text>
-    <g id="socket-systemd-private" class="socket">
+    <g id="socket-systemd-private" class="socket detail">
       <path d="M940,296 L922,280 M940,310 L922,326"/>
       <text x="926" y="274">/run/systemd/private</text>
     </g>
