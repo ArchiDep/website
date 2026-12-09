@@ -585,6 +585,13 @@ You should now be able to access your containerized café by visiting
 http://jde.archidepN.ch:3001 in your web browser (replace `jde.archidepN.ch` with
 your hostname)!
 
+This café is a deployment of its own, separate from the one you made in the
+[horizontal scaling exercise][brewscale-deployment], which keeps running at
+https://brewscale.jde.archidepN.ch (with your hostname). You can tell them apart
+by their colour: you started this barista without a number, so it serves the
+café in its plain brown, while your other baristas each have the colour of the
+number systemd gives them.
+
 {% note type: troubleshooting %}
 
 If you get a "Page Web Bloquée" page instead, see [The school's network blocks
@@ -677,6 +684,13 @@ Docker can follow again on any machine.
 **An image contains everything the application needs to run**, except the kernel.
 This is why you did not have to install Java or Maven, neither on your computer
 nor on your server: both came with the base image.
+
+**Docker is all your server needs.** Whatever language or tools an application
+uses, its image brings them: you will not install Java, Maven or anything else
+on your server for an application again. Deploying another containerized
+application is cloning its repository and starting it. With Docker Compose, in
+the next exercises, starting it is a single command that brings up all of its
+services.
 
 **Building and running are two different moments.** Building prepares the files
 of the image, including the compiled application. Nothing of Brewscale runs until
