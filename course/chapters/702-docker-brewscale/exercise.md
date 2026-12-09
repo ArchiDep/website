@@ -473,18 +473,11 @@ Each instruction of your Dockerfile does something that you did by hand when you
 ### :classical_building: Local architecture
 
 This is a simplified architecture of the main running processes and
-communication flow you have set up in this exercise so far:
+communication flow you have set up in this exercise so far. Step through the
+diagram to follow the exercise: the Docker daemon running Brewscale in a
+container, then your browser loading the order form through the published port.
 
-![Diagram](./images/local-architecture.png)
-
-<div class="flex items-center gap-2">
-  <a href="./images/local-architecture.pdf" download="Docker Local Deployment Architecture" class="tooltip" data-tip="Download PDF">
-    {%- include icons/document-arrow-down.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-  <a href="./images/local-architecture.png" download="Docker Local Deployment Architecture" class="tooltip" data-tip="Download PNG">
-    {%- include icons/photo.html class="size-12 opacity-50 hover:opacity-100" -%}
-  </a>
-</div>
+{% include diagrams/702-brewscale-local.html %}
 
 {% note %}
 
