@@ -39,6 +39,12 @@ and automated agents interacting with this project.
 - **Run the [script tests](./CONTRIBUTING.md#exercise-scripts) yourself** when a
   change touches what they play, and report their result. If you cannot run
   one, say so instead of reporting the change as done.
+- **Run `npm run check:captions -- <diagram>`** after writing or changing any
+  caption of a diagram, and shorten every caption it reports before calling the
+  change done: a caption [longer than three
+  lines](./CONTRIBUTING.md#architecture-diagrams) makes the page jump between
+  steps. Do not judge the length by eye or by counting characters, which has
+  failed repeatedly; only the script measures it as a page shows it.
 - **Check a slide or a diagram with the [screenshot
   script](./CONTRIBUTING.md#screenshots)** rather than writing a Puppeteer
   script of your own. The dev server and the watchers are usually already

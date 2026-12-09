@@ -8,6 +8,7 @@
     "build": "node build.mjs",
     "check": "concurrently --group --timings npm:format npm:typecheck npm:test \"npm:diagrams -- --check\" npm:check:assets",
     "check:assets": "npm run build && npm run check:relative-assets",
+    "check:captions": "tsx src/scripts/check-captions.ts",
     "check:relative-assets": "tsx src/scripts/check-relative-assets.ts",
     "check:write": "concurrently --group --timings npm:format:write npm:diagrams && concurrently --group --timings npm:typecheck npm:test npm:check:assets",
     "diagrams": "tsx src/diagrams/build/cli.ts",

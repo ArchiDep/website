@@ -857,6 +857,18 @@ tests: a change to the toolchain that alters one shows as a difference to
 review. What no partial shows is tested beside the code, in `*.test.ts` files
 run by `npm run --workspace course test`, which CI runs too.
 
+**A caption is three lines or fewer** in a page, the start's included: a longer
+one pushes what is under it down at that step only, so the page jumps from one
+step to the next. The number of characters does not tell, since a caption wraps
+where its words do. With the dev server running, measure them as a page shows
+them, the diagrams named or all of them, which fails if one is longer:
+
+```bash
+npm run --workspace course check:captions -- 407-tcp
+```
+
+The caption of the fully drawn diagram is not stepped from, and may be longer.
+
 A drawing that does not look like an architecture diagram belongs to a
 **family** of its own, named by the `data-family` attribute of its root, such as
 the machine drawn in "How a computer works": its shared parts are copied from
