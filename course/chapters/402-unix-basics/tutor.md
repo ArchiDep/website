@@ -116,4 +116,3 @@ student's server. Parts that exercises lean on in particular:
   with Git hooks" make a script executable with `chmod`.
 - "Deploy a static site with nginx" has to let the `www-data` user through the
   student's home directory.
-- "Containerize a web application using Docker" changes ownership with `chown`.
