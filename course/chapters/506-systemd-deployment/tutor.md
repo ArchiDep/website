@@ -41,8 +41,9 @@ that refuses to stop", "Let the application read its code", "Enable and start
 the Guess It service" and "Log out and come back" are answered in solution boxes
 shown on the page from the start.
 
-The architecture diagram is stepped through with captions: starting the service
-with `systemctl`, systemd starting Guess It as `guessit`, logging out, coming
+The architecture diagram is stepped through with captions: `systemctl`
+connecting to systemd's socket, `/run/systemd/private`, and asking it to start
+the service, systemd starting Guess It as `guessit`, logging out, coming
 back, and rebooting, after which systemd starts PostgreSQL then Guess It without
 anyone logged in.
 

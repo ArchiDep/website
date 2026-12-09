@@ -22,12 +22,13 @@ import {
 } from '../src/diagrams/build/processes';
 
 const REBOOT_COMMAND = 'sudo reboot';
-// Once the control edge from systemd is drawn and Guess It has appeared.
-const GUESSIT_STARTED = 1;
+const SYSTEMCTL_COMMAND = 'sudo systemctl start guessit';
+const SYSTEMCTL = 'edge-systemctl-systemd';
 const URL = 'http://W.X.Y.Z:3000';
 const HTTP = 'edge-browser-guessit';
 const DATABASE = 'edge-guessit-postgresql';
 const browserWaits = waiting('node-browser');
+const systemctlWaits = waiting('node-systemctl');
 const guessitWaits = waiting('node-guessit');
 
 export default diagram({
@@ -44,21 +45,31 @@ export default diagram({
   steps: [
     step(
       'You run <code>systemctl</code> to start the Guess It service. ' +
-        '<code>systemctl</code> does not start Guess It itself: it asks ' +
-        'systemd to, through a local socket.',
+        '<code>systemctl</code> connects to systemd’s local socket.',
       spawned('node-systemctl', {
         shell: 'node-remote-shell',
         edge: 'edge-remote-shell-systemctl'
       }),
-      pulse('node-systemctl')
+      connect(SYSTEMCTL, { after: launched(SYSTEMCTL_COMMAND) + 0.2 })
+    ),
+    step(
+      '<code>systemctl</code> does not start Guess It itself: it asks ' +
+        'systemd to, and waits for the answer.',
+      data(SYSTEMCTL, 'start guessit').whole(),
+      systemctlWaits.start()
     ),
     step(
       'systemd starts Guess It as the <code>guessit</code> user, with the ' +
-        'variables of its configuration file. <code>systemctl</code> exits ' +
-        'once Guess It runs.',
-      child('node-guessit-before-reboot', 'edge-systemd-guessit-before-reboot'),
-      teardown(['node-systemctl', 'edge-remote-shell-systemctl'], {
-        after: GUESSIT_STARTED
+        'variables of its configuration file.',
+      child('node-guessit-before-reboot', 'edge-systemd-guessit-before-reboot')
+    ),
+    step(
+      'systemd answers that Guess It has started. <code>systemctl</code> ' +
+        'exits, and its connection closes.',
+      data(SYSTEMCTL, 'done', { reverse: true }).whole(),
+      systemctlWaits.stop({ after: ARRIVED }),
+      teardown(['node-systemctl', 'edge-remote-shell-systemctl', SYSTEMCTL], {
+        after: ARRIVED
       })
     ),
     step(

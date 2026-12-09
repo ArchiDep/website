@@ -1,7 +1,7 @@
 <!-- Generated from diagrams/506-systemd.svg and 506-systemd.ts by "npm run diagrams": edit those instead. -->
 <div class="diagram-figure" data-diagram="506-systemd">
 <div class="diagram-canvas">
-<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1100 700" role="img" aria-labelledby="diagram-506-systemd-title" data-diagram="506-systemd">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1120 700" role="img" aria-labelledby="diagram-506-systemd-title" data-diagram="506-systemd">
 <title id="diagram-506-systemd-title">A Node.js application run by systemd</title>
 <style id="diagram-506-systemd-diagram-styles">
 svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
@@ -573,7 +573,7 @@ break-inside: avoid;
 <rect x="1" y="1" width="24" height="18" rx="2" fill="#2496ed" stroke="#1569b3" stroke-width="1"/>
 <path d="M6.5,5 V15 M11,5 V15 M15.5,5 V15 M20,5 V15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
 </symbol>
-</defs><g class="fragment teardown" data-fragment-index="17"/><g class="fragment teardown" data-fragment-index="15"/><g class="fragment teardown" data-fragment-index="4"/><g class="fragment teardown" data-fragment-index="2"/><g class="fragment teardown" data-fragment-index="1"/>
+</defs><g class="fragment teardown" data-fragment-index="19"/><g class="fragment teardown" data-fragment-index="17"/><g class="fragment teardown" data-fragment-index="6"/><g class="fragment teardown" data-fragment-index="4"/><g class="fragment teardown" data-fragment-index="3"/><g class="fragment teardown" data-fragment-index="3"/>
 <g id="diagram-506-systemd-lane-computer" class="lane"><text class="lane-heading" x="200" y="58">Your Computer</text></g>
 <g id="diagram-506-systemd-lane-server" class="lane"><text class="lane-heading" x="820" y="58">Server</text></g>
 <g id="diagram-506-systemd-boundary-internet" class="boundary">
@@ -584,17 +584,17 @@ break-inside: avoid;
 <path d="M438,96 a14,14 0 0 1 -2,-28 a20,20 0 0 1 34,-14 a18,18 0 0 1 32,8 a14,14 0 0 1 4,34 z"/>
 <text x="470" y="80">Internet</text>
 </g>
-<g id="diagram-506-systemd-node-terminal" class="process detail" data-gone-from="2">
+<g id="diagram-506-systemd-node-terminal" class="process detail" data-gone-from="4">
 <rect x="92" y="182" width="250" height="46" rx="8"/>
 </g>
-<g id="diagram-506-systemd-node-local-shell" class="process detail" data-gone-from="2">
+<g id="diagram-506-systemd-node-local-shell" class="process detail" data-gone-from="4">
 <rect x="96" y="186" width="250" height="46" rx="8"/>
 </g>
-<g id="diagram-506-systemd-node-ssh-client" class="process detail" data-gone-from="2">
+<g id="diagram-506-systemd-node-ssh-client" class="process detail" data-gone-from="4">
 <rect x="100" y="190" width="250" height="46" rx="8"/>
 <text class="label" x="225" y="218">Terminal, Shell &amp; SSH Client</text>
 </g>
-<g id="diagram-506-systemd-node-sshd" class="process detail" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-node-sshd" class="process detail" data-gone-from="6" style="--gone-delay: 3.18s">
 <rect x="600" y="96" width="160" height="46" rx="8"/>
 <text class="label" x="680" y="124">SSH Server</text>
 <g id="diagram-506-systemd-socket-sshd-22" class="socket">
@@ -602,46 +602,50 @@ break-inside: avoid;
 <text x="586" y="90">22</text>
 </g>
 </g>
-<g id="diagram-506-systemd-node-ssh-session" class="process detail" data-gone-from="2">
+<g id="diagram-506-systemd-node-ssh-session" class="process detail" data-gone-from="4">
 <rect x="594" y="184" width="200" height="46" rx="8"/>
 </g>
-<g id="diagram-506-systemd-node-remote-shell" class="process detail" data-gone-from="2">
+<g id="diagram-506-systemd-node-remote-shell" class="process detail" data-gone-from="4">
 <rect x="600" y="190" width="200" height="46" rx="8"/>
 <text class="label" x="700" y="218">SSH Session &amp; Shell</text>
 </g>
-<g id="diagram-506-systemd-node-terminal-again" class="fragment process detail" data-fragment-index="3" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-node-terminal-again" class="fragment process detail" data-fragment-index="5" data-gone-from="6" style="--gone-delay: 3.18s">
 <rect x="92" y="182" width="250" height="46" rx="8"/>
 </g>
-<g id="diagram-506-systemd-node-local-shell-again" class="fragment process detail" data-fragment-index="3" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-node-local-shell-again" class="fragment process detail" data-fragment-index="5" data-gone-from="6" style="--gone-delay: 3.18s">
 <rect x="96" y="186" width="250" height="46" rx="8"/>
 </g>
-<g id="diagram-506-systemd-node-ssh-client-again" class="fragment process detail" data-fragment-index="3" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-node-ssh-client-again" class="fragment process detail" data-fragment-index="5" data-gone-from="6" style="--gone-delay: 3.18s">
 <rect x="100" y="190" width="250" height="46" rx="8"/>
 <text class="label" x="225" y="218">Terminal, Shell &amp; SSH Client</text>
 </g>
-<g id="diagram-506-systemd-node-ssh-session-again" class="fragment process detail" data-fragment-index="3" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-node-ssh-session-again" class="fragment process detail" data-fragment-index="5" data-gone-from="6" style="--gone-delay: 3.18s">
 <rect x="594" y="184" width="200" height="46" rx="8"/>
 </g>
-<g id="diagram-506-systemd-node-remote-shell-again" class="fragment process detail" data-fragment-index="3" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-node-remote-shell-again" class="fragment process detail" data-fragment-index="5" data-gone-from="6" style="--gone-delay: 3.18s">
 <rect x="600" y="190" width="200" height="46" rx="8"/>
 <text class="label" x="700" y="218">SSH Session &amp; Shell</text>
 </g>
-<g id="diagram-506-systemd-node-reboot" class="fragment spawn process transient" data-fragment-index="4" style="--gone-delay: 3.18s; --chars: 11; --t0: 0.3s; --type: 0.88s; --enter: 1.58s; --launch: 2.18s" data-gone-from="4"><g class="prompt" style="--at: 3"><text class="sign" x="606" y="254">$&gt;</text><text class="typed" x="606" y="254">sudo reboot</text><text class="cursor" x="606" y="254">█</text></g>
+<g id="diagram-506-systemd-node-reboot" class="fragment spawn process transient" data-fragment-index="6" style="--gone-delay: 3.18s; --chars: 11; --t0: 0.3s; --type: 0.88s; --enter: 1.58s; --launch: 2.18s" data-gone-from="6"><g class="prompt" style="--at: 3"><text class="sign" x="606" y="254">$&gt;</text><text class="typed" x="606" y="254">sudo reboot</text><text class="cursor" x="606" y="254">█</text></g>
 <rect x="600" y="280" width="140" height="46" rx="8"/>
 <text class="label" x="670" y="300">reboot</text>
 <text class="command" x="670" y="316">sudo reboot</text>
 </g>
-<g id="diagram-506-systemd-node-systemctl" class="fragment spawn process transient" data-fragment-index="0" style="--gone-delay: 1s; --chars: 28; --t0: 0.3s; --type: 2s; --enter: 2.7s; --launch: 3.3s" data-gone-from="1"><g class="prompt" style="--at: 3"><text class="sign" x="606" y="254">$&gt;</text><text class="typed" x="606" y="254">sudo systemctl start guessit</text><text class="cursor" x="606" y="254">█</text></g>
-<rect x="600" y="280" width="230" height="46" rx="8"/><rect x="600" y="280" width="230" height="46" rx="8" class="glow"/><g class="cog"><path d="M822.35,291.72 L824.45,292.18 L824.45,293.82 L822.35,294.28 L821.69,295.87 L822.85,297.69 L821.69,298.85 L819.87,297.69 L818.28,298.35 L817.82,300.45 L816.18,300.45 L815.72,298.35 L814.13,297.69 L812.31,298.85 L811.15,297.69 L812.31,295.87 L811.65,294.28 L809.55,293.82 L809.55,292.18 L811.65,291.72 L812.31,290.13 L811.15,288.31 L812.31,287.15 L814.13,288.31 L815.72,287.65 L816.18,285.55 L817.82,285.55 L818.28,287.65 L819.87,288.31 L821.69,287.15 L822.85,288.31 L821.69,290.13 Z M819.3,293 A2.3,2.3 0 1 0 814.7,293 A2.3,2.3 0 1 0 819.3,293 Z"/></g>
-<text class="label" x="715" y="300">systemctl</text>
-<text class="command" x="715" y="316">sudo systemctl start guessit</text>
-<g class="fragment pulse starting" data-fragment-index="0"/></g>
-<g id="diagram-506-systemd-node-systemd-before-reboot" class="process detail" data-gone-from="4" style="--gone-delay: 3.18s">
-<rect x="880" y="280" width="160" height="46" rx="8"/>
-<text class="label" x="960" y="300">systemd</text>
-<text class="subtitle" x="960" y="316">Init process, PID 1</text>
+<g id="diagram-506-systemd-node-systemctl" class="fragment spawn process transient" data-fragment-index="0" style="--gone-delay: 1.1s; --chars: 28; --t0: 0.3s; --type: 2s; --enter: 2.7s; --launch: 3.3s" data-gone-from="3"><g class="prompt" style="--at: 3"><text class="sign" x="606" y="254">$&gt;</text><text class="typed" x="606" y="254">sudo systemctl start guessit</text><text class="cursor" x="606" y="254">█</text></g>
+<rect x="600" y="280" width="220" height="46" rx="8"/>
+<text class="label" x="710" y="300">systemctl</text>
+<text class="command" x="710" y="316">sudo systemctl start guessit</text>
+<g class="fragment transient clock" data-fragment-index="1" data-gone-from="3" style="--gone-delay: 1.1s"><circle cx="807" cy="293" r="6.5"/><path d="M807,289 V293 H810"/></g></g>
+<g id="diagram-506-systemd-node-systemd-before-reboot" class="process detail" data-gone-from="6" style="--gone-delay: 3.18s">
+<rect x="940" y="280" width="160" height="46" rx="8"/>
+<text class="label" x="1020" y="300">systemd</text>
+<text class="subtitle" x="1020" y="316">Init process, PID 1</text>
+<g id="diagram-506-systemd-socket-systemd-before-reboot-private" class="socket">
+<path d="M940,296 L922,280 M940,310 L922,326"/>
+<text x="926" y="274">/run/systemd/private</text>
 </g>
-<g id="diagram-506-systemd-node-guessit-before-reboot" class="fragment child process transient" data-fragment-index="1" style="--gone-delay: 3.18s; --launch: 0.6s" data-gone-from="4">
+</g>
+<g id="diagram-506-systemd-node-guessit-before-reboot" class="fragment child process transient" data-fragment-index="2" style="--gone-delay: 3.18s; --launch: 0.6s" data-gone-from="6">
 <rect x="600" y="380" width="180" height="46" rx="8"/>
 <text class="label" x="690" y="400">Guess It</text>
 <text class="command" x="690" y="416">node server.js</text>
@@ -650,7 +654,7 @@ break-inside: avoid;
 <text x="586" y="374">3000</text>
 </g>
 </g>
-<g id="diagram-506-systemd-node-postgresql-before-reboot" class="process detail" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-node-postgresql-before-reboot" class="process detail" data-gone-from="6" style="--gone-delay: 3.18s">
 <rect x="880" y="540" width="180" height="46" rx="8"/>
 <text class="label" x="970" y="568">PostgreSQL</text>
 <g id="diagram-506-systemd-socket-postgresql-before-reboot-5432" class="socket">
@@ -658,16 +662,20 @@ break-inside: avoid;
 <text x="866" y="534">5432</text>
 </g>
 </g>
-<g id="diagram-506-systemd-node-systemd" class="fragment process" data-fragment-index="5">
-<rect x="880" y="280" width="160" height="46" rx="8"/>
-<text class="label" x="960" y="300">systemd</text>
-<text class="subtitle" x="960" y="316">Init process, PID 1</text>
+<g id="diagram-506-systemd-node-systemd" class="fragment process" data-fragment-index="7">
+<rect x="940" y="280" width="160" height="46" rx="8"/>
+<text class="label" x="1020" y="300">systemd</text>
+<text class="subtitle" x="1020" y="316">Init process, PID 1</text>
+<g id="diagram-506-systemd-socket-systemd-private" class="socket">
+<path d="M940,296 L922,280 M940,310 L922,326"/>
+<text x="926" y="274">/run/systemd/private</text>
 </g>
-<g id="diagram-506-systemd-node-browser" class="fragment process" data-fragment-index="8">
+</g>
+<g id="diagram-506-systemd-node-browser" class="fragment process" data-fragment-index="10">
 <rect x="160" y="380" width="180" height="46" rx="8"/><rect x="160" y="380" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M332.35,391.72 L334.45,392.18 L334.45,393.82 L332.35,394.28 L331.69,395.87 L332.85,397.69 L331.69,398.85 L329.87,397.69 L328.28,398.35 L327.82,400.45 L326.18,400.45 L325.72,398.35 L324.13,397.69 L322.31,398.85 L321.15,397.69 L322.31,395.87 L321.65,394.28 L319.55,393.82 L319.55,392.18 L321.65,391.72 L322.31,390.13 L321.15,388.31 L322.31,387.15 L324.13,388.31 L325.72,387.65 L326.18,385.55 L327.82,385.55 L328.28,387.65 L329.87,388.31 L331.69,387.15 L332.85,388.31 L331.69,390.13 Z M329.3,393 A2.3,2.3 0 1 0 324.7,393 A2.3,2.3 0 1 0 329.3,393 Z"/></g>
 <text class="label" x="250" y="408">Browser</text>
-<g class="fragment input" data-fragment-index="9" style="--chars: 19; --t0: 0.3s; --type: 1.52s; --enter: 2.22s; --launch: 2.22s"><g class="prompt" style="--at: 0"><text class="typed" x="166" y="444">http://W.X.Y.Z:3000</text><text class="cursor" x="166" y="444">█</text></g></g><g class="fragment transient clock" data-fragment-index="10" data-gone-from="17" style="--gone-delay: 1.1s"><circle cx="327" cy="393" r="6.5"/><path d="M327,389 V393 H330"/></g><g class="fragment pulse" data-fragment-index="18"/></g>
-<g id="diagram-506-systemd-node-guessit" class="fragment child process" data-fragment-index="7" style="--launch: 0.6s">
+<g class="fragment input" data-fragment-index="11" style="--chars: 19; --t0: 0.3s; --type: 1.52s; --enter: 2.22s; --launch: 2.22s"><g class="prompt" style="--at: 0"><text class="typed" x="166" y="444">http://W.X.Y.Z:3000</text><text class="cursor" x="166" y="444">█</text></g></g><g class="fragment transient clock" data-fragment-index="12" data-gone-from="19" style="--gone-delay: 1.1s"><circle cx="327" cy="393" r="6.5"/><path d="M327,389 V393 H330"/></g><g class="fragment pulse" data-fragment-index="20"/></g>
+<g id="diagram-506-systemd-node-guessit" class="fragment child process" data-fragment-index="9" style="--launch: 0.6s">
 <rect x="600" y="380" width="180" height="46" rx="8"/><rect x="600" y="380" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M772.35,391.72 L774.45,392.18 L774.45,393.82 L772.35,394.28 L771.69,395.87 L772.85,397.69 L771.69,398.85 L769.87,397.69 L768.28,398.35 L767.82,400.45 L766.18,400.45 L765.72,398.35 L764.13,397.69 L762.31,398.85 L761.15,397.69 L762.31,395.87 L761.65,394.28 L759.55,393.82 L759.55,392.18 L761.65,391.72 L762.31,390.13 L761.15,388.31 L762.31,387.15 L764.13,388.31 L765.72,387.65 L766.18,385.55 L767.82,385.55 L768.28,387.65 L769.87,388.31 L771.69,387.15 L772.85,388.31 L771.69,390.13 Z M769.3,393 A2.3,2.3 0 1 0 764.7,393 A2.3,2.3 0 1 0 769.3,393 Z"/></g>
 <text class="label" x="690" y="400">Guess It</text>
 <text class="command" x="690" y="416">node server.js</text>
@@ -675,55 +683,58 @@ break-inside: avoid;
 <path d="M600,396 L582,380 M600,410 L582,426"/>
 <text x="586" y="374">3000</text>
 </g>
-<g class="fragment pulse" data-fragment-index="11"/><g class="fragment transient clock" data-fragment-index="13" data-gone-from="15" style="--gone-delay: 1.1s"><circle cx="767" cy="393" r="6.5"/><path d="M767,389 V393 H770"/></g><g class="fragment pulse" data-fragment-index="16"/></g>
-<g id="diagram-506-systemd-node-postgresql" class="fragment child process" data-fragment-index="6" style="--launch: 0.6s">
+<g class="fragment pulse" data-fragment-index="13"/><g class="fragment transient clock" data-fragment-index="15" data-gone-from="17" style="--gone-delay: 1.1s"><circle cx="767" cy="393" r="6.5"/><path d="M767,389 V393 H770"/></g><g class="fragment pulse" data-fragment-index="18"/></g>
+<g id="diagram-506-systemd-node-postgresql" class="fragment child process" data-fragment-index="8" style="--launch: 0.6s">
 <rect x="880" y="540" width="180" height="46" rx="8"/><rect x="880" y="540" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M1052.35,551.72 L1054.45,552.18 L1054.45,553.82 L1052.35,554.28 L1051.69,555.87 L1052.85,557.69 L1051.69,558.85 L1049.87,557.69 L1048.28,558.35 L1047.82,560.45 L1046.18,560.45 L1045.72,558.35 L1044.13,557.69 L1042.31,558.85 L1041.15,557.69 L1042.31,555.87 L1041.65,554.28 L1039.55,553.82 L1039.55,552.18 L1041.65,551.72 L1042.31,550.13 L1041.15,548.31 L1042.31,547.15 L1044.13,548.31 L1045.72,547.65 L1046.18,545.55 L1047.82,545.55 L1048.28,547.65 L1049.87,548.31 L1051.69,547.15 L1052.85,548.31 L1051.69,550.13 Z M1049.3,553 A2.3,2.3 0 1 0 1044.7,553 A2.3,2.3 0 1 0 1049.3,553 Z"/></g>
 <text class="label" x="970" y="568">PostgreSQL</text>
 <g id="diagram-506-systemd-socket-postgresql-5432" class="socket">
 <path d="M880,556 L862,540 M880,570 L862,586"/>
 <text x="866" y="534">5432</text>
 </g>
-<g class="fragment pulse" data-fragment-index="14"/></g>
-<g id="diagram-506-systemd-edge-ssh-client-ssh-session" class="edge comm detail" data-gone-from="2">
+<g class="fragment pulse" data-fragment-index="16"/></g>
+<g id="diagram-506-systemd-edge-ssh-client-ssh-session" class="edge comm detail" data-gone-from="4">
 <path d="M350,213 H480 C540,213 540,213 594,213" marker-end="url(#diagram-506-systemd-arrow-comm)"/>
 <text x="440" y="218">W.X.Y.Z</text>
 </g>
-<g id="diagram-506-systemd-edge-sshd-ssh-session" class="edge control detail" data-gone-from="2">
+<g id="diagram-506-systemd-edge-sshd-ssh-session" class="edge control detail" data-gone-from="4">
 <path d="M680,142 V184" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-ssh-client-ssh-session-again" class="fragment edge comm detail" data-fragment-index="3" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-edge-ssh-client-ssh-session-again" class="fragment edge comm detail" data-fragment-index="5" data-gone-from="6" style="--gone-delay: 3.18s">
 <path d="M350,213 H480 C540,213 540,213 594,213" marker-end="url(#diagram-506-systemd-arrow-comm)"/>
 <text x="440" y="218">W.X.Y.Z</text>
 </g>
-<g id="diagram-506-systemd-edge-sshd-ssh-session-again" class="fragment edge control detail" data-fragment-index="3" data-gone-from="4" style="--gone-delay: 3.18s">
+<g id="diagram-506-systemd-edge-sshd-ssh-session-again" class="fragment edge control detail" data-fragment-index="5" data-gone-from="6" style="--gone-delay: 3.18s">
 <path d="M680,142 V184" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-remote-shell-reboot" class="fragment fade-on edge control transient" data-fragment-index="4" style="--gone-delay: 3.18s; --delay: 1.58s" data-gone-from="4">
+<g id="diagram-506-systemd-edge-remote-shell-reboot" class="fragment fade-on edge control transient" data-fragment-index="6" style="--gone-delay: 3.18s; --delay: 1.58s" data-gone-from="6">
 <path d="M700,236 V280" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-remote-shell-systemctl" class="fragment fade-on edge control transient" data-fragment-index="0" style="--gone-delay: 1s; --delay: 2.7s" data-gone-from="1">
+<g id="diagram-506-systemd-edge-remote-shell-systemctl" class="fragment fade-on edge control transient" data-fragment-index="0" style="--gone-delay: 1.1s; --delay: 2.7s" data-gone-from="3">
 <path d="M760,236 V280" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-systemd-guessit-before-reboot" class="fragment fade-on edge control transient" data-fragment-index="1" style="--gone-delay: 3.18s; --delay: 0s" data-gone-from="4">
-<path d="M940,326 V393 Q940,403 930,403 H780" marker-end="url(#diagram-506-systemd-arrow-control)"/>
+<g id="diagram-506-systemd-edge-systemctl-systemd" class="fragment draw-on edge comm transient" data-fragment-index="0" style="--gone-delay: 1.1s; --delay: 3.5s" data-gone-from="3">
+<path d="M820,303 H940" marker-end="url(#diagram-506-systemd-arrow-comm)" pathLength="1"/>
 </g>
-<g id="diagram-506-systemd-edge-systemd-sshd-before-reboot" class="edge control detail" data-gone-from="4" style="--gone-delay: 3.18s">
-<path d="M920,280 V129 Q920,119 910,119 H760" marker-end="url(#diagram-506-systemd-arrow-control)"/>
+<g id="diagram-506-systemd-edge-systemd-guessit-before-reboot" class="fragment fade-on edge control transient" data-fragment-index="2" style="--gone-delay: 3.18s; --delay: 0s" data-gone-from="6">
+<path d="M980,326 V393 Q980,403 970,403 H780" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-systemd-postgresql-before-reboot" class="edge control detail" data-gone-from="4" style="--gone-delay: 3.18s">
-<path d="M1010,326 V540" marker-end="url(#diagram-506-systemd-arrow-control)"/>
+<g id="diagram-506-systemd-edge-systemd-sshd-before-reboot" class="edge control detail" data-gone-from="6" style="--gone-delay: 3.18s">
+<path d="M960,280 V129 Q960,119 950,119 H760" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-systemd-guessit" class="fragment fade-on edge control" data-fragment-index="7" style="--delay: 0s">
-<path d="M940,326 V393 Q940,403 930,403 H780" marker-end="url(#diagram-506-systemd-arrow-control)"/>
+<g id="diagram-506-systemd-edge-systemd-postgresql-before-reboot" class="edge control detail" data-gone-from="6" style="--gone-delay: 3.18s">
+<path d="M1040,326 V540" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-systemd-postgresql" class="fragment fade-on edge control" data-fragment-index="6" style="--delay: 0s">
-<path d="M1010,326 V540" marker-end="url(#diagram-506-systemd-arrow-control)"/>
+<g id="diagram-506-systemd-edge-systemd-guessit" class="fragment fade-on edge control" data-fragment-index="9" style="--delay: 0s">
+<path d="M980,326 V393 Q980,403 970,403 H780" marker-end="url(#diagram-506-systemd-arrow-control)"/>
 </g>
-<g id="diagram-506-systemd-edge-browser-guessit" class="fragment draw-on edge comm" data-fragment-index="9" style="--delay: 2.42s">
+<g id="diagram-506-systemd-edge-systemd-postgresql" class="fragment fade-on edge control" data-fragment-index="8" style="--delay: 0s">
+<path d="M1040,326 V540" marker-end="url(#diagram-506-systemd-arrow-control)"/>
+</g>
+<g id="diagram-506-systemd-edge-browser-guessit" class="fragment draw-on edge comm" data-fragment-index="11" style="--delay: 2.42s">
 <path d="M340,403 H600" marker-end="url(#diagram-506-systemd-arrow-comm)" pathLength="1"/>
 <text x="470" y="408">http://W.X.Y.Z:3000</text>
 </g>
-<g id="diagram-506-systemd-edge-guessit-postgresql" class="fragment draw-on edge comm" data-fragment-index="12" style="--delay: 0s">
+<g id="diagram-506-systemd-edge-guessit-postgresql" class="fragment draw-on edge comm" data-fragment-index="14" style="--delay: 0s">
 <path d="M690,426 V553 Q690,563 700,563 H880" marker-end="url(#diagram-506-systemd-arrow-comm)" pathLength="1"/>
 <text x="790" y="604">postgresql://guessit:pw@localhost:5432/guessit</text>
 </g>
@@ -744,7 +755,7 @@ break-inside: avoid;
 <g class="process"><rect x="304" y="452" width="22" height="18" rx="3"/></g>
 <g class="socket"><path d="M304,457 L291,448 M304,465 L291,474"/></g>
 </g>
-<g class="overlay packet fragment whole" data-fragment-index="10"><g class="leg" style="offset-path: path('M340,403 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="13"><g class="leg" style="offset-path: path('M690,426 V553 Q690,563 700,563 H880'); --from: 0%; --to: 100%"><path d="M-43,-12 H33 L43,0 L33,12 H-43 Z"/><text x="-5" y="5">SELECT …</text></g></g><g class="overlay packet fragment whole" data-fragment-index="15"><g class="leg" style="offset-path: path('M690,426 V553 Q690,563 700,563 H880'); --from: 100%; --to: 0%"><path d="M-22,-12 H22 V12 H8 L0,20 L-8,12 H-22 Z" transform="scale(1,-1)"/><text x="0" y="5">rows</text></g></g><g class="overlay packet fragment whole" data-fragment-index="17"><g class="leg" style="offset-path: path('M340,403 H600'); --from: 100%; --to: 0%"><path d="M-55,-12 H45 L55,0 L45,12 H-55 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML/CSS/JS</text></g></g></svg>
+<g class="overlay packet fragment whole" data-fragment-index="1"><g class="leg" style="offset-path: path('M820,303 H940'); --from: 0%; --to: 100%"><path d="M-63,-12 H53 L63,0 L53,12 H-63 Z"/><text x="-5" y="5">start guessit</text></g></g><g class="overlay packet fragment whole" data-fragment-index="3"><g class="leg" style="offset-path: path('M820,303 H940'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">done</text></g></g><g class="overlay packet fragment whole" data-fragment-index="12"><g class="leg" style="offset-path: path('M340,403 H600'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="15"><g class="leg" style="offset-path: path('M690,426 V553 Q690,563 700,563 H880'); --from: 0%; --to: 100%"><path d="M-43,-12 H33 L43,0 L33,12 H-43 Z"/><text x="-5" y="5">SELECT …</text></g></g><g class="overlay packet fragment whole" data-fragment-index="17"><g class="leg" style="offset-path: path('M690,426 V553 Q690,563 700,563 H880'); --from: 100%; --to: 0%"><path d="M-22,-12 H22 V12 H8 L0,20 L-8,12 H-22 Z" transform="scale(1,-1)"/><text x="0" y="5">rows</text></g></g><g class="overlay packet fragment whole" data-fragment-index="19"><g class="leg" style="offset-path: path('M340,403 H600'); --from: 100%; --to: 0%"><path d="M-55,-12 H45 L55,0 L45,12 H-55 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML/CSS/JS</text></g></g></svg>
 </div>
-<template class="diagram-captions"><p data-caption="rest">In this diagram, systemd, the init process, has started PostgreSQL and then Guess It when the server booted, without anyone logging in. Your browser talks to Guess It, which talks to PostgreSQL.</p><p data-caption="0">Your terminal is connected to your server over SSH. systemd, the init process, started the SSH server and PostgreSQL when the server booted. You have enabled the Guess It service, which is not running yet.</p><p data-caption="1">You run <code>systemctl</code> to start the Guess It service. <code>systemctl</code> does not start Guess It itself: it asks systemd to, through a local socket.</p><p data-caption="2">systemd starts Guess It as the <code>guessit</code> user, with the variables of its configuration file. <code>systemctl</code> exits once Guess It runs.</p><p data-caption="3">You log out and close your terminal: the SSH connection closes, and the processes at both of its ends exit. Guess It keeps running, since systemd started it, not your shell.</p><p data-caption="4">You connect to your server over SSH again.</p><p data-caption="5">You reboot the server with <code>sudo reboot</code>: every process on the server stops, systemd included, and your SSH connection closes.</p><p data-caption="6">The server boots. The kernel starts the first process, the init process with process ID 1, which is systemd on Linux.</p><p data-caption="7">systemd starts the services enabled on boot, such as the SSH server, which is not drawn here, and PostgreSQL, which listens on port 5432.</p><p data-caption="8">systemd starts Guess It, which you enabled, once PostgreSQL has started, as <code>After=postgresql.service</code> in its unit file asks. Guess It listens on port 3000, though nobody has logged in.</p><p data-caption="9">Someone opens a browser on their computer.</p><p data-caption="10">They type your server’s public IP address and port into it. The browser connects to port 3000, where Guess It is listening.</p><p data-caption="11">The browser sends an HTTP request for the home page over the connection, and waits for the answer.</p><p data-caption="12">Guess It works: Node.js runs its JavaScript code, which needs the leaderboard from the database.</p><p data-caption="13">Guess It connects to PostgreSQL on port 5432, with the database URL systemd gave it from its configuration file.</p><p data-caption="14">Guess It sends its query over the connection.</p><p data-caption="15">PostgreSQL works, running the query, while Guess It waits for the answer.</p><p data-caption="16">The rows of the leaderboard travel back to Guess It.</p><p data-caption="17">Guess It works again, building the HTML page from the rows.</p><p data-caption="18">The page travels back over the connection to the browser, with its stylesheets and scripts.</p><p data-caption="19">The browser works, displaying the page.</p></template>
+<template class="diagram-captions"><p data-caption="rest">In this diagram, systemd, the init process, has started PostgreSQL and then Guess It when the server booted, without anyone logging in. Your browser talks to Guess It, which talks to PostgreSQL.</p><p data-caption="0">Your terminal is connected to your server over SSH. systemd, the init process, started the SSH server and PostgreSQL when the server booted. You have enabled the Guess It service, which is not running yet.</p><p data-caption="1">You run <code>systemctl</code> to start the Guess It service. <code>systemctl</code> connects to systemd’s local socket.</p><p data-caption="2"><code>systemctl</code> does not start Guess It itself: it asks systemd to, and waits for the answer.</p><p data-caption="3">systemd starts Guess It as the <code>guessit</code> user, with the variables of its configuration file.</p><p data-caption="4">systemd answers that Guess It has started. <code>systemctl</code> exits, and its connection closes.</p><p data-caption="5">You log out and close your terminal: the SSH connection closes, and the processes at both of its ends exit. Guess It keeps running, since systemd started it, not your shell.</p><p data-caption="6">You connect to your server over SSH again.</p><p data-caption="7">You reboot the server with <code>sudo reboot</code>: every process on the server stops, systemd included, and your SSH connection closes.</p><p data-caption="8">The server boots. The kernel starts the first process, the init process with process ID 1, which is systemd on Linux.</p><p data-caption="9">systemd starts the services enabled on boot, such as the SSH server, which is not drawn here, and PostgreSQL, which listens on port 5432.</p><p data-caption="10">systemd starts Guess It, which you enabled, once PostgreSQL has started, as <code>After=postgresql.service</code> in its unit file asks. Guess It listens on port 3000, though nobody has logged in.</p><p data-caption="11">Someone opens a browser on their computer.</p><p data-caption="12">They type your server’s public IP address and port into it. The browser connects to port 3000, where Guess It is listening.</p><p data-caption="13">The browser sends an HTTP request for the home page over the connection, and waits for the answer.</p><p data-caption="14">Guess It works: Node.js runs its JavaScript code, which needs the leaderboard from the database.</p><p data-caption="15">Guess It connects to PostgreSQL on port 5432, with the database URL systemd gave it from its configuration file.</p><p data-caption="16">Guess It sends its query over the connection.</p><p data-caption="17">PostgreSQL works, running the query, while Guess It waits for the answer.</p><p data-caption="18">The rows of the leaderboard travel back to Guess It.</p><p data-caption="19">Guess It works again, building the HTML page from the rows.</p><p data-caption="20">The page travels back over the connection to the browser, with its stylesheets and scripts.</p><p data-caption="21">The browser works, displaying the page.</p></template>
 </div>

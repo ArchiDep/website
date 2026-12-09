@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1100 700" width="1100" height="700">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1120 700" width="1120" height="700">
   <title>A Node.js application run by systemd</title>
   <style id="diagram-styles">
     svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
@@ -115,15 +115,19 @@
   </g>
 
   <g id="node-systemctl" class="process transient">
-    <rect x="600" y="280" width="230" height="46" rx="8"/>
-    <text class="label" x="715" y="300">systemctl</text>
-    <text class="command" x="715" y="316">sudo systemctl start guessit</text>
+    <rect x="600" y="280" width="220" height="46" rx="8"/>
+    <text class="label" x="710" y="300">systemctl</text>
+    <text class="command" x="710" y="316">sudo systemctl start guessit</text>
   </g>
 
   <g id="node-systemd-before-reboot" class="process detail">
-    <rect x="880" y="280" width="160" height="46" rx="8"/>
-    <text class="label" x="960" y="300">systemd</text>
-    <text class="subtitle" x="960" y="316">Init process, PID 1</text>
+    <rect x="940" y="280" width="160" height="46" rx="8"/>
+    <text class="label" x="1020" y="300">systemd</text>
+    <text class="subtitle" x="1020" y="316">Init process, PID 1</text>
+    <g id="socket-systemd-before-reboot-private" class="socket">
+      <path d="M940,296 L922,280 M940,310 L922,326"/>
+      <text x="926" y="274">/run/systemd/private</text>
+    </g>
   </g>
 
   <g id="node-guessit-before-reboot" class="process transient">
@@ -148,9 +152,13 @@
   <!-- After the reboot: what the fully drawn diagram shows. -->
 
   <g id="node-systemd" class="process">
-    <rect x="880" y="280" width="160" height="46" rx="8"/>
-    <text class="label" x="960" y="300">systemd</text>
-    <text class="subtitle" x="960" y="316">Init process, PID 1</text>
+    <rect x="940" y="280" width="160" height="46" rx="8"/>
+    <text class="label" x="1020" y="300">systemd</text>
+    <text class="subtitle" x="1020" y="316">Init process, PID 1</text>
+    <g id="socket-systemd-private" class="socket">
+      <path d="M940,296 L922,280 M940,310 L922,326"/>
+      <text x="926" y="274">/run/systemd/private</text>
+    </g>
   </g>
 
   <g id="node-browser" class="process">
@@ -199,23 +207,26 @@
   <g id="edge-remote-shell-systemctl" class="edge control transient">
     <path d="M760,236 V280" marker-end="url(#arrow-control)"/>
   </g>
+  <g id="edge-systemctl-systemd" class="edge comm transient">
+    <path d="M820,303 H940" marker-end="url(#arrow-comm)"/>
+  </g>
   <g id="edge-systemd-guessit-before-reboot" class="edge control transient">
-    <path d="M940,326 V393 Q940,403 930,403 H780" marker-end="url(#arrow-control)"/>
+    <path d="M980,326 V393 Q980,403 970,403 H780" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemd-sshd-before-reboot" class="edge control detail">
-    <path d="M920,280 V129 Q920,119 910,119 H760" marker-end="url(#arrow-control)"/>
+    <path d="M960,280 V129 Q960,119 950,119 H760" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemd-postgresql-before-reboot" class="edge control detail">
-    <path d="M1010,326 V540" marker-end="url(#arrow-control)"/>
+    <path d="M1040,326 V540" marker-end="url(#arrow-control)"/>
   </g>
 
   <!-- Edges after the reboot -->
 
   <g id="edge-systemd-guessit" class="edge control">
-    <path d="M940,326 V393 Q940,403 930,403 H780" marker-end="url(#arrow-control)"/>
+    <path d="M980,326 V393 Q980,403 970,403 H780" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemd-postgresql" class="edge control">
-    <path d="M1010,326 V540" marker-end="url(#arrow-control)"/>
+    <path d="M1040,326 V540" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-browser-guessit" class="edge comm">
     <path d="M340,403 H600" marker-end="url(#arrow-comm)"/>
