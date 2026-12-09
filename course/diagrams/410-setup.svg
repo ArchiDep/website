@@ -19,6 +19,7 @@
     svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
     svg.diagram .group rect { fill: #edf5fd; stroke: #6aa5dc; stroke-width: 1.25; }
     svg.diagram .group text { font-size: 15px; font-weight: 700; fill: #2368a8; }
+    svg.diagram .block path { fill: none; stroke: #d62828; stroke-width: 3; stroke-linecap: round; }
     svg.diagram .marker-comm { fill: #000; }
     svg.diagram .marker-control { fill: #fff; stroke: #000; stroke-width: 1.25; }
     svg.diagram .legend .frame { fill: none; stroke: #999; stroke-dasharray: 2 2; }

@@ -901,8 +901,11 @@ brewscale`) and its `data-typed` attribute holds it whole, `edge comm` or
   process is a `process containerized` with a `<use class="badge"
 href="#badge-container">` after its box. A port Docker publishes is a `socket`
   on the network's edge, inside the process it forwards to, so that it appears
-  with it. Never set a colour or a font on a shape itself: Inkscape's Fill &
-  Stroke dialog writes an inline style that overrides the shared look.
+  with it. A connection Docker blocks is an `edge comm blocked` without an
+  arrowhead, stopping just past its network's edge, followed by a `block`, a
+  `block-…` red cross where it stops, shown in a step of its own. Never set a
+  colour or a font on a shape itself: Inkscape's Fill & Stroke dialog writes an
+  inline style that overrides the shared look.
 - **No transform on a group**, except the legend, which is placed with one.
   Positions are read from the shapes' own attributes.
 - **No flowed text**, which browsers do not draw.
