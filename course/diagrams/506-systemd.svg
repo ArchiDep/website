@@ -15,6 +15,7 @@
     svg.diagram .edge.control path { stroke-dasharray: 3 4; }
     svg.diagram .edge text { font-size: 14px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
     svg.diagram .edge text.beside { text-anchor: end; }
+    svg.diagram .edge text.start { text-anchor: start; }
     svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
     svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
     svg.diagram .group rect { fill: #edf5fd; stroke: #6aa5dc; stroke-width: 1.25; }

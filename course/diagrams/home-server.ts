@@ -6,7 +6,9 @@
 // process that answers it. Brewscale 1 answers the request to Brewscale, and
 // Revprod's landing page the request to Revprod's home page, so the connections
 // to the other Brewscale processes and to Revprod's backend are only in the
-// fully drawn diagram.
+// fully drawn diagram. Minesweeper's request is the one its page makes to the
+// API for the previous games, the one that reaches PostgreSQL, over the
+// connection Minesweeper opened when it started.
 import {
   ARRIVED,
   connect,
@@ -24,6 +26,9 @@ const BREWSCALE = 'edge-browser-brewscale';
 const GUESSIT_PROXY = 'edge-nginx-guessit';
 const DATABASE = 'edge-guessit-postgresql';
 const BREWSCALE_PROXY = 'edge-nginx-brewscale-1';
+const MINESWEEPER = 'edge-browser-minesweeper';
+const MINESWEEPER_PROXY = 'edge-nginx-minesweeper';
+const MINESWEEPER_DATABASE = 'edge-minesweeper-postgresql';
 const REVPROD = 'edge-browser-revprod';
 const REVPROD_PROXY = 'edge-nginx-revprod-landing';
 
@@ -34,6 +39,9 @@ const nginxWaitsForGuessit = waiting('node-nginx');
 const guessitWaits = waiting('node-guessit');
 const browserWaitsForBrewscale = waiting('node-browser');
 const nginxWaitsForBrewscale = waiting('node-nginx');
+const browserWaitsForMinesweeper = waiting('node-browser');
+const nginxWaitsForMinesweeper = waiting('node-nginx');
+const minesweeperWaits = waiting('node-minesweeper');
 const browserWaitsForRevprod = waiting('node-browser');
 const nginxWaitsForRevprod = waiting('node-nginx');
 
@@ -134,6 +142,44 @@ export default diagram({
       browserWaitsForBrewscale.stop({ after: ARRIVED })
     ),
     step(
+      'The page of Minesweeper, open in the browser, asks its API for the ' +
+        'previous games, at <code>https://minesweeper.jde.archidep2.ch</code>, ' +
+        'again from the same nginx on the same port 443.',
+      connect(MINESWEEPER),
+      data(MINESWEEPER, 'GET /api/games').whole(),
+      browserWaitsForMinesweeper.start()
+    ),
+    step(
+      'nginx picks the configuration of Minesweeper, which proxies the ' +
+        'request to <code>http://127.0.0.1:4000</code>. nginx connects to ' +
+        'Minesweeper on port 4000, and forwards the request.',
+      connect(MINESWEEPER_PROXY),
+      data(MINESWEEPER_PROXY, 'GET /api/games').whole(),
+      nginxWaitsForMinesweeper.start()
+    ),
+    step(
+      'Minesweeper queries PostgreSQL for the previous games, over the ' +
+        'connection it opened when it started.',
+      data(MINESWEEPER_DATABASE, 'SELECT …').whole(),
+      minesweeperWaits.start()
+    ),
+    step(
+      'The rows of the previous games travel back to Minesweeper.',
+      data(MINESWEEPER_DATABASE, 'rows', { reverse: true }).whole(),
+      minesweeperWaits.stop({ after: ARRIVED })
+    ),
+    step(
+      'Minesweeper answers with the previous games, as JSON, which travel ' +
+        'back to nginx.',
+      data(MINESWEEPER_PROXY, 'JSON', { reverse: true }).whole(),
+      nginxWaitsForMinesweeper.stop({ after: ARRIVED })
+    ),
+    step(
+      'nginx sends the previous games on to the browser.',
+      data(MINESWEEPER, 'JSON', { reverse: true }).whole(),
+      browserWaitsForMinesweeper.stop({ after: ARRIVED })
+    ),
+    step(
       'The browser asks for <code>http://revprod.jde.archidep2.ch</code>, ' +
         'which has no certificate: it connects to port 80, the default port ' +
         'of HTTP, where the same nginx listens, and sends its request ' +
@@ -157,7 +203,7 @@ export default diagram({
       nginxWaitsForRevprod.stop({ after: ARRIVED })
     ),
     step(
-      'nginx sends the home page of Revprod on to the browser. Four sites, ' +
+      'nginx sends the home page of Revprod on to the browser. Five sites, ' +
         'one nginx: the name in the <code>Host</code> header is what told them ' +
         'apart.',
       data(REVPROD, 'HTML', { reverse: true }).whole(),

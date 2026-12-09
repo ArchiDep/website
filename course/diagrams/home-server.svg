@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1620 740" width="1620" height="740">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1620 880" width="1620" height="880">
   <title>Everything deployed so far on your cloud server</title>
   <style id="diagram-styles">
     svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
@@ -15,6 +15,7 @@
     svg.diagram .edge.control path { stroke-dasharray: 3 4; }
     svg.diagram .edge text { font-size: 14px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
     svg.diagram .edge text.beside { text-anchor: end; }
+    svg.diagram .edge text.start { text-anchor: start; }
     svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
     svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
     svg.diagram .group rect { fill: #edf5fd; stroke: #6aa5dc; stroke-width: 1.25; }
@@ -45,8 +46,8 @@
   <g id="lane-server" class="lane"><text class="lane-heading" x="1080" y="58">Server</text></g>
 
   <g id="boundary-internet" class="boundary">
-    <line x1="400" y1="48" x2="400" y2="720"/>
-    <line x1="540" y1="48" x2="540" y2="720"/>
+    <line x1="400" y1="48" x2="400" y2="860"/>
+    <line x1="540" y1="48" x2="540" y2="860"/>
   </g>
 
   <g id="cloud-internet" class="cloud">
@@ -60,154 +61,180 @@
     <text class="subtitle" x="1460" y="96">Init process, PID 1</text>
   </g>
   <g id="node-browser" class="process">
-    <rect x="160" y="240" width="180" height="240" rx="8"/>
-    <text class="label" x="250" y="365">Browser</text>
+    <rect x="160" y="320" width="180" height="300" rx="8"/>
+    <text class="label" x="250" y="475">Browser</text>
   </g>
   <g id="node-nginx" class="process">
-    <rect x="600" y="240" width="180" height="240" rx="8"/>
-    <text class="label" x="690" y="365">nginx</text>
+    <rect x="600" y="320" width="180" height="300" rx="8"/>
+    <text class="label" x="690" y="475">nginx</text>
     <g id="socket-nginx-443" class="socket">
-      <path d="M600,252 L582,236 M600,368 L582,384"/>
-      <text x="586" y="230">443</text>
+      <path d="M600,332 L582,316 M600,488 L582,504"/>
+      <text x="586" y="310">443</text>
     </g>
     <g id="socket-nginx-80" class="socket">
-      <path d="M600,424 L582,408 M600,462 L582,478"/>
-      <text x="586" y="402">80</text>
+      <path d="M600,544 L582,528 M600,582 L582,598"/>
+      <text x="586" y="522">80</text>
     </g>
   </g>
   <g id="node-guessit" class="process">
-    <rect x="1040" y="140" width="180" height="46" rx="8"/>
-    <text class="label" x="1130" y="160">Guess It</text>
-    <text class="command" x="1130" y="176">node server.js</text>
+    <rect x="900" y="140" width="180" height="46" rx="8"/>
+    <text class="label" x="990" y="160">Guess It</text>
+    <text class="command" x="990" y="176">node server.js</text>
     <g id="socket-guessit-3000" class="socket">
-      <path d="M1040,156 L1022,140 M1040,170 L1022,186"/>
-      <text x="1026" y="134">3000</text>
+      <path d="M900,156 L882,140 M900,170 L882,186"/>
+      <text x="886" y="134">3000</text>
     </g>
   </g>
   <g id="node-postgresql" class="process">
-    <rect x="1360" y="140" width="180" height="46" rx="8"/>
-    <text class="label" x="1450" y="168">PostgreSQL</text>
+    <rect x="1360" y="140" width="180" height="66" rx="8"/>
+    <text class="label" x="1450" y="178">PostgreSQL</text>
     <g id="socket-postgresql-5432" class="socket">
-      <path d="M1360,156 L1342,140 M1360,170 L1342,186"/>
-      <text x="1346" y="134">5432</text>
+      <path d="M1360,152 L1342,136 M1360,194 L1342,210"/>
+      <text x="1346" y="130">5432</text>
+    </g>
+  </g>
+  <g id="node-minesweeper" class="process">
+    <rect x="1040" y="260" width="200" height="46" rx="8"/>
+    <text class="label" x="1140" y="280">Minesweeper</text>
+    <text class="command" x="1140" y="296">minesweeper start</text>
+    <g id="socket-minesweeper-4000" class="socket">
+      <path d="M1040,276 L1022,260 M1040,290 L1022,306"/>
+      <text x="1026" y="254">4000</text>
     </g>
   </g>
   <g id="node-brewscale-1" class="process">
-    <rect x="1040" y="300" width="280" height="46" rx="8"/>
-    <text class="label" x="1180" y="320">Brewscale 1</text>
-    <text class="command" x="1180" y="336">java -jar target/brewscale.jar 1</text>
+    <rect x="1040" y="380" width="280" height="46" rx="8"/>
+    <text class="label" x="1180" y="400">Brewscale 1</text>
+    <text class="command" x="1180" y="416">java -jar target/brewscale.jar 1</text>
     <g id="socket-brewscale-1-4201" class="socket">
-      <path d="M1040,316 L1022,300 M1040,330 L1022,346"/>
-      <text x="1026" y="294">4201</text>
+      <path d="M1040,396 L1022,380 M1040,410 L1022,426"/>
+      <text x="1026" y="374">4201</text>
     </g>
   </g>
   <g id="node-brewscale-2" class="process">
-    <rect x="1040" y="380" width="280" height="46" rx="8"/>
-    <text class="label" x="1180" y="400">Brewscale 2</text>
-    <text class="command" x="1180" y="416">java -jar target/brewscale.jar 2</text>
+    <rect x="1040" y="460" width="280" height="46" rx="8"/>
+    <text class="label" x="1180" y="480">Brewscale 2</text>
+    <text class="command" x="1180" y="496">java -jar target/brewscale.jar 2</text>
     <g id="socket-brewscale-2-4202" class="socket">
-      <path d="M1040,396 L1022,380 M1040,410 L1022,426"/>
-      <text x="1026" y="374">4202</text>
+      <path d="M1040,476 L1022,460 M1040,490 L1022,506"/>
+      <text x="1026" y="454">4202</text>
     </g>
   </g>
   <g id="node-brewscale-3" class="process">
-    <rect x="1040" y="460" width="280" height="46" rx="8"/>
-    <text class="label" x="1180" y="480">Brewscale 3</text>
-    <text class="command" x="1180" y="496">java -jar target/brewscale.jar 3</text>
+    <rect x="1040" y="540" width="280" height="46" rx="8"/>
+    <text class="label" x="1180" y="560">Brewscale 3</text>
+    <text class="command" x="1180" y="576">java -jar target/brewscale.jar 3</text>
     <g id="socket-brewscale-3-4203" class="socket">
-      <path d="M1040,476 L1022,460 M1040,490 L1022,506"/>
-      <text x="1026" y="454">4203</text>
+      <path d="M1040,556 L1022,540 M1040,570 L1022,586"/>
+      <text x="1026" y="534">4203</text>
     </g>
   </g>
   <g id="node-revprod-landing" class="process">
-    <rect x="1040" y="560" width="280" height="46" rx="8"/>
-    <text class="label" x="1180" y="580">Revprod landing page</text>
-    <text class="command" x="1180" y="596">python3 -m revprod_landing</text>
+    <rect x="1040" y="640" width="280" height="46" rx="8"/>
+    <text class="label" x="1180" y="660">Revprod landing page</text>
+    <text class="command" x="1180" y="676">python3 -m revprod_landing</text>
     <g id="socket-revprod-landing-4300" class="socket">
-      <path d="M1040,576 L1022,560 M1040,590 L1022,606"/>
-      <text x="1026" y="554">4300</text>
+      <path d="M1040,656 L1022,640 M1040,670 L1022,686"/>
+      <text x="1026" y="634">4300</text>
     </g>
   </g>
   <g id="node-revprod-backend" class="process">
-    <rect x="1040" y="640" width="280" height="46" rx="8"/>
-    <text class="label" x="1180" y="660">Revprod backend</text>
-    <text class="command" x="1180" y="676">node bin.js</text>
+    <rect x="1040" y="720" width="280" height="46" rx="8"/>
+    <text class="label" x="1180" y="740">Revprod backend</text>
+    <text class="command" x="1180" y="756">node bin.js</text>
     <g id="socket-revprod-backend-4301" class="socket">
-      <path d="M1040,656 L1022,640 M1040,670 L1022,686"/>
-      <text x="1026" y="634">4301</text>
+      <path d="M1040,736 L1022,720 M1040,750 L1022,766"/>
+      <text x="1026" y="714">4301</text>
     </g>
   </g>
 
   <!-- Edges -->
   <g id="edge-systemd-nginx" class="edge control">
-    <path d="M1380,83 H700 Q690,83 690,93 V240" marker-end="url(#arrow-control)"/>
+    <path d="M1380,83 H700 Q690,83 690,93 V320" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemd-guessit" class="edge control">
-    <path d="M1380,98 H1140 Q1130,98 1130,108 V140" marker-end="url(#arrow-control)"/>
+    <path d="M1380,98 H1000 Q990,98 990,108 V140" marker-end="url(#arrow-control)"/>
   </g>
   <g id="edge-systemd-postgresql" class="edge control">
     <path d="M1460,106 V140" marker-end="url(#arrow-control)"/>
   </g>
-  <g id="edge-systemd-brewscale-1" class="edge control">
-    <path d="M1540,83 H1570 Q1580,83 1580,93 V313 Q1580,323 1570,323 H1320" marker-end="url(#arrow-control)"/>
+  <g id="edge-systemd-minesweeper" class="edge control">
+    <path d="M1540,83 H1570 Q1580,83 1580,93 V283 Q1580,293 1570,293 H1240" marker-end="url(#arrow-control)"/>
   </g>
-  <g id="edge-systemd-brewscale-2" class="edge control">
+  <g id="edge-systemd-brewscale-1" class="edge control">
     <path d="M1540,83 H1570 Q1580,83 1580,93 V393 Q1580,403 1570,403 H1320" marker-end="url(#arrow-control)"/>
   </g>
-  <g id="edge-systemd-brewscale-3" class="edge control">
+  <g id="edge-systemd-brewscale-2" class="edge control">
     <path d="M1540,83 H1570 Q1580,83 1580,93 V473 Q1580,483 1570,483 H1320" marker-end="url(#arrow-control)"/>
   </g>
-  <g id="edge-systemd-revprod-landing" class="edge control">
-    <path d="M1540,83 H1570 Q1580,83 1580,93 V573 Q1580,583 1570,583 H1320" marker-end="url(#arrow-control)"/>
+  <g id="edge-systemd-brewscale-3" class="edge control">
+    <path d="M1540,83 H1570 Q1580,83 1580,93 V553 Q1580,563 1570,563 H1320" marker-end="url(#arrow-control)"/>
   </g>
-  <g id="edge-systemd-revprod-backend" class="edge control">
+  <g id="edge-systemd-revprod-landing" class="edge control">
     <path d="M1540,83 H1570 Q1580,83 1580,93 V653 Q1580,663 1570,663 H1320" marker-end="url(#arrow-control)"/>
   </g>
+  <g id="edge-systemd-revprod-backend" class="edge control">
+    <path d="M1540,83 H1570 Q1580,83 1580,93 V733 Q1580,743 1570,743 H1320" marker-end="url(#arrow-control)"/>
+  </g>
   <g id="edge-browser-clock" class="edge comm">
-    <path d="M340,270 H600" marker-end="url(#arrow-comm)"/>
-    <text x="470" y="264">https://clock.jde.archidep2.ch</text>
+    <path d="M340,350 H600" marker-end="url(#arrow-comm)"/>
+    <text x="470" y="344">https://clock.jde.archidep2.ch</text>
   </g>
   <g id="edge-browser-guessit" class="edge comm">
-    <path d="M340,310 H600" marker-end="url(#arrow-comm)"/>
-    <text x="470" y="304">https://guessit.jde.archidep2.ch</text>
+    <path d="M340,390 H600" marker-end="url(#arrow-comm)"/>
+    <text x="470" y="384">https://guessit.jde.archidep2.ch</text>
   </g>
   <g id="edge-browser-brewscale" class="edge comm">
-    <path d="M340,350 H600" marker-end="url(#arrow-comm)"/>
-    <text x="470" y="344">https://brewscale.jde.archidep2.ch</text>
+    <path d="M340,430 H600" marker-end="url(#arrow-comm)"/>
+    <text x="470" y="424">https://brewscale.jde.archidep2.ch</text>
+  </g>
+  <g id="edge-browser-minesweeper" class="edge comm">
+    <path d="M340,470 H600" marker-end="url(#arrow-comm)"/>
+    <text x="470" y="464">https://minesweeper.jde.archidep2.ch</text>
   </g>
   <g id="edge-browser-revprod" class="edge comm">
-    <path d="M340,443 H600" marker-end="url(#arrow-comm)"/>
-    <text x="470" y="437">http://revprod.jde.archidep2.ch</text>
+    <path d="M340,563 H600" marker-end="url(#arrow-comm)"/>
+    <text x="470" y="557">http://revprod.jde.archidep2.ch</text>
   </g>
   <g id="edge-nginx-guessit" class="edge comm">
-    <path d="M780,263 H840 Q850,263 850,253 V173 Q850,163 860,163 H1040" marker-end="url(#arrow-comm)"/>
-    <text x="940" y="158">http://127.0.0.1:3000</text>
+    <path d="M780,343 H840 Q850,343 850,333 V173 Q850,163 860,163 H900" marker-end="url(#arrow-comm)"/>
+    <text class="beside" x="874" y="158">http://127.0.0.1:3000</text>
   </g>
   <g id="edge-guessit-postgresql" class="edge comm">
-    <path d="M1220,163 H1360" marker-end="url(#arrow-comm)"/>
-    <text x="1290" y="214">postgresql://guessit:pw@localhost:5432/guessit</text>
+    <path d="M1080,163 H1360" marker-end="url(#arrow-comm)"/>
+    <text class="start" x="1118" y="134">postgresql://guessit:pw</text>
+    <text class="start" x="1118" y="152">@localhost:5432/guessit</text>
+  </g>
+  <g id="edge-nginx-minesweeper" class="edge comm">
+    <path d="M780,363 H855 Q865,363 865,353 V293 Q865,283 875,283 H1040" marker-end="url(#arrow-comm)"/>
+    <text x="945" y="278">http://127.0.0.1:4000</text>
+  </g>
+  <g id="edge-minesweeper-postgresql" class="edge comm">
+    <path d="M1240,275 H1300 Q1310,275 1310,265 V193 Q1310,183 1320,183 H1360" marker-end="url(#arrow-comm)"/>
+    <text class="start" x="1322" y="236">ecto://minesweeper:pw</text>
+    <text class="start" x="1322" y="254">@localhost:5432/minesweeper</text>
   </g>
   <g id="edge-nginx-brewscale-1" class="edge comm">
-    <path d="M780,323 H1040" marker-end="url(#arrow-comm)"/>
-    <text x="905" y="318">http://127.0.0.1:4201</text>
+    <path d="M780,403 H1040" marker-end="url(#arrow-comm)"/>
+    <text x="905" y="398">http://127.0.0.1:4201</text>
   </g>
   <g id="edge-nginx-brewscale-2" class="edge comm at-rest">
-    <path d="M780,323 H840 Q850,323 850,333 V393 Q850,403 860,403 H1040" marker-end="url(#arrow-comm)"/>
-    <text x="940" y="398">http://127.0.0.1:4202</text>
+    <path d="M780,403 H840 Q850,403 850,413 V473 Q850,483 860,483 H1040" marker-end="url(#arrow-comm)"/>
+    <text x="940" y="478">http://127.0.0.1:4202</text>
   </g>
   <g id="edge-nginx-brewscale-3" class="edge comm at-rest">
-    <path d="M780,323 H840 Q850,323 850,333 V473 Q850,483 860,483 H1040" marker-end="url(#arrow-comm)"/>
-    <text x="940" y="478">http://127.0.0.1:4203</text>
+    <path d="M780,403 H840 Q850,403 850,413 V553 Q850,563 860,563 H1040" marker-end="url(#arrow-comm)"/>
+    <text x="940" y="558">http://127.0.0.1:4203</text>
   </g>
   <g id="edge-nginx-revprod-landing" class="edge comm">
-    <path d="M780,443 H810 Q820,443 820,453 V573 Q820,583 830,583 H1040" marker-end="url(#arrow-comm)"/>
-    <text x="940" y="578">http://127.0.0.1:4300</text>
+    <path d="M780,593 H810 Q820,593 820,603 V653 Q820,663 830,663 H1040" marker-end="url(#arrow-comm)"/>
+    <text x="940" y="658">http://127.0.0.1:4300</text>
   </g>
   <g id="edge-nginx-revprod-backend" class="edge comm at-rest">
-    <path d="M780,443 H810 Q820,443 820,453 V653 Q820,663 830,663 H1040" marker-end="url(#arrow-comm)"/>
-    <text x="940" y="658">http://127.0.0.1:4301</text>
+    <path d="M780,593 H810 Q820,593 820,603 V733 Q820,743 830,743 H1040" marker-end="url(#arrow-comm)"/>
+    <text x="940" y="738">http://127.0.0.1:4301</text>
   </g>
-  <g id="legend" class="legend" transform="translate(0,220)">
+  <g id="legend" class="legend" transform="translate(0,360)">
     <rect class="frame" x="32" y="292" width="308" height="190"/>
     <text class="title" x="186" y="318">Legend</text>
     <g class="process">
