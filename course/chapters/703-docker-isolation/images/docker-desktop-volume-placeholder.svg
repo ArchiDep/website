@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 760" width="1380" height="760">
-  <title>Placeholder: Docker Desktop, Volumes section, stored data of web-data</title>
-  <rect x="4" y="4" width="1372" height="752" rx="12" fill="#f4f4f4" stroke="#999" stroke-width="4" stroke-dasharray="16 12"/>
-  <line x1="4" y1="4" x2="1376" y2="756" stroke="#ddd" stroke-width="2"/>
-  <line x1="1376" y1="4" x2="4" y2="756" stroke="#ddd" stroke-width="2"/>
-  <text x="690" y="370" font-family="'PT Sans', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#666" text-anchor="middle">Placeholder</text>
-  <text x="690" y="420" font-family="'PT Sans', Helvetica, Arial, sans-serif" font-size="24" fill="#666" text-anchor="middle">Docker Desktop, Volumes section, stored data of web-data</text>
-</svg>

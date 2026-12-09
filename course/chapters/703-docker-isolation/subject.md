@@ -1270,7 +1270,7 @@ root@8d1f6a3c27be:/# exit
 Visit [http://localhost:3000](http://localhost:3000) in your browser again. You
 should see the updated welcome message:
 
-![Docker nginx volume modified](./images/docker-nginx-volume-modified-placeholder.svg)
+![Docker nginx volume modified](./images/dockerized-nginx-volume-storage.png)
 
 Now stop and remove the `web` container, then run a new one with the same volume:
 
@@ -1284,7 +1284,7 @@ $> docker run -d --name web -p 3000:80 -v web-data:/usr/share/nginx/html isolati
 Visit [http://localhost:3000](http://localhost:3000) in your browser again. You
 should still see the modified welcome message:
 
-![Docker nginx volume modified](./images/docker-nginx-volume-modified-placeholder.svg)
+![Docker nginx volume modified](./images/dockerized-nginx-volume-storage.png)
 
 The thin writable layer of the first container was deleted with it, but the
 volume was not. **A volume exists independently of the containers that use it.**
@@ -1316,7 +1316,7 @@ machine in which Docker Desktop runs your containers.
 You do not need to go there yourself. You can see the files of a volume in the
 **Volumes** section of Docker Desktop:
 
-![The files of the web-data volume in Docker Desktop](./images/docker-desktop-volume-placeholder.svg)
+![The files of the web-data volume in Docker Desktop](./images/docker-desktop-volume-storage.png)
 
 #### Remove a volume
 

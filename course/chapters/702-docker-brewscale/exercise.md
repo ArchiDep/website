@@ -393,7 +393,7 @@ navigate to [http://localhost:8080](http://localhost:8080) in your browser,
 Docker routes these requests to port 3000 in the container, where Brewscale is
 listening.
 
-![Brewscale in a container](./images/brewscale-success-placeholder.svg)
+![Brewscale in a container](./images/dockerized-brewscale.png)
 
 **Success!** 🎉 Order a coffee to celebrate.
 
