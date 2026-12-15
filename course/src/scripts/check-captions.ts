@@ -144,7 +144,11 @@ async function pageWithDiagram(): Promise<string> {
   }
 
   const chaptersDir = path.join(courseRoot, 'chapters');
-  for (const chapter of (await readdir(chaptersDir)).sort()) {
+  const chapters = (await readdir(chaptersDir, { withFileTypes: true }))
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name)
+    .sort();
+  for (const chapter of chapters) {
     const files = await readdir(path.join(chaptersDir, chapter));
     for (const file of files.filter(f => f.endsWith('.md'))) {
       const source = await readFile(
