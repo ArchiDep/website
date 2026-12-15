@@ -1596,7 +1596,7 @@ volumes:
 ### :space_invader: Docker is so cool! I want more!
 
 You can read the [Docker documentation][docker-docs] or about [going further
-with Docker]({% link chapters/705-docker-compose/subject.md %}#going-further).
+with Docker]({% link chapters/705-docker-compose/subject.md %}#appendix-going-further).
 
 Want a challenge? Containerize an app of yours. On your own. Off you go!
 

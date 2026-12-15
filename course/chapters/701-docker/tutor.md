@@ -53,13 +53,15 @@ Taught later:
   "Docker Isolation".
 - Running several containers as one application with a Compose file: "Docker
   Compose".
+- Healthchecks, declared in a Compose file: an optional appendix of "Docker
+  Compose". The Dockerfile's `HEALTHCHECK` is not in the course.
 - A platform that builds an image from a Dockerfile: "Deploy web applications
   with a database to Render".
 
 Not in the course: how the kernel isolates a container (namespaces and cgroups
 are never named), the hypervisor beyond its one-line definition, publishing an
 image to a registry (`docker push`, `docker login`), `ENTRYPOINT`, `ENV`, `ARG`,
-`ADD`, `HEALTHCHECK`, building for another architecture, cleaning up with `docker
+`ADD`, building for another architecture, cleaning up with `docker
 system prune`, Podman and other container engines, and Kubernetes.
 
 ## Key concepts and vocabulary
