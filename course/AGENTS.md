@@ -19,6 +19,11 @@ and automated agents interacting with this project.
   in them you could not check, such as an expected output you could not run.
   Only keep existing notes up to date: writing a chapter's notes from scratch is
   a task of its own, done when asked.
+- **When you write or revise an exercise's tutor notes, go through every pitfall
+  in them** and ask whether students are likely to run into it. If so, its home
+  is the page's "Troubleshooting" section, where every student finds it, not only
+  those with a tutor: write the entry there and remove the pitfall from the
+  notes. Check the error message and the fix by running them where you can.
 - **Read the TypeScript Guidelines in [General Coding
   Guidelines](./CONTRIBUTING.md#general-coding-guidelines) before writing or
   changing any TypeScript**, in this directory or its tests, and check your diff

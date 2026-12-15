@@ -52,10 +52,13 @@ to the hook after that `cd` would still use `GIT_DIR=.`, and fail.
 
 ## Where it leads
 
-This is the last exercise on Guess It's deployment on the student's server, just
-before the graded exercise, which deploys a new application from scratch. In
-particular:
+This is the last exercise on the deployment of Guess It that the student has
+built by hand since 410, run by systemd behind nginx, just before the graded
+exercise, which deploys a new application the same way. In particular:
 
+- "Deploy a web application with Docker Compose" runs a second Guess It on the
+  same server, in containers and from a clone of its own. This deployment stays
+  as it is, and is what the second one is compared with.
 - "Platform-as-a-Service (PaaS)" and the deployments to hosting platforms deploy
   on a push too, but on a push to GitHub, which notifies the platform with a
   webhook, and with the build and the restart done by the platform.

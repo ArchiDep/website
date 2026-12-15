@@ -1147,12 +1147,42 @@ Compose][going-further], or containerize an application of yours.
 Here's a few tips about some problems you may encounter during this exercise. On
 your server, add `sudo` in front of the `docker` commands.
 
+### :boom: `npm error code EACCES` when building the image
+
+The build also says `permission denied, mkdir '/guessit/node_modules'`. The
+instructions of a Dockerfile run in order, and every `RUN` after the `USER`
+instruction runs as that user. The `node` user is not allowed to write in the
+working directory, which belongs to `root`.
+
+Install the dependencies before you switch to the `node` user.
+
+### :boom: `no configuration file provided: not found`
+
+Compose did not find your `compose.yml` file. Run `docker compose` in the
+directory of your project: your clone of `guessit-ex` on your computer, or
+`/srv/guessit-docker` on your server.
+
+If you are in the right directory on your server, but `ls` does not list
+`compose.yml`, the file is not in your repository on GitHub. [Commit and push
+it](#commit-and-push-your-changes) from your computer, then run `git pull` on the
+server.
+
 ### :boom: `The "DB_PASSWORD" variable is not set. Defaulting to a blank string.`
 
 Compose did not find your password. The `.env` file must be in the same directory
 as `compose.yml`, and have a line that starts with `DB_PASSWORD=`. On your
 server, you must [create it](#configure-the-deployment), since it is not in your
 repository.
+
+### :boom: `service "db" refers to undefined volume db-data`
+
+The `db` service uses a volume that the Compose file does not declare. Add the
+`volumes` section [at the end of the file](#keep-the-data), with `db-data:` in
+it.
+
+This section must not be indented: like `services`, it starts at the beginning of
+the line. If it is indented like `app` and `db`, Compose takes it for a service
+named `volumes`, and reports an error about `services.volumes` instead.
 
 ### :boom: The leaderboard could not be loaded
 
@@ -1163,11 +1193,16 @@ logs to find out why:
 $> docker compose logs app
 ```
 
-- `connect ECONNREFUSED`: the database is not ready yet. Wait a few seconds and
-  reload the page. If the error remains, look at the logs of the database with
-  `docker compose logs db`.
+- `connect ECONNREFUSED 127.0.0.1:5432`: the application looks for the database
+  in its own container. Check that the `app` service has a variable named exactly
+  `DATABASE_URL`, and that the host in it is `db`, not `localhost`. Without this
+  variable, Guess It uses the default URL in `server.js`, which has `localhost`.
+- `connect ECONNREFUSED` with another address: the database is not ready yet. Wait
+  a few seconds and reload the page. If the error remains, look at the logs of
+  the database with `docker compose logs db`.
 - `getaddrinfo ENOTFOUND` or `getaddrinfo EAI_AGAIN`: there is no running service
-  with the name in your `DATABASE_URL`. The host must be `db`.
+  with the name in your `DATABASE_URL`. The host must be `db`. If it is, the
+  database itself is not running: find out why with `docker compose logs db`.
 - Another error: see the entries below.
 
 ### :boom: `role "guessit" already exists`
@@ -1211,6 +1246,16 @@ Put the previous password back in `.env`, and run `docker compose up --detach`
 again. If you no longer have it, and do not need the data, delete the volume with
 `docker compose down --volumes` before you start the services again.
 
+### :boom: `in 18+, these Docker images are configured to store database data in a format…`
+
+The database keeps restarting, with this error in its logs, since you gave it a
+volume. The volume is mounted on `/var/lib/postgresql/data`. Many guides and AI
+assistants give this path, which was the right one before version 18 of the
+`postgres` image.
+
+Mount the volume on `/var/lib/postgresql` instead, and run `docker compose up
+--detach` again.
+
 ### :boom: `terminating connection due to administrator command`
 
 The logs of the application show this error and a long stack trace, followed by
@@ -1220,6 +1265,32 @@ The database was stopped or replaced while the application was connected to it,
 for example when you gave it a volume. Guess It does not handle the loss of its
 connection, so it crashed, and Docker started it again because of `restart:
 always`.
+
+### :boom: The browser cannot connect to port 12000
+
+Check that the `app` service is running, and look at the `PORTS` column:
+
+```bash
+$> docker compose ps
+```
+
+It must show `12000->3000/tcp` for `app`: port 12000 of the machine is forwarded
+to port 3000 of the container, where Guess It listens. In `compose.yml`, the port
+of the machine comes first, as in the `-p` option of `docker run`. Fix the `ports`
+of the service, and run `docker compose up --detach` again.
+
+### :boom: My changes do not show
+
+If you have changed the code or the Dockerfile, Compose must build the image
+again. Without the `--build` option, it starts your services with the image it
+has already built:
+
+```bash
+$> docker compose up --build --detach
+```
+
+On your server, get your changes first with `git pull`, after pushing them from
+your computer.
 
 ### :boom: `port is already allocated` or `address already in use`
 
