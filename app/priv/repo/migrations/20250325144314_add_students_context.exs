@@ -9,7 +9,7 @@ defmodule ArchiDep.Repo.Migrations.AddStudentsContext do
       add :end_date, :date
       add :active, :boolean, null: false
       add :version, :bigint, null: false
-      timestamps(inserted_at: :created_at, required: true, type: :utc_datetime_usec)
+      timestamps(inserted_at: :created_at, type: :utc_datetime_usec)
     end
 
     create unique_index(:classes, ["LOWER(name)"], name: :classes_unique_name_index)
@@ -40,7 +40,7 @@ defmodule ArchiDep.Repo.Migrations.AddStudentsContext do
             on_update: :update_all
           )
 
-      timestamps(inserted_at: :created_at, required: true, type: :utc_datetime_usec)
+      timestamps(inserted_at: :created_at, type: :utc_datetime_usec)
     end
 
     create unique_index(:students, [:class_id, :email],

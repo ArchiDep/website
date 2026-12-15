@@ -17,7 +17,7 @@ defmodule ArchiDep.Repo.Migrations.AddServers do
           ),
           null: false
 
-      timestamps(inserted_at: :created_at, required: true, type: :utc_datetime_usec)
+      timestamps(inserted_at: :created_at, type: :utc_datetime_usec)
     end
 
     create unique_index(:servers, :ip_address, name: :servers_unique_ip_address)

@@ -15,6 +15,7 @@ and the options for resolving it.
 - [Re-recording the current edition's manifest fails to compile](#re-recording-the-current-editions-manifest-fails-to-compile)
 - [A code block with a blank line breaks a slide's speaker notes](#a-code-block-with-a-blank-line-breaks-a-slides-speaker-notes)
 - [The course's TypeScript asserts types the compiler cannot check](#the-courses-typescript-asserts-types-the-compiler-cannot-check)
+- [Two columns the code requires are nullable in the database](#two-columns-the-code-requires-are-nullable-in-the-database)
 
 <!-- END doctoc -->
 
@@ -223,6 +224,31 @@ assertion. The rule needs to be enforced as well as written:
 - Fix the 43 above first, or switch the rules on with the existing ones
   suppressed one by one, so that CI passes from the first run and the
   suppressions are the list of what is left.
+
+## Two columns the code requires are nullable in the database
+
+`ansible_playbook_runs.server_id` and `servers.username` are created with
+`null: true`, by migrations
+`20250613102145_add_ansible_playbook_runs_and_events` and
+`20250608181323_add_servers`. The code treats both as required: each schema
+types the field as never `nil` (`UUID.t()` and `String.t()`) and lists it in its
+changeset's `validate_required`.
+
+Nothing goes wrong as long as every write goes through those changesets. A write
+that bypasses them, such as an `update_all`, a data migration or manual SQL, can
+store a `NULL` that code relying on the type then trips over.
+
+Neither nullability looks intended. The `server_id` foreign key is
+`ON DELETE CASCADE`, so deleting a server never needs to clear it, and nothing
+suggests a server without a username. A local development database held no
+`NULL` in either column (12 runs, 3 servers), which is weak evidence; production
+has not been checked.
+
+Decision to make: either **add a migration** making both columns `NOT NULL`,
+after checking production for `NULL`s, since the migration fails if any exist
+and those rows would have to be repaired or deleted first; or, if either turns
+out to be intended, **make the schema say so**, typing the field as possibly
+`nil` and dropping it from `validate_required`.
 
 [build-workflow]: ../../.github/workflows/build.yml
 [course-typescript-guidelines]: ../../course/CONTRIBUTING.md#general-coding-guidelines

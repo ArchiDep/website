@@ -35,7 +35,6 @@ defmodule ArchiDep.Repo.Migrations.AddAnsiblePlaybookRunsAndEvents do
 
       timestamps(
         inserted_at: :created_at,
-        required: true,
         type: :utc_datetime_usec
       )
     end
@@ -100,7 +99,6 @@ defmodule ArchiDep.Repo.Migrations.AddAnsiblePlaybookRunsAndEvents do
       timestamps(
         inserted_at: :created_at,
         updated_at: false,
-        required: true,
         type: :utc_datetime_usec
       )
     end

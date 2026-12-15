@@ -25,7 +25,6 @@ defmodule ArchiDep.Repo.Migrations.AddLoginLinks do
       timestamps(
         inserted_at: :created_at,
         updated_at: false,
-        required: true,
         type: :utc_datetime_usec
       )
     end

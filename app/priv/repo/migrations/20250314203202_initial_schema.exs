@@ -34,7 +34,7 @@ defmodule ArchiDep.Repo.Migrations.InitialSchema do
       add :swiss_edu_person_unique_id, :text, null: false
       add :version, :bigint, null: false
       add :used_at, :utc_datetime_usec, null: false
-      timestamps(inserted_at: :created_at, required: true, type: :utc_datetime_usec)
+      timestamps(inserted_at: :created_at, type: :utc_datetime_usec)
     end
 
     create constraint(:switch_edu_ids, :created_at_and_updated_at_are_consistent,
@@ -69,7 +69,7 @@ defmodule ArchiDep.Repo.Migrations.InitialSchema do
           null: false
 
       add :version, :bigint, null: false
-      timestamps(inserted_at: :created_at, required: true, type: :utc_datetime_usec)
+      timestamps(inserted_at: :created_at, type: :utc_datetime_usec)
     end
 
     create unique_index(:user_accounts, [:switch_edu_id_id],
@@ -100,7 +100,6 @@ defmodule ArchiDep.Repo.Migrations.InitialSchema do
       timestamps(
         inserted_at: :created_at,
         updated_at: false,
-        required: true,
         type: :utc_datetime_usec
       )
     end

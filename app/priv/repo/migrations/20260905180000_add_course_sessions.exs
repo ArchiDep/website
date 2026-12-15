@@ -12,7 +12,7 @@ defmodule ArchiDep.Repo.Migrations.AddCourseSessions do
       add :due, {:array, :integer}, null: false, default: []
       add :next, {:array, :integer}, null: false, default: []
       add :version, :bigint, null: false
-      timestamps(inserted_at: :created_at, required: true, type: :utc_datetime_usec)
+      timestamps(inserted_at: :created_at, type: :utc_datetime_usec)
     end
 
     # The order the sessions were taught, which is the order they are read in.
