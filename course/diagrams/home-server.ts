@@ -2,13 +2,15 @@
 // page: one nginx listens on port 443 for the sites served over HTTPS and on
 // port 80 for Revprod, which has no certificate, and hands each request to the
 // process of the site named in its Host header, or answers it itself with the
-// clock's files. The steps follow one request per site, from the browser to the
-// process that answers it. Brewscale 1 answers the request to Brewscale, and
-// Revprod's landing page the request to Revprod's home page, so the connections
-// to the other Brewscale processes and to Revprod's backend are only in the
-// fully drawn diagram. Minesweeper's request is the one its page makes to the
-// API for the previous games, the one that reaches PostgreSQL, over the
-// connection Minesweeper opened when it started.
+// clock's files. A second deployment of Brewscale runs in a container, whose
+// port Docker publishes without going through nginx. The steps follow one
+// request per site, from the browser to the process that answers it. Brewscale
+// 1 answers the request to Brewscale, and Revprod's landing page the request to
+// Revprod's home page, so the connections to the other Brewscale processes and
+// to Revprod's backend are only in the fully drawn diagram. Minesweeper's
+// request is the one its page makes to the API for the previous games, the one
+// that reaches PostgreSQL, over the connection Minesweeper opened when it
+// started.
 import {
   ARRIVED,
   connect,
@@ -31,6 +33,7 @@ const MINESWEEPER_PROXY = 'edge-nginx-minesweeper';
 const MINESWEEPER_DATABASE = 'edge-minesweeper-postgresql';
 const REVPROD = 'edge-browser-revprod';
 const REVPROD_PROXY = 'edge-nginx-revprod-landing';
+const CONTAINER = 'edge-browser-brewscale-container';
 
 // Who waits for an answer, each time anew.
 const browserWaitsForClock = waiting('node-browser');
@@ -44,6 +47,7 @@ const nginxWaitsForMinesweeper = waiting('node-nginx');
 const minesweeperWaits = waiting('node-minesweeper');
 const browserWaitsForRevprod = waiting('node-browser');
 const nginxWaitsForRevprod = waiting('node-nginx');
+const browserWaitsForContainer = waiting('node-browser');
 
 export default diagram({
   captions: {
@@ -51,10 +55,9 @@ export default diagram({
       'This diagram shows all the exercises deployed on your cloud server so ' +
       'far.',
     start:
-      'systemd started every process of your server when it booted. nginx ' +
-      'listens on port 443 for HTTPS, and on port 80 for Revprod and ' +
-      'redirections to HTTPS. Your wildcard DNS record, <code>*.jde</code>, ' +
-      'points every name to your server.'
+      'systemd started your services, and the Docker daemon the containerized ' +
+      'Brewscale. nginx listens on port 443 for HTTPS, and on port 80 for ' +
+      'Revprod and redirections to HTTPS. Your DNS records point to your server.'
   },
   steps: [
     step('Someone opens a browser on their computer.', show('node-browser')),
@@ -208,6 +211,20 @@ export default diagram({
         'apart.',
       data(REVPROD, 'HTML', { reverse: true }).whole(),
       browserWaitsForRevprod.stop({ after: ARRIVED })
+    ),
+    step(
+      'The browser asks for <code>http://jde.archidep2.ch:3001</code>. It ' +
+        'connects to port 3001 of your server, which Docker publishes, not to ' +
+        'nginx. Docker forwards the connection to port 3000 of the container.',
+      connect(CONTAINER),
+      data(CONTAINER, 'GET /').whole(),
+      browserWaitsForContainer.start()
+    ),
+    step(
+      'The containerized Brewscale builds its home page, and sends it ' +
+        'straight back to the browser.',
+      data(CONTAINER, 'HTML', { reverse: true }).whole(),
+      browserWaitsForContainer.stop({ after: ARRIVED })
     )
   ]
 });
