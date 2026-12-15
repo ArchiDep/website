@@ -903,7 +903,11 @@ to a few conventions:
   it, unless the box shows it abbreviated with an ellipsis (`docker run -d …
 brewscale`) and its `data-typed` attribute holds it whole, `edge comm` or
   `edge control`, `socket` for a listening port, `group` for a Docker network, a
-  rounded `rect` and its name drawn under the processes in it. A containerized
+  rounded `rect` and its name drawn under the processes in it, with the `second`
+  class too for the second of two networks, which gives it another colour. The
+  networks are translucent: draw two that share a container overlapping, with the
+  container in both. The text of an edge drawn in a network, beside its line
+  rather than over it, has the `in-network` class. A containerized
   process is a `process containerized` with a `<use class="badge"
 href="#badge-container">` after its box. A port Docker publishes is a `socket`
   on the network's edge, inside the process it forwards to, so that it appears

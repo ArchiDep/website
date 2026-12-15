@@ -51,7 +51,7 @@ Taught later, so do not explain them here beyond what the page does:
 - Forks, collaborators, `pull.rebase`, GitHub's host key on the first SSH
   connection, and who pushes against who wrote a commit: "Hello GitHub". The
   subject names forks only in its appendix.
-- Cloning on a server over HTTPS, and pulling there: "Deploy a PHP application
+- Cloning on a server over HTTPS, and pulling there: "Deploy a web application
   with Git".
 - Pushing to a remote on the student's own server: "Git Hooks" and "Set up an
   automated deployment with Git hooks". Bare repositories are only an optional
@@ -201,5 +201,5 @@ again. Parts that later chapters lean on in particular:
   deploy on a push to GitHub.
 - "Deploy web applications with a database to Render" adds an `upstream` remote,
   fetches from it, and makes a branch from a remote-tracking branch.
-- "Containerize a web application using Docker" and "Deploy a PHP application
+- "Containerize a web application using Docker" and "Deploy a web application
   with Docker Compose" push from the student's computer and pull on the server.

@@ -57,8 +57,8 @@ directory options.
 Little of the course relies on this exercise directly. The single origin made by
 a reverse proxy is its own point. In particular:
 
-- "Deploy a PHP application with Docker Compose" writes an nginx configuration
-  with several `location` blocks again, inside a container.
+- "Deploy a web application with Docker Compose" puts nginx in front of one more
+  application of the server, this one running in a container.
 
 ## Key steps
 

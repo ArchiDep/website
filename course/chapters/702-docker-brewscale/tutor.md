@@ -48,7 +48,7 @@ image as done here. In particular:
 
 - "Docker Isolation" explains the default bridge network the container ran on,
   and the publishing of ports.
-- "Deploy a PHP application with Docker Compose" writes a Dockerfile for the
+- "Deploy a web application with Docker Compose" writes a Dockerfile for the
   application it deploys, publishes a port, and runs it on the server with the
   Docker installed here.
 - "Deploy web applications with a database to Render" has a platform build an

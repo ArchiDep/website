@@ -35,9 +35,9 @@ Its point is the closing of its "What have I done?": an application and its
 database in two containers, with a network between them and a volume for the
 data. In particular:
 
-- "Deploy a PHP application with Docker Compose" runs an application, its
-  database and nginx in three containers that reach each other by name, keeps
-  the database's data outside its container, and publishes only nginx's port.
+- "Deploy a web application with Docker Compose" runs an application and
+  its database in two containers that reach each other by name, keeps the
+  database's data in a volume, and publishes only the application's port.
 
 ## Key steps
 

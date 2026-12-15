@@ -1,0 +1,750 @@
+<!-- Generated from diagrams/706-guessit-scaled.svg and 706-guessit-scaled.ts by "npm run diagrams": edit those instead. -->
+<div class="diagram-figure" data-diagram="706-guessit-scaled">
+<div class="diagram-canvas">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1660 820" role="img" aria-labelledby="diagram-706-guessit-scaled-title" data-diagram="706-guessit-scaled">
+<title id="diagram-706-guessit-scaled-title">Three instances of Guess It behind a load balancer, run by Docker Compose on your computer</title>
+<style id="diagram-706-guessit-scaled-diagram-styles">
+svg.diagram { font-family: 'PT Sans', Helvetica, Arial, sans-serif; }
+svg.diagram .lane-heading { font-size: 24px; font-weight: 700; fill: #000; text-anchor: middle; }
+svg.diagram .boundary line { stroke: #000; stroke-width: 5; stroke-dasharray: 14 12; }
+svg.diagram .cloud path { fill: #fff; stroke: #aaa; stroke-width: 2; }
+svg.diagram .cloud text { font-size: 15px; fill: #666; text-anchor: middle; }
+svg.diagram .process rect { fill: #f9505a; stroke: #c93a43; stroke-width: 1; }
+svg.diagram .process text { fill: #fff; text-anchor: middle; }
+svg.diagram .process .label { font-size: 16px; font-weight: 700; }
+svg.diagram .process .subtitle { font-size: 12px; font-style: italic; }
+svg.diagram .process .command { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 12px; font-weight: 700; }
+svg.diagram .edge path { fill: none; stroke: #000; stroke-width: 1.25; }
+svg.diagram .edge.control path { stroke-dasharray: 3 4; }
+svg.diagram .edge text { font-size: 14px; fill: #000; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+svg.diagram .edge text.beside { text-anchor: end; }
+svg.diagram .edge text.start { text-anchor: start; }
+svg.diagram .edge text.in-network { stroke: none; }
+svg.diagram .socket path { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; }
+svg.diagram .process .socket text, svg.diagram .socket text { font-size: 14px; fill: #000; text-anchor: end; }
+svg.diagram .group rect { fill: #6aa5dc; fill-opacity: 0.12; stroke: #6aa5dc; stroke-width: 1.25; }
+svg.diagram .group text { font-size: 15px; font-weight: 700; fill: #2368a8; }
+svg.diagram .group.second rect { fill: #e0a020; fill-opacity: 0.16; stroke: #c98a1b; }
+svg.diagram .group.second text { fill: #8a5a00; }
+svg.diagram .block path { fill: none; stroke: #d62828; stroke-width: 3; stroke-linecap: round; }
+svg.diagram .marker-comm { fill: #000; }
+svg.diagram .marker-control { fill: #fff; stroke: #000; stroke-width: 1.25; }
+svg.diagram .legend .frame { fill: none; stroke: #999; stroke-dasharray: 2 2; }
+svg.diagram .legend .title { font-size: 18px; font-style: italic; text-anchor: middle; }
+svg.diagram .legend .entry { font-size: 12px; text-anchor: end; }
+</style><style class="diagram-motion">/* The steps of a diagram: what they hide, show and move, in a deck and in a
+page alike. The generator copies this file into every diagram it generates,
+after the diagram's own look, so that an included diagram needs no stylesheet
+of the site's. The motion script and the page stepper only change classes.
+A diagram is "fully drawn" when no step is reached: what was drawn in the
+file, without what only a step shows. That is the state a page opens with,
+the one a deck prints, and the one shown without JavaScript. */
+/* --- At rest ------------------------------------------------------------- */
+svg.diagram .prompt,
+svg.diagram .process .cog {
+display: none;
+}
+svg.diagram .process rect.glow {
+fill: #fff;
+stroke: none;
+opacity: 0;
+}
+svg.diagram .process .cog path {
+fill: #fff;
+fill-rule: evenodd;
+stroke: none;
+}
+/* Waiting for an answer: a still clock, where the cog turns while working. */
+svg.diagram .process .clock :is(circle, path) {
+fill: none;
+stroke: #fff;
+stroke-width: 1.5;
+stroke-linecap: round;
+stroke-linejoin: round;
+}
+/* Travelling data exists only while it travels. */
+svg.diagram .overlay:not(.visible) {
+display: none;
+}
+/* Transient: shown from its step until it is torn down, but not when fully
+drawn, such as a command that has finished by the end of the story. */
+svg.diagram .transient:not(.visible) {
+display: none;
+}
+/* A detail: shown while the diagram is explained, in a page stepping through it
+or in a deck, but left out of the fully drawn diagram, at rest and in print,
+since students are not expected to draw it. */
+svg.diagram .detail {
+display: none;
+}
+.diagram-figure:is(.stepping, .in-deck:not(.printed)) svg.diagram .detail {
+display: inline;
+}
+/* The other way round: only in the fully drawn diagram, and hidden while
+stepping through it, such as what no step of the story shows. */
+.diagram-figure:is(.stepping, .in-deck:not(.printed)) svg.diagram .at-rest {
+display: none;
+}
+/* A short-lived process, and the control edge that started it, only while
+their step is the current one. */
+svg.diagram .passing:not(.current-fragment) {
+opacity: 0;
+visibility: hidden;
+}
+/* --- Typing -------------------------------------------------------------- */
+/* The typed text and the cursor are placed after the prompt in characters of
+the monospace font, whichever one shows them. */
+svg.diagram .prompt text,
+svg.diagram .process .prompt text,
+svg.diagram .prompt-line text {
+font-family:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+'Courier New', monospace;
+font-size: 12px;
+font-weight: 700;
+fill: #000;
+text-anchor: start;
+}
+svg.diagram .prompt .typed,
+svg.diagram .prompt .cursor {
+transform: translateX(calc(var(--at, 0) * 1ch));
+}
+svg.diagram .prompt .cursor {
+display: none;
+}
+/* --- Folding ------------------------------------------------------------- */
+/* Until the fold, each folded process shows its own label, and the edges
+between them are drawn; after it, the stack's label. The motion script moves
+the processes and sets `unfolded`. */
+svg.diagram .process .own {
+opacity: 0;
+transition: opacity 0.4s;
+}
+svg.diagram.unfolded .process .own {
+opacity: 1;
+}
+svg.diagram .process .stack-label {
+transition: opacity 0.4s;
+}
+svg.diagram.unfolded .process .stack-label {
+opacity: 0;
+}
+svg.diagram .folds-away path {
+opacity: 0;
+transition: opacity 0.4s;
+}
+svg.diagram.unfolded .folds-away path {
+opacity: 1;
+}
+/* --- Data ---------------------------------------------------------------- */
+/* A trip in two clicks: to the middle, where it waits, then the rest of the
+way. Along the edge from --from to --to, which run backwards when it travels
+against the arrow. */
+svg.diagram .packet path {
+fill: #1f6feb;
+stroke: #1f6feb;
+stroke-width: 3;
+stroke-linejoin: round;
+}
+/* A signal, red where data is blue. */
+svg.diagram .packet.signal path {
+fill: #cf222e;
+stroke: #cf222e;
+}
+svg.diagram .packet text {
+fill: #fff;
+font-size: 13px;
+font-weight: 700;
+text-anchor: middle;
+}
+svg.diagram .packet .leg {
+offset-rotate: 0deg;
+offset-distance: 50%;
+}
+/* The second click must not hide the data before it is reached. */
+svg.diagram .packet .leg.fragment {
+opacity: 1;
+visibility: inherit;
+}
+svg.diagram .packet .leg.fragment.visible {
+offset-distance: var(--to);
+opacity: 0;
+}
+/* In one click: gone once the next step is reached. */
+svg.diagram .packet.whole.visible:not(.current-fragment) .leg:not(.visible) {
+animation: none;
+opacity: 0;
+}
+/* Nor does the second half of a trip outlive its step, such as a slow one cut
+short by a click. */
+svg.diagram .packet .leg.fragment.visible:not(.current-fragment) {
+animation: none;
+opacity: 0;
+}
+/* A part of the drawing a diagram becomes, arrived: drawn as that drawing
+draws it, which reveal.js's `will-change` on its steps would not, keeping it
+on a layer of its own. */
+svg.diagram .arrive.visible {
+/* Important: reveal.js's rules for fragments are more specific. */
+will-change: auto !important;
+}
+/* --- Torn down ----------------------------------------------------------- */
+/* Gone from a step on, such as a session closing; the fully drawn diagram still
+shows it. The motion script sets `gone`. */
+svg.diagram .gone {
+/* Important: reveal.js's rules for visible fragments are more specific. */
+opacity: 0 !important;
+visibility: hidden !important;
+transition:
+opacity 0.6s,
+visibility 0s 0.6s !important;
+}
+/* --- Motion -------------------------------------------------------------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+/* A connection draws itself from the side that opened it: the path's length
+is 1 (`pathLength`), whatever its shape. */
+svg.diagram .draw-on.visible path {
+stroke-dasharray: 1 1;
+animation: diagram-draw 0.7s ease-out var(--delay, 0s) both;
+}
+/* Its label arrives with the line, not before. */
+svg.diagram .draw-on.visible text {
+animation: diagram-fade-in 0.3s ease-out calc(var(--delay, 0s) + 0.5s) both;
+}
+/* A control edge appears, then the process it starts. */
+svg.diagram .fade-on.visible {
+animation: diagram-fade-in 0.4s ease-out var(--delay, 0s) both;
+}
+/* A part of the drawing a diagram becomes, once the rest is in place. The
+animation lets go of it once over, so that it is then drawn exactly as in
+that drawing. */
+svg.diagram .arrive.visible {
+animation: diagram-fade-in 0.4s ease-out var(--delay, 0s) backwards;
+}
+/* The cursor types, then disappears on Enter. */
+svg.diagram :is(.spawn, .input).visible .prompt .cursor {
+display: inline;
+animation:
+diagram-cursor-move var(--type) steps(var(--chars), end) var(--t0) both,
+diagram-cursor-blink 0.5s step-end infinite,
+diagram-cursor-off 0.01s var(--enter) both;
+}
+/* Typed at a shell's prompt or into an application, which clears on Enter. */
+svg.diagram :is(.spawn, .input).visible .prompt {
+display: inline;
+animation: diagram-cursor-off 0.01s var(--enter) both;
+}
+svg.diagram :is(.spawn, .input).visible .prompt .typed {
+animation: diagram-type var(--type) steps(var(--chars), end) var(--t0) both;
+}
+/* The process starts: its box, its text, then its listening port. */
+svg.diagram :is(.spawn, .child).visible &gt; rect:not(.glow) {
+transform-box: fill-box;
+transform-origin: center;
+animation: diagram-box-in 0.35s ease-out var(--launch) both;
+}
+svg.diagram :is(.spawn, .child).visible &gt; text {
+animation: diagram-fade-in 0.3s ease-out var(--launch) both;
+}
+svg.diagram :is(.spawn, .child).visible .socket {
+animation: diagram-fade-in 0.3s ease-out calc(var(--launch) + 0.4s) both;
+}
+/* A container's badge arrives with the box it sits on. */
+svg.diagram :is(.spawn, .child).visible &gt; .badge {
+animation: diagram-fade-in 0.3s ease-out var(--launch) both;
+}
+/* A process working while its step is the current one: its box brightens
+three times while a cog turns in its top right corner, then both settle,
+the cog slowing to a stop as the last pulse ends. A still cog means
+settings, so it fades out as it stops. */
+svg.diagram .process:has(&gt; .pulse.current-fragment) &gt; .glow {
+animation: diagram-glow 0.8s ease-in-out 3;
+}
+svg.diagram .process:has(&gt; .pulse.current-fragment) .cog {
+display: inline;
+animation: diagram-fade-out 0.3s ease-in 2.3s both;
+}
+svg.diagram .process:has(&gt; .pulse.current-fragment) .cog path {
+transform-box: fill-box;
+transform-origin: center;
+animation: diagram-spin 2.4s cubic-bezier(0.3, 0.5, 0.5, 1) both;
+}
+/* In the step that starts it, once it has appeared. */
+svg.diagram .process:has(&gt; .pulse.starting.current-fragment) &gt; .glow,
+svg.diagram .process:has(&gt; .pulse.starting.current-fragment) .cog path {
+animation-delay: var(--launch);
+}
+svg.diagram .process:has(&gt; .pulse.starting.current-fragment) .cog {
+animation:
+diagram-fade-in 0.3s ease-out var(--launch) both,
+diagram-fade-out 0.3s ease-in calc(var(--launch) + 2.3s) forwards;
+}
+svg.diagram .packet.visible .leg:not(.visible) {
+animation: diagram-leg-1 0.9s ease-in-out both;
+}
+svg.diagram .packet.whole.visible .leg:not(.visible) {
+animation: diagram-trip 1.8s ease-in-out both;
+}
+svg.diagram .packet.visible .leg.visible {
+animation: diagram-leg-2 1.6s ease-in-out both;
+}
+/* Heavy data, such as the hundreds of files of node_modules, is slower. */
+svg.diagram .packet.heavy.visible .leg:not(.visible) {
+animation-duration: 2.7s;
+}
+svg.diagram .packet.heavy.visible .leg.visible {
+animation-duration: 4.8s;
+}
+svg.diagram .packet.heavy.whole.visible .leg:not(.visible) {
+animation-duration: 6s;
+}
+/* A short-lived process works once started, then exits after a moment to
+read it: its box and its edge fade out. No transition into its step:
+Firefox would hold the box at the start of the transition, transparent,
+while its exit animation waits to begin. */
+svg.diagram .process.passing.current-fragment,
+svg.diagram .edge.passing.current-fragment {
+transition: none;
+}
+svg.diagram .passing.current-fragment &gt; .glow {
+animation: diagram-glow 0.8s ease-in-out var(--work) 3;
+}
+svg.diagram .passing.current-fragment .cog {
+display: inline;
+animation: diagram-fade-out 0.3s ease-in calc(var(--work) + 2.3s) both;
+}
+svg.diagram .passing.current-fragment .cog path {
+transform-box: fill-box;
+transform-origin: center;
+animation: diagram-spin 2.4s cubic-bezier(0.3, 0.5, 0.5, 1) var(--work) both;
+}
+svg.diagram .process.passing.current-fragment {
+animation: diagram-exit 0.8s ease-in calc(var(--work) + 3.9s) forwards;
+}
+svg.diagram .edge.passing.current-fragment {
+animation:
+diagram-fade-in 0.4s ease-out var(--delay, 0s) both,
+diagram-exit 0.8s ease-in calc(var(--work) + 3.9s) forwards;
+}
+/* A process starts waiting as its request sets off. */
+svg.diagram .clock.visible {
+animation: diagram-fade-in 0.4s ease-out 0.2s both;
+}
+/* Shown once the data that brings it has arrived. */
+svg.diagram .arrives.visible {
+animation: diagram-fade-in 0.2s ease-out 1.1s both;
+}
+}
+@keyframes diagram-draw {
+/* The arrowhead waits for the line to reach it. */
+from {
+stroke-dashoffset: 1;
+marker-end: none;
+}
+99% {
+marker-end: none;
+}
+to {
+stroke-dashoffset: 0;
+}
+}
+@keyframes diagram-leg-1 {
+from {
+offset-distance: var(--from);
+opacity: 0;
+}
+20% {
+opacity: 1;
+}
+to {
+offset-distance: 50%;
+opacity: 1;
+}
+}
+/* Delivered: it sits on the box a moment, then fades. */
+@keyframes diagram-leg-2 {
+from {
+offset-distance: 50%;
+opacity: 1;
+}
+55% {
+offset-distance: var(--to);
+opacity: 1;
+}
+80% {
+opacity: 1;
+}
+to {
+offset-distance: var(--to);
+opacity: 0;
+}
+}
+@keyframes diagram-trip {
+from {
+offset-distance: var(--from);
+opacity: 0;
+}
+10% {
+opacity: 1;
+}
+60% {
+offset-distance: var(--to);
+opacity: 1;
+}
+85% {
+opacity: 1;
+}
+to {
+offset-distance: var(--to);
+opacity: 0;
+}
+}
+@keyframes diagram-cursor-move {
+from {
+transform: translateX(calc(var(--at, 0) * 1ch));
+}
+to {
+transform: translateX(calc((var(--at, 0) + var(--chars)) * 1ch));
+}
+}
+@keyframes diagram-cursor-blink {
+50% {
+opacity: 0;
+}
+}
+@keyframes diagram-cursor-off {
+to {
+visibility: hidden;
+}
+}
+@keyframes diagram-type {
+from {
+clip-path: inset(0 100% 0 0);
+}
+to {
+clip-path: inset(0);
+}
+}
+@keyframes diagram-box-in {
+from {
+opacity: 0;
+transform: scale(0.8, 0.5);
+}
+to {
+opacity: 1;
+transform: none;
+}
+}
+@keyframes diagram-fade-in {
+from {
+opacity: 0;
+}
+}
+@keyframes diagram-glow {
+50% {
+opacity: 0.3;
+}
+}
+@keyframes diagram-spin {
+to {
+transform: rotate(1turn);
+}
+}
+@keyframes diagram-fade-out {
+to {
+opacity: 0;
+}
+}
+@keyframes diagram-exit {
+from {
+opacity: 1;
+}
+to {
+opacity: 0;
+}
+}
+/* --- Around the diagram -------------------------------------------------- */
+/* Drawn for a white background, in a dark page and on a slide alike. */
+.diagram-figure .diagram-canvas {
+background: #fff;
+border-radius: 8px;
+padding: 8px;
+}
+.diagram-figure svg.diagram {
+display: block;
+width: 100%;
+height: auto;
+}
+/* A deck hides the legend, the teacher being there to explain, except in
+print, which shows the diagram fully drawn. */
+.diagram-figure.in-deck:not(.printed) .legend {
+display: none;
+}
+.diagram-figure.in-deck svg.diagram {
+max-height: 520px;
+}
+/* A slide of its own, marked `full-diagram`, makes the figure the whole window
+but for the strip of the logos and controls: the card is as large as the
+drawing's proportions allow in it, which the deck gives as --diagram-aspect,
+since CSS cannot read a view box. The drawing's own margin is the card's
+padding. */
+section.full-diagram .diagram-figure.in-deck {
+container-type: size;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+section.full-diagram .diagram-figure.in-deck .diagram-canvas {
+padding: 0;
+width: min(100cqw, 100cqh * var(--diagram-aspect, 2));
+}
+section.full-diagram .diagram-figure.in-deck svg.diagram {
+max-height: none;
+}
+/* A page stepping through the diagram does what reveal.js does in a deck:
+hides the steps not reached yet. The captions say what the legend would. */
+.diagram-figure.stepping svg.diagram .fragment {
+transition: opacity 0.2s;
+}
+.diagram-figure.stepping svg.diagram .fragment:not(.visible):not(.leg) {
+opacity: 0;
+visibility: hidden;
+}
+.diagram-figure.stepping .legend {
+display: none;
+}
+/* The page's controls, in whatever colours the page is in. */
+.diagram-figure .diagram-caption {
+margin: 0.5em 0.25em 0;
+}
+.diagram-figure .diagram-controls {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.5em;
+margin-top: 0.5em;
+}
+.diagram-figure .diagram-controls button {
+font: inherit;
+font-size: 0.9em;
+color: inherit;
+background: color-mix(in srgb, currentColor 8%, transparent);
+border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+border-radius: 6px;
+padding: 0.2em 0.75em;
+cursor: pointer;
+}
+.diagram-figure .diagram-controls button:hover:not(:disabled) {
+background: color-mix(in srgb, currentColor 16%, transparent);
+border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.diagram-figure .diagram-controls button.primary:hover:not(:disabled) {
+background: #1a5fcc;
+border-color: #1a5fcc;
+}
+.diagram-figure .diagram-controls button:disabled {
+opacity: 0.4;
+cursor: default;
+}
+.diagram-figure .diagram-controls button.primary {
+background: #1f6feb;
+border-color: #1f6feb;
+color: #fff;
+}
+.diagram-figure .diagram-controls .counter {
+min-width: 7em;
+text-align: center;
+font-size: 0.9em;
+opacity: 0.7;
+}
+/* Printed fully drawn, with the caption that goes with it. */
+@media print {
+.diagram-figure .diagram-controls {
+display: none;
+}
+.diagram-figure .diagram-canvas {
+break-inside: avoid;
+}
+}
+</style>
+<defs id="diagram-706-guessit-scaled-diagram-defs">
+<marker id="diagram-706-guessit-scaled-arrow-comm" viewBox="0 0 12 8" refX="12" refY="4" markerWidth="12" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+<path class="marker-comm" d="M0,0 L12,4 L0,8 z"/>
+</marker>
+<marker id="diagram-706-guessit-scaled-arrow-control" viewBox="-1 -1 14 10" refX="12" refY="4" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+<path class="marker-control" d="M0,0 L12,4 L0,8 z"/>
+</marker>
+<symbol id="diagram-706-guessit-scaled-badge-container" viewBox="0 0 26 20">
+<rect x="1" y="1" width="24" height="18" rx="2" fill="#2496ed" stroke="#1569b3" stroke-width="1"/>
+<path d="M6.5,5 V15 M11,5 V15 M15.5,5 V15 M20,5 V15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+</symbol>
+</defs><g class="fragment teardown" data-fragment-index="23"/><g class="fragment teardown" data-fragment-index="18"/><g class="fragment teardown" data-fragment-index="13"/><g class="fragment teardown" data-fragment-index="12"/><g class="fragment teardown" data-fragment-index="11"/><g class="fragment teardown" data-fragment-index="4"/><g class="fragment teardown" data-fragment-index="4"/>
+<g id="diagram-706-guessit-scaled-lane-computer" class="lane"><text class="lane-heading" x="720" y="58">Your Computer</text></g>
+<g id="diagram-706-guessit-scaled-boundary-internet" class="boundary">
+<line x1="1480" y1="48" x2="1480" y2="800"/>
+<line x1="1620" y1="48" x2="1620" y2="800"/>
+</g>
+<g id="diagram-706-guessit-scaled-cloud-internet" class="cloud">
+<path d="M1518,96 a14,14 0 0 1 -2,-28 a20,20 0 0 1 34,-14 a18,18 0 0 1 32,8 a14,14 0 0 1 4,34 z"/>
+<text x="1550" y="80">Internet</text>
+</g>
+<g id="diagram-706-guessit-scaled-group-compose-network" class="group">
+<rect x="420" y="260" width="1020" height="400" rx="16"/>
+<text x="436" y="284">guessit-docker_default</text>
+</g>
+<g id="diagram-706-guessit-scaled-node-terminal" class="process detail">
+<rect x="36" y="76" width="220" height="46" rx="8"/>
+</g>
+<g id="diagram-706-guessit-scaled-node-shell" class="process detail">
+<rect x="40" y="80" width="220" height="46" rx="8"/>
+<text class="label" x="150" y="108">Terminal &amp; Shell</text>
+</g>
+<g id="diagram-706-guessit-scaled-node-docker-cli" class="fragment spawn process transient" data-fragment-index="0" style="--gone-delay: 1.1s; --chars: 26; --t0: 0.3s; --type: 2s; --enter: 2.7s; --launch: 3.3s" data-gone-from="4"><g class="prompt" style="--at: 3"><text class="sign" x="46" y="144">$&gt;</text><text class="typed" x="46" y="144">docker compose up --detach</text><text class="cursor" x="46" y="144">█</text></g>
+<rect x="40" y="160" width="260" height="46" rx="8"/>
+<text class="label" x="170" y="180">Docker CLI</text>
+<text class="command" x="170" y="196">docker compose up --detach</text>
+<g class="fragment transient clock" data-fragment-index="1" data-gone-from="4" style="--gone-delay: 1.1s"><circle cx="287" cy="173" r="6.5"/><path d="M287,169 V173 H290"/></g></g>
+<g id="diagram-706-guessit-scaled-node-dockerd" class="process">
+<rect x="900" y="160" width="180" height="46" rx="8"/>
+<text class="label" x="990" y="188">Docker Daemon</text>
+<g id="diagram-706-guessit-scaled-socket-dockerd-docker-sock" class="socket detail">
+<path d="M900,176 L882,160 M900,190 L882,206"/>
+<text x="886" y="154">/var/run/docker.sock</text>
+</g>
+</g>
+<g id="diagram-706-guessit-scaled-node-browser" class="fragment process" data-fragment-index="5">
+<rect x="40" y="440" width="180" height="46" rx="8"/>
+<text class="label" x="130" y="468">Browser</text>
+<g class="fragment input" data-fragment-index="6" style="--chars: 22; --t0: 0.3s; --type: 1.76s; --enter: 2.46s; --launch: 2.46s"><g class="prompt" style="--at: 0"><text class="typed" x="46" y="504">http://localhost:12000</text><text class="cursor" x="46" y="504">█</text></g></g><g class="fragment transient clock" data-fragment-index="7" data-gone-from="13" style="--gone-delay: 1.1s"><circle cx="207" cy="453" r="6.5"/><path d="M207,449 V453 H210"/></g><g class="fragment transient clock" data-fragment-index="14" data-gone-from="18" style="--gone-delay: 1.1s"><circle cx="207" cy="453" r="6.5"/><path d="M207,449 V453 H210"/></g><g class="fragment transient clock" data-fragment-index="19" data-gone-from="23" style="--gone-delay: 1.1s"><circle cx="207" cy="453" r="6.5"/><path d="M207,449 V453 H210"/></g></g>
+<g id="diagram-706-guessit-scaled-node-lb" class="fragment child process containerized" data-fragment-index="3" style="--launch: 0.6s">
+<rect x="500" y="440" width="160" height="46" rx="8"/><rect x="500" y="440" width="160" height="46" rx="8" class="glow"/><g class="cog"><path d="M652.35,451.72 L654.45,452.18 L654.45,453.82 L652.35,454.28 L651.69,455.87 L652.85,457.69 L651.69,458.85 L649.87,457.69 L648.28,458.35 L647.82,460.45 L646.18,460.45 L645.72,458.35 L644.13,457.69 L642.31,458.85 L641.15,457.69 L642.31,455.87 L641.65,454.28 L639.55,453.82 L639.55,452.18 L641.65,451.72 L642.31,450.13 L641.15,448.31 L642.31,447.15 L644.13,448.31 L645.72,447.65 L646.18,445.55 L647.82,445.55 L648.28,447.65 L649.87,448.31 L651.69,447.15 L652.85,448.31 L651.69,450.13 Z M649.3,453 A2.3,2.3 0 1 0 644.7,453 A2.3,2.3 0 1 0 649.3,453 Z"/></g>
+<text class="label" x="580" y="460">nginx</text>
+<text class="subtitle" x="580" y="476">lb service</text>
+<use class="badge" href="#diagram-706-guessit-scaled-badge-container" x="646" y="476" width="26" height="20"/>
+<g id="diagram-706-guessit-scaled-socket-lb-80" class="socket">
+<path d="M500,456 L482,440 M500,470 L482,486"/>
+<text x="486" y="434">80</text>
+</g>
+<g id="diagram-706-guessit-scaled-socket-published-12000" class="socket">
+<path d="M420,456 L402,440 M420,470 L402,486"/>
+<text x="406" y="434">12000</text>
+</g>
+<g class="fragment pulse" data-fragment-index="8"/><g class="fragment transient clock" data-fragment-index="9" data-gone-from="12" style="--gone-delay: 1.1s"><circle cx="647" cy="453" r="6.5"/><path d="M647,449 V453 H650"/></g></g>
+<g id="diagram-706-guessit-scaled-node-app-1" class="fragment child process containerized" data-fragment-index="2" style="--launch: 0.6s">
+<rect x="900" y="300" width="180" height="46" rx="8"/>
+<text class="label" x="990" y="320">Guess It 1</text>
+<text class="subtitle" x="990" y="336">app service</text>
+<use class="badge" href="#diagram-706-guessit-scaled-badge-container" x="1066" y="336" width="26" height="20"/>
+<g id="diagram-706-guessit-scaled-socket-app-1-3000" class="socket">
+<path d="M900,316 L882,300 M900,330 L882,346"/>
+<text x="886" y="294">3000</text>
+</g>
+<g class="fragment transient clock" data-fragment-index="10" data-gone-from="11" style="--gone-delay: 1.1s"><circle cx="1067" cy="313" r="6.5"/><path d="M1067,309 V313 H1070"/></g></g>
+<g id="diagram-706-guessit-scaled-node-app-2" class="fragment child process containerized" data-fragment-index="2" style="--launch: 0.6s">
+<rect x="900" y="440" width="180" height="46" rx="8"/><rect x="900" y="440" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M1072.35,451.72 L1074.45,452.18 L1074.45,453.82 L1072.35,454.28 L1071.69,455.87 L1072.85,457.69 L1071.69,458.85 L1069.87,457.69 L1068.28,458.35 L1067.82,460.45 L1066.18,460.45 L1065.72,458.35 L1064.13,457.69 L1062.31,458.85 L1061.15,457.69 L1062.31,455.87 L1061.65,454.28 L1059.55,453.82 L1059.55,452.18 L1061.65,451.72 L1062.31,450.13 L1061.15,448.31 L1062.31,447.15 L1064.13,448.31 L1065.72,447.65 L1066.18,445.55 L1067.82,445.55 L1068.28,447.65 L1069.87,448.31 L1071.69,447.15 L1072.85,448.31 L1071.69,450.13 Z M1069.3,453 A2.3,2.3 0 1 0 1064.7,453 A2.3,2.3 0 1 0 1069.3,453 Z"/></g>
+<text class="label" x="990" y="460">Guess It 2</text>
+<text class="subtitle" x="990" y="476">app service</text>
+<use class="badge" href="#diagram-706-guessit-scaled-badge-container" x="1066" y="476" width="26" height="20"/>
+<g id="diagram-706-guessit-scaled-socket-app-2-3000" class="socket">
+<path d="M900,456 L882,440 M900,470 L882,486"/>
+<text x="886" y="434">3000</text>
+</g>
+<g class="fragment pulse" data-fragment-index="16"/></g>
+<g id="diagram-706-guessit-scaled-node-app-3" class="fragment child process containerized" data-fragment-index="2" style="--launch: 0.6s">
+<rect x="900" y="580" width="180" height="46" rx="8"/><rect x="900" y="580" width="180" height="46" rx="8" class="glow"/><g class="cog"><path d="M1072.35,591.72 L1074.45,592.18 L1074.45,593.82 L1072.35,594.28 L1071.69,595.87 L1072.85,597.69 L1071.69,598.85 L1069.87,597.69 L1068.28,598.35 L1067.82,600.45 L1066.18,600.45 L1065.72,598.35 L1064.13,597.69 L1062.31,598.85 L1061.15,597.69 L1062.31,595.87 L1061.65,594.28 L1059.55,593.82 L1059.55,592.18 L1061.65,591.72 L1062.31,590.13 L1061.15,588.31 L1062.31,587.15 L1064.13,588.31 L1065.72,587.65 L1066.18,585.55 L1067.82,585.55 L1068.28,587.65 L1069.87,588.31 L1071.69,587.15 L1072.85,588.31 L1071.69,590.13 Z M1069.3,593 A2.3,2.3 0 1 0 1064.7,593 A2.3,2.3 0 1 0 1069.3,593 Z"/></g>
+<text class="label" x="990" y="600">Guess It 3</text>
+<text class="subtitle" x="990" y="616">app service</text>
+<use class="badge" href="#diagram-706-guessit-scaled-badge-container" x="1066" y="616" width="26" height="20"/>
+<g id="diagram-706-guessit-scaled-socket-app-3-3000" class="socket">
+<path d="M900,596 L882,580 M900,610 L882,626"/>
+<text x="886" y="574">3000</text>
+</g>
+<g class="fragment pulse" data-fragment-index="21"/></g>
+<g id="diagram-706-guessit-scaled-node-db" class="process containerized">
+<rect x="1210" y="440" width="180" height="46" rx="8"/>
+<text class="label" x="1300" y="460">PostgreSQL</text>
+<text class="subtitle" x="1300" y="476">db service</text>
+<use class="badge" href="#diagram-706-guessit-scaled-badge-container" x="1376" y="476" width="26" height="20"/>
+<g id="diagram-706-guessit-scaled-socket-db-5432" class="socket">
+<path d="M1210,456 L1192,440 M1210,470 L1192,486"/>
+<text x="1196" y="434">5432</text>
+</g>
+</g>
+<g id="diagram-706-guessit-scaled-edge-shell-docker-cli" class="fragment fade-on edge control transient" data-fragment-index="0" style="--gone-delay: 1.1s; --delay: 2.7s" data-gone-from="4">
+<path d="M220,126 V160" marker-end="url(#diagram-706-guessit-scaled-arrow-control)"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-docker-cli-dockerd" class="fragment draw-on edge comm transient" data-fragment-index="0" style="--gone-delay: 1.1s; --delay: 3.5s" data-gone-from="4">
+<path d="M300,183 H900" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-dockerd-lb" class="fragment fade-on edge control" data-fragment-index="3" style="--delay: 0s">
+<path d="M940,206 V220 Q940,230 930,230 H650 Q640,230 640,240 V440" marker-end="url(#diagram-706-guessit-scaled-arrow-control)"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-dockerd-app-1" class="fragment fade-on edge control" data-fragment-index="2" style="--delay: 0s">
+<path d="M990,206 V300" marker-end="url(#diagram-706-guessit-scaled-arrow-control)"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-dockerd-app-2" class="fragment fade-on edge control" data-fragment-index="2" style="--delay: 0s">
+<path d="M1040,206 V220 Q1040,230 1050,230 H1090 Q1100,230 1100,240 V440 Q1100,450 1090,450 H1080" marker-end="url(#diagram-706-guessit-scaled-arrow-control)"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-dockerd-app-3" class="fragment fade-on edge control" data-fragment-index="2" style="--delay: 0s">
+<path d="M1040,206 V220 Q1040,230 1050,230 H1090 Q1100,230 1100,240 V580 Q1100,590 1090,590 H1080" marker-end="url(#diagram-706-guessit-scaled-arrow-control)"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-dockerd-db" class="edge control">
+<path d="M1080,183 H1350 Q1360,183 1360,193 V440" marker-end="url(#diagram-706-guessit-scaled-arrow-control)"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-browser-lb" class="fragment draw-on edge comm" data-fragment-index="6" style="--delay: 2.86s">
+<path d="M220,463 H500" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+<text x="312" y="468">http://localhost:12000</text>
+</g>
+<g id="diagram-706-guessit-scaled-edge-lb-app-1" class="fragment draw-on edge comm" data-fragment-index="9" style="--delay: 0s">
+<path d="M660,463 H680 Q690,463 690,453 V333 Q690,323 700,323 H900" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+<text class="in-network" x="756" y="316">http://app:3000</text>
+</g>
+<g id="diagram-706-guessit-scaled-edge-lb-app-2" class="fragment draw-on edge comm" data-fragment-index="15" style="--delay: 0s">
+<path d="M660,463 H900" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+<text class="in-network" x="756" y="456">http://app:3000</text>
+</g>
+<g id="diagram-706-guessit-scaled-edge-lb-app-3" class="fragment draw-on edge comm" data-fragment-index="20" style="--delay: 0s">
+<path d="M660,463 H680 Q690,463 690,473 V593 Q690,603 700,603 H900" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+<text class="in-network" x="756" y="596">http://app:3000</text>
+</g>
+<g id="diagram-706-guessit-scaled-edge-app-1-db" class="fragment draw-on edge comm" data-fragment-index="10" style="--delay: 0s">
+<path d="M1080,323 H1130 Q1140,323 1140,333 V453 Q1140,463 1150,463 H1210" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+</g>
+<g id="diagram-706-guessit-scaled-edge-app-2-db" class="fragment draw-on edge comm" data-fragment-index="16" style="--delay: 0s">
+<path d="M1080,463 H1210" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+<text class="in-network" x="1298" y="516">postgresql://guessit:…@db:5432/guessit</text>
+</g>
+<g id="diagram-706-guessit-scaled-edge-app-3-db" class="fragment draw-on edge comm" data-fragment-index="21" style="--delay: 0s">
+<path d="M1080,603 H1130 Q1140,603 1140,593 V473 Q1140,463 1150,463 H1210" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)" pathLength="1"/>
+</g>
+<g id="diagram-706-guessit-scaled-legend" class="legend" transform="translate(0,230)">
+<rect class="frame" x="32" y="292" width="308" height="190"/>
+<text class="title" x="186" y="318">Legend</text>
+<g class="process">
+<rect x="94" y="337" width="182" height="31" rx="6"/>
+<text class="label" x="185" y="358">Process</text>
+</g>
+<text class="entry" x="147" y="397">Communication</text>
+<g class="edge comm"><path d="M157,393 H320" marker-end="url(#diagram-706-guessit-scaled-arrow-comm)"/></g>
+<text class="entry" x="147" y="419">Control</text>
+<g class="edge control"><path d="M157,415 H320" marker-end="url(#diagram-706-guessit-scaled-arrow-control)"/></g>
+<text class="entry" x="147" y="441">Network Boundary</text>
+<g class="boundary"><line x1="157" y1="437" x2="322" y2="437"/></g>
+<text class="entry" x="147" y="465">Listening Port</text>
+<g class="process"><rect x="304" y="452" width="22" height="18" rx="3"/></g>
+<g class="socket"><path d="M304,457 L291,448 M304,465 L291,474"/></g>
+</g>
+<g id="diagram-706-guessit-scaled-legend-docker" class="legend" transform="translate(0,230)">
+<rect class="frame" x="32" y="482" width="308" height="92"/>
+<g class="process">
+<rect x="82" y="494" width="206" height="31" rx="6"/>
+<text class="label" x="185" y="515">Containerized Process</text>
+<use class="badge" href="#diagram-706-guessit-scaled-badge-container" x="274" y="513" width="26" height="20"/>
+</g>
+<text class="entry" x="147" y="557">Docker Network</text>
+<g class="group"><rect x="157" y="543" width="165" height="20" rx="8"/></g>
+</g>
+<g class="overlay packet fragment whole" data-fragment-index="1"><g class="leg" style="offset-path: path('M300,183 H900'); --from: 0%; --to: 100%"><path d="M-63,-12 H53 L63,0 L53,12 H-63 Z"/><text x="-5" y="5">create, start</text></g></g><g class="overlay packet fragment whole" data-fragment-index="4"><g class="leg" style="offset-path: path('M300,183 H900'); --from: 100%; --to: 0%"><path d="M-39,-12 H29 L39,0 L29,12 H-39 Z" transform="scale(-1,1)"/><text x="5" y="5">started</text></g></g><g class="overlay packet fragment whole" data-fragment-index="7"><g class="leg" style="offset-path: path('M220,463 H500'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="9"><g class="leg" style="offset-path: path('M660,463 H680 Q690,463 690,453 V333 Q690,323 700,323 H900'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="10"><g class="leg" style="offset-path: path('M1080,323 H1130 Q1140,323 1140,333 V453 Q1140,463 1150,463 H1210'); --from: 0%; --to: 100%"><path d="M-43,-12 H33 L43,0 L33,12 H-43 Z"/><text x="-5" y="5">SELECT …</text></g></g><g class="overlay packet fragment whole" data-fragment-index="11"><g class="leg" style="offset-path: path('M1080,323 H1130 Q1140,323 1140,333 V453 Q1140,463 1150,463 H1210'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">rows</text></g></g><g class="overlay packet fragment whole" data-fragment-index="12"><g class="leg" style="offset-path: path('M660,463 H680 Q690,463 690,453 V333 Q690,323 700,323 H900'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="13"><g class="leg" style="offset-path: path('M220,463 H500'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="14"><g class="leg" style="offset-path: path('M220,463 H500'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="15"><g class="leg" style="offset-path: path('M660,463 H900'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="17"><g class="leg" style="offset-path: path('M660,463 H900'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="18"><g class="leg" style="offset-path: path('M220,463 H500'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="19"><g class="leg" style="offset-path: path('M220,463 H500'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="20"><g class="leg" style="offset-path: path('M660,463 H680 Q690,463 690,473 V593 Q690,603 700,603 H900'); --from: 0%; --to: 100%"><path d="M-31,-12 H21 L31,0 L21,12 H-31 Z"/><text x="-5" y="5">GET /</text></g></g><g class="overlay packet fragment whole" data-fragment-index="22"><g class="leg" style="offset-path: path('M660,463 H680 Q690,463 690,473 V593 Q690,603 700,603 H900'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g><g class="overlay packet fragment whole" data-fragment-index="23"><g class="leg" style="offset-path: path('M220,463 H500'); --from: 100%; --to: 0%"><path d="M-27,-12 H17 L27,0 L17,12 H-27 Z" transform="scale(-1,1)"/><text x="5" y="5">HTML</text></g></g></svg>
+</div>
+<template class="diagram-captions"><p data-caption="rest">In this diagram, the Docker daemon runs five containers on your computer. nginx, the load balancer, is the only one with a published port. It shares the requests among three instances of Guess It, which all listen on port 3000, each in its own container, and all use the same database.</p><p data-caption="0">Docker Desktop runs the Docker daemon, and the <code>db</code> service is already running. You have added the <code>lb</code> service to <code>compose.yml</code>, and changed the <code>app</code> service.</p><p data-caption="1">You run <code>docker compose up</code>: the Docker CLI reads <code>compose.yml</code>, and connects to the Docker daemon’s local socket.</p><p data-caption="2">The Docker CLI compares the file with what is running, and asks the daemon only for what must change. The <code>db</code> service has not changed, so it keeps running.</p><p data-caption="3">The daemon starts three containers of the <code>app</code> service, from the same image. None of them publishes a port.</p><p data-caption="4">The daemon starts nginx for the <code>lb</code> service, and publishes port 12000 of your computer, forwarding it to nginx’s port 80.</p><p data-caption="5">The Docker daemon answers that everything is started. The Docker CLI exits, and the containers keep running.</p><p data-caption="6">You open a browser.</p><p data-caption="7">You type <code>http://localhost:12000</code> into the browser, which connects to port 12000 of your computer. Docker forwards the connection to the load balancer.</p><p data-caption="8">The browser sends an HTTP request for the home page, and waits for the answer.</p><p data-caption="9">When it started, nginx asked Docker’s DNS server for the name <code>app</code>, and got the addresses of the three instances. It takes them in turn.</p><p data-caption="10">It is the turn of instance 1: nginx connects to it on port 3000, forwards the request, and waits for the answer.</p><p data-caption="11">Instance 1 connects to the database by its name, <code>db</code>, and queries the leaderboard.</p><p data-caption="12">The rows of the leaderboard travel back to instance 1.</p><p data-caption="13">Instance 1 builds the page, and sends it back to nginx.</p><p data-caption="14">nginx sends the page on to the browser, with the address of instance 1 in the <code>X-Instance</code> header.</p><p data-caption="15">You reload the page: the browser sends the same request again.</p><p data-caption="16">It is the turn of instance 2: nginx connects to it, also on port 3000, and forwards the request. Each container has its own network, so the ports are not in conflict.</p><p data-caption="17">Instance 2 gets the leaderboard from the same database as the others, and builds the same page.</p><p data-caption="18">The page travels back to nginx.</p><p data-caption="19">nginx sends the page on to the browser, with the address of instance 2 in the <code>X-Instance</code> header.</p><p data-caption="20">You reload the page once more.</p><p data-caption="21">It is the turn of instance 3: nginx connects to it, and forwards the request.</p><p data-caption="22">Instance 3 gets the leaderboard from the same database as the others, and builds the same page.</p><p data-caption="23">The page travels back to nginx.</p><p data-caption="24">nginx sends the page on to the browser, with the address of instance 3 in the <code>X-Instance</code> header.</p></template>
+</div>

@@ -148,7 +148,7 @@ Docker, by images and containers as taught here. In particular:
   to explain why data disappears with a container.
 - "Explore container isolation" runs containers in the background and with
   `docker exec`.
-- "Deploy a PHP application with Docker Compose" writes a Dockerfile for the
+- "Deploy a web application with Docker Compose" writes a Dockerfile for the
   application it deploys.
 - "Deploy web applications with a database to Render" has the platform build
   the image from a Dockerfile.

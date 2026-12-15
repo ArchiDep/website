@@ -75,8 +75,8 @@ sections:
       Containers with Docker: running and managing containers, images and their
       layers, writing a Dockerfile and building an image, then isolation
       (networks, the container's file system, bind mounts and volumes), and
-      Docker Compose to run an application made of a reverse proxy, an
-      application server and a database. The exercises containerize applications
+      Docker Compose to run an application and its database, with a load
+      balancer in front as an optional step. The exercises containerize applications
       deployed earlier in the course, both locally and on the student's server.
       Publishing images to a registry, Docker Swarm, Compose secrets and
       Kubernetes are out of scope.

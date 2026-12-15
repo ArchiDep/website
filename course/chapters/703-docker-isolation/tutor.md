@@ -41,7 +41,7 @@ Taught later:
 
 - Networks and volumes declared in a Compose file, where every service of an
   application joins one network and reaches the others by name: "Docker Compose"
-  and "Deploy a PHP application with Docker Compose".
+  and "Deploy a web application with Docker Compose".
 
 Not in the course: using the `host` and `none` networks, the other network
 drivers, how Docker blocks traffic between networks or forwards a published port
@@ -117,7 +117,7 @@ as shown here. In particular:
 - "Explore container isolation" practises two containers on one port, two file
   systems with a shared volume, and names on a created network.
 - "Docker Compose" describes networks and volumes in a Compose file.
-- "Deploy a PHP application with Docker Compose" has its services reach each
-  other by name on the network Compose creates, publishes nginx's port, mounts
-  nginx's site configuration as a bind mount, and keeps the database in a bind
-  mount or a named volume.
+- "Deploy a web application with Docker Compose" has its services reach each
+  other by name on the network Compose creates, publishes only the application's
+  port, mounts the SQL file that creates the table as a bind mount, and keeps the
+  database in a named volume. An optional part separates the networks.

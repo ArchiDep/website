@@ -57,9 +57,9 @@ Little of the course relies on this exercise directly; its concepts of
 horizontal scaling and load balancing come back when the course runs
 applications in containers. In particular:
 
-- "Deploy a PHP application with Docker Compose" scales an application to three
-  containers with one command, and contrasts it with this exercise's unit
-  template and `upstream` block.
+- "Deploy a web application with Docker Compose" runs three containers of an
+  application behind nginx, in an optional part, and contrasts it with this
+  exercise's unit template and ports.
 
 ## Key steps
 

@@ -56,7 +56,7 @@ the later chapters. Those that lean on particular parts of the exercise:
 - Guess It: the repository's `.gitignore` keeps `node_modules` out, and the page
   links back to "Ignore a secret".
 - "Unix Environment Variables" and the deployments after it take secrets out of
-  the code, which is why a committed one matters. "Deploy a PHP application with
+  the code, which is why a committed one matters. "Deploy a web application with
   Docker Compose" ignores a `.env` file exactly as here.
 - "Configure a web application through environment variables" throws away the
   configuration edited into `server.js` on the server, if any, with `git
