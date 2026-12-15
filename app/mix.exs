@@ -103,7 +103,7 @@ defmodule ArchiDep.MixProject do
       {:lumis_wasm_python, "~> 0.26.7"},
       {:lumis_wasm_sql, "~> 0.26.5"},
       {:lumis_wasm_yaml, "~> 0.26.2"},
-      {:mdex, "~> 0.14.2"},
+      {:mdex, "~> 0.15.2"},
       {:phoenix, "~> 1.8.0"},
       {:phoenix_ecto, "~> 4.5"},
       {:phoenix_html, "~> 4.1"},
