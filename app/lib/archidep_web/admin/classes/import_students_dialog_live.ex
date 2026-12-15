@@ -120,13 +120,14 @@ defmodule ArchiDepWeb.Admin.Classes.ImportStudentsDialogLive do
     file = uploaded_students_file(socket.assigns.class)
     File.rm!(file)
 
-    {:noreply,
-     assign(socket,
-       state: :waiting_for_upload,
-       columns: [],
-       students: [],
-       new_students: 0
-     )}
+    assigns = %{
+      state: :waiting_for_upload,
+      columns: [],
+      students: [],
+      new_students: 0
+    }
+
+    {:noreply, assign(socket, assigns)}
   end
 
   @impl LiveComponent
@@ -146,25 +147,22 @@ defmodule ArchiDepWeb.Admin.Classes.ImportStudentsDialogLive do
 
     case Changeset.apply_action(orig, :validate) do
       {:ok, _form_data} ->
-        {:noreply,
-         assign(socket,
-           form: to_form(orig, action: :validate, as: :import_students),
-           new_students:
-             if(orig.valid?,
-               do:
-                 students
-                 |> Enum.filter(&(!student_exists?(form, &1, existing_students)))
-                 |> length(),
-               else: 0
-             )
-         )}
+        new_form = to_form(orig, action: :validate, as: :import_students)
+
+        new_students =
+          if(orig.valid?,
+            do:
+              students
+              |> Enum.filter(&(!student_exists?(form, &1, existing_students)))
+              |> length(),
+            else: 0
+          )
+
+        {:noreply, assign(socket, form: new_form, new_students: new_students)}
 
       {:error, %Changeset{} = changeset} ->
-        {:noreply,
-         assign(socket,
-           form: to_form(changeset, action: :validate, as: :import_students),
-           new_students: 0
-         )}
+        new_form = to_form(changeset, action: :validate, as: :import_students)
+        {:noreply, assign(socket, form: new_form, new_students: 0)}
     end
   end
 

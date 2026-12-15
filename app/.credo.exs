@@ -136,13 +136,15 @@
           {Credo.Check.Warning.WrongTestFileExtension, []},
 
           # https://github.com/xtian/credo_contrib
+          {CredoContrib.Check.CaseNilFallback, []},
           {CredoContrib.Check.DocWhitespace, []},
+          {CredoContrib.Check.EctoPinnedLiteral, []},
+          {CredoContrib.Check.EctoKeywordWhere, []},
           {CredoContrib.Check.EmptyDocString, []},
-          {CredoContrib.Check.EmptyTestBlock, []},
           {CredoContrib.Check.ModuleAlias, []},
-          {CredoContrib.Check.ModuleDirectivesOrder, []},
+          {CredoContrib.Check.MultilineCallbackReturn, []},
           {CredoContrib.Check.PublicPrivateFunctionName, []},
-          {CredoContrib.Check.SingleFunctionPipe, []},
+          {CredoContrib.Check.WithBareVariableMatch, []},
 
           # https://github.com/mirego/credo_naming
           {CredoNaming.Check.Warning.AvoidSpecificTermsInModuleNames, terms: []},
@@ -203,7 +205,13 @@
           # Duplicate, too restrictive or unhelpful
           {Credo.Check.Design.TagTODO, [exit_status: 0]},
           {Credo.Check.Readability.OnePipePerLine, []},
+          {CredoContrib.Check.CallbackOrder, []},
+          {CredoContrib.Check.CaseOnNilBinding, []},
           {CredoContrib.Check.FunctionNameUnderscorePrefix, []},
+          {CredoContrib.Check.MultilineCaseSubject, []},
+          {CredoContrib.Check.MultilineKeywordBlock, []},
+          {CredoContrib.Check.SingleClauseKeywordDef, []},
+          {CredoContrib.Check.UnsortedCallbackClauses, []},
           {Nicene.AvoidForbiddenNamespaces, []},
           {Nicene.ConsistentFunctionDefinitions, []},
           {Nicene.DocumentGraphqlSchema, []},

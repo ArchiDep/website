@@ -127,7 +127,7 @@ defmodule ArchiDep.MixProject do
       {:yaml_elixir, "~> 2.11"},
       # Development & test dependencies
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:credo_contrib, "~> 0.2.0", only: [:dev, :test], runtime: false},
+      {:credo_contrib, "~> 0.4.0", only: [:dev, :test], runtime: false},
       {:credo_naming, "~> 2.1", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_machina, "~> 2.8.0", only: :test},

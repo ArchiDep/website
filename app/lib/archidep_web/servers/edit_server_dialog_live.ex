@@ -114,25 +114,23 @@ defmodule ArchiDepWeb.Servers.EditServerDialogLive do
              server.id,
              ServerForm.to_update_data(form_data)
            ) do
-      {:noreply,
-       assign(socket,
-         form:
-           to_form(%Changeset{changeset | errors: result_changeset.errors},
-             as: :server,
-             id: "edit-server-form",
-             action: :validate
-           )
-       )}
+      new_form =
+        to_form(%Changeset{changeset | errors: result_changeset.errors},
+          as: :server,
+          id: "edit-server-form",
+          action: :validate
+        )
+
+      {:noreply, assign(socket, form: new_form)}
     else
       {:error, %Changeset{} = result_changeset} ->
-        {:noreply,
-         assign(socket,
-           form:
-             to_form(%Changeset{changeset | errors: changeset.errors ++ result_changeset.errors},
-               as: :server,
-               id: "edit-server-form"
-             )
-         )}
+        new_form =
+          to_form(%Changeset{changeset | errors: changeset.errors ++ result_changeset.errors},
+            as: :server,
+            id: "edit-server-form"
+          )
+
+        {:noreply, assign(socket, form: new_form)}
     end
   end
 
