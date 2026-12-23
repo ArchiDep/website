@@ -122,7 +122,7 @@ defmodule ArchiDep.MixProject do
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:ua_inspector, "~> 3.11"},
-      {:ueberauth, "~> 0.11.0"},
+      {:ueberauth, "~> 0.12.0"},
       {:ueberauth_oidcc, "~> 0.5.0"},
       {:yaml_elixir, "~> 2.11"},
       # Development & test dependencies
